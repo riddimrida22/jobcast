@@ -198,6 +198,9 @@
   .jda-pay { margin:11px 0 0; font-size:13.5px; color:#d4deea; } .jda-pay b { color:#fff; font-weight:900; }
   .jda-pay .up { color:#5ec98c; font-weight:900; margin-left:4px; }
   .jda-foot { font-size:11px; color:#8aa0ba; margin:12px 0 0; line-height:1.4; }
+  .jda-video { margin:4px 0 12px; }
+  .jda-video video { display:block; width:100%; max-height:62vh; aspect-ratio:9/16; object-fit:contain; background:#000; border-radius:12px; }
+  .jda-vcap { font-size:11px; color:#8aa0ba; text-align:center; margin-top:6px; }
   .jd-cta { width:100%; margin-top:14px; font:inherit; font-weight:800; font-size:16px; border:0; border-radius:12px;
     padding:14px; cursor:pointer; color:#2a1708; background:linear-gradient(180deg,var(--accent,#f3a35f),#e8863a);
     box-shadow:0 8px 22px rgba(243,163,95,.4);
@@ -208,6 +211,11 @@
 <div class="jd-demo" id="jd-demo" hidden role="dialog" aria-modal="true" aria-label="Worked example: Jane">
   <div class="jd-card">
     <button type="button" class="jd-x" id="jd-x" aria-label="Close">&times;</button>
+    <div class="jda-video">
+      <video id="jd-video" src="{{ url_for('static', filename='video/jane-danielle.mp4') }}"
+        poster="{{ url_for('static', filename='video/jane-danielle.jpg') }}" controls playsinline preload="none"></video>
+      <div class="jda-vcap">Real person, real app &middot; paid creator partnership</div>
+    </div>
     <div class="jda-tag">Worked example &middot; a real read from our data &middot; Jane is a sample</div>
 
     <div class="jda-beat jda-doom">
@@ -1125,8 +1133,11 @@
   var open = document.getElementById('jd-open'), modal = document.getElementById('jd-demo'),
       x = document.getElementById('jd-x'), cta = document.getElementById('jd-cta');
   if (!open || !modal) return;
-  function show() { modal.hidden = false; document.body.style.overflow = 'hidden'; if (window.jbEv) window.jbEv('example_open'); }
-  function hide() { modal.hidden = true; document.body.style.overflow = ''; }
+  var vid = document.getElementById('jd-video');
+  // The button says "Watch": start the video on the tap that opens it (a user gesture, so sound is allowed).
+  function show() { modal.hidden = false; document.body.style.overflow = 'hidden'; if (window.jbEv) window.jbEv('example_open');
+    if (vid) { try { vid.currentTime = 0; var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } }
+  function hide() { modal.hidden = true; document.body.style.overflow = ''; if (vid) { try { vid.pause(); } catch (e) {} } }
   open.addEventListener('click', show);
   if (x) x.addEventListener('click', hide);
   modal.addEventListener('click', function (e) { if (e.target === modal) hide(); });
