@@ -1791,6 +1791,16 @@
 {% else %}
 {# FREE OFFER: the score is the hook (hero above); this is the single clear path to the paid
    research. One button -> the pay sequence. A blurred preview of their own plan sits above it. #}
+<script>
+  // Did this visitor actually reach the offer? (29 Nov) Separates "never scrolled to it" from "saw it, did not tap".
+  document.addEventListener('DOMContentLoaded', function () {
+    var fo = document.querySelector('.free-offer'); if (!fo || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting) { try { window.jbEv && window.jbEv('offer_seen'); } catch (x) {} io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(fo);
+  });
+</script>
 <div class="free-offer card" style="text-align:center;padding:30px 22px;max-width:580px;margin:16px auto 0;border:2px solid rgba(224,38,43,.45);box-shadow:0 10px 40px rgba(224,38,43,.14)">
   <div style="font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--alarm,#e0262b);margin-bottom:8px">{{ t('fo.eyebrow', 'Your full breakdown is ready') }}</div>
   <h2 style="margin:0 0 8px;font-size:23px;line-height:1.15">{{ t('fo.h', "Find out what to do before it's too late") }}</h2>
