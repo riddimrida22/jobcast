@@ -138,13 +138,11 @@
       <p class="up-inside">Inside: every task scored, your AI and robotics timeline, your safer direction, a 2-minute skills test that matches you to safer jobs, and a step-by-step plan.</p>
       {% if prior_unlocks %}
       {# Returning one-time buyer on a NEW job: say so plainly so the second charge never feels
-         like a con, and point the obvious next step (a subscription) for someone checking many jobs. #}
+         like a con. One-time only: a new job, or an update later, is simply another small payment. #}
       <p class="up-returning" role="note" style="margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(25,211,224,.09);border:1px solid rgba(25,211,224,.28);font-size:13.5px;line-height:1.5;color:var(--ink)">&#10003; {{ t('up.pl.returning.a', 'You already unlocked') }} <b>{{ prior_unlocks }}</b> {{ t('up.pl.returning.job', 'job') if prior_unlocks == 1 else t('up.pl.returning.jobs', 'jobs') }}. {{ t('up.pl.returning.b', 'This is a different one. Unlock it below, or subscribe to see them all.') }}</p>
       {% endif %}
       <div class="up-plans">
         <label class="up-plan feat"><input type="radio" name="up_plan" value="once" checked><span class="up-pn">{{ t('up.pl.once') }}</span><span class="up-price">{% if offer().active %}<s>{{ offer().regular }}</s> {{ offer().price }}{% else %}$4.99{% endif %}</span><span class="up-save">{{ t('up.pl.once.sub') }}</span></label>
-        <label class="up-plan up-plan-more"><input type="radio" name="up_plan" value="yearly"><span class="up-pn">{{ t('up.pl.yearly') }}</span><span class="up-price">$12<small>/yr</small></span><span class="up-save">{{ t('up.pl.yearly.save') }}</span></label>
-        <label class="up-plan up-plan-more"><input type="radio" name="up_plan" value="monthly"><span class="up-pn">{{ t('up.pl.monthly') }}</span><span class="up-price">$1.99<small>/mo</small></span></label>
       </div>
       <button type="button" class="up-cta" data-up-next id="up-go">{% if offer().active %}Get my full plan for {{ offer().price }}{% else %}Get my full plan for $4.99{% endif %} &rsaquo;</button>
       <div class="up-iab" id="up-iab" hidden>
@@ -153,7 +151,6 @@
         <button type="button" class="up-iab-copy" id="up-iab-copy">Copy link</button>
         <p class="up-iab-h">If it doesn't open: tap <b>&middot;&middot;&middot;</b> at the top right, then <b>Open in browser</b>. Or pay by card with the button above.</p>
       </div>
-      <button type="button" class="up-more-toggle" id="up-more-toggle">{{ t('up.pl.more', 'Other plans &#8250;') }}</button>
       {% if not offer().active %}<div class="up-promo-row">
         <input type="text" id="up-code" class="up-code" placeholder="{{ t('up.pl.code.ph', 'Promo code') }}" autocomplete="off" autocapitalize="characters" aria-label="{{ t('up.pl.code.ph', 'Promo code') }}">
         <button type="button" class="up-code-apply" id="up-code-apply">{{ t('up.pl.code.apply', 'Apply') }}</button>
@@ -172,7 +169,7 @@
   <section class="up-step" data-up="order">
     <h2 class="up-q">Your order</h2>
     <div class="up-order">
-      <div class="up-row"><span>JobBreak Monitor</span><b id="up-ord-plan">$1.99 / month</b></div>
+      <div class="up-row"><span>JobBreak full plan</span><b id="up-ord-plan">{{ offer().price if offer().active else "$4.99" }} one-time</b></div>
       <div class="up-field"><label>Email for your plan and alerts</label><input type="email" placeholder="you@example.com"></div>
       <div class="up-field"><label>Payment</label><input type="text" value="Secure checkout by Stripe" readonly></div>
     </div>
@@ -2085,14 +2082,14 @@
         .then(function (r) { return r.json(); }).then(function (d) {
           if (d.ok && d.url) { window.location.href = d.url; return; }
           btn.textContent = old; btn.style.pointerEvents = '';
-          if (subOpts) { subOpts.hidden = false; subOpts.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+          /* one-time only (BB, 29 Nov): no subscription fallback */
         }).catch(function () {
           btn.textContent = old; btn.style.pointerEvents = '';
-          if (subOpts) { subOpts.hidden = false; subOpts.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+          /* one-time only (BB, 29 Nov): no subscription fallback */
         });
       return;
     }
-    if (subOpts) { subOpts.hidden = false; subOpts.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    /* one-time only (BB, 29 Nov): no subscription fallback */
     else { generate('tier2', btn); }
   });
   document.querySelectorAll('.plan-cta[data-tier]').forEach(function (cta) {

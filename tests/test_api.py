@@ -459,3 +459,14 @@ def test_in_app_browser_prompt(client, monkeypatch):
     assert "checkout_iab" in html and "iab_landed" in html
     r = client.get("/jobs/" + soc + "?pay=1")
     assert r.status_code == 200
+
+
+def test_one_time_only_price_screen(client, monkeypatch):
+    # BB, 29 Nov: no subscription offers anywhere a visitor buys; the pay box says it never renews.
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    plans = html.split('<div class="up-plans">')[1].split("</div>")[0]
+    assert 'value="once"' in plans and 'value="yearly"' not in plans and 'value="monthly"' not in plans
+    assert 'id="up-more-toggle"' not in html and "subOpts.hidden = false" not in html
+    assert "/month" not in client.get("/help").data.decode("utf-8")
