@@ -447,3 +447,15 @@ def test_live_checks_feed(client):
     assert client.post("/v1/seen", json={"soc": "nope"}).status_code == 204
     d = client.get("/v1/recent").get_json()
     assert d["ok"] is True and isinstance(d["items"], list)
+
+
+def test_in_app_browser_prompt(client, monkeypatch):
+    # The price screen carries the hidden "open in Safari/Chrome to pay in one tap" prompt and the
+    # ?pay=1 hand-off; checkout start is tagged by browser type so in-app stalls show in the funnel.
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    assert 'id="up-iab" hidden' in html and "x-safari-" in html and "package=com.android.chrome" in html
+    assert "checkout_iab" in html and "iab_landed" in html
+    r = client.get("/jobs/" + soc + "?pay=1")
+    assert r.status_code == 200

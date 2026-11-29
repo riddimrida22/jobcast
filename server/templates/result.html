@@ -147,6 +147,12 @@
         <label class="up-plan up-plan-more"><input type="radio" name="up_plan" value="monthly"><span class="up-pn">{{ t('up.pl.monthly') }}</span><span class="up-price">$1.99<small>/mo</small></span></label>
       </div>
       <button type="button" class="up-cta" data-up-next id="up-go">{% if offer().active %}Get my full plan for {{ offer().price }}{% else %}Get my full plan for $4.99{% endif %} &rsaquo;</button>
+      <div class="up-iab" id="up-iab" hidden>
+        <p class="up-iab-t"><b>Pay in one tap with <span class="iab-w">Apple Pay</span>.</b> It usually doesn't work inside the <span class="iab-app">TikTok</span> app. Open this page in <span class="iab-b">Safari</span> and your plan opens right away.</p>
+        <a class="up-iab-go" id="up-iab-go" href="#">Open in <span class="iab-b">Safari</span> &rsaquo;</a>
+        <button type="button" class="up-iab-copy" id="up-iab-copy">Copy link</button>
+        <p class="up-iab-h">If it doesn't open: tap <b>&middot;&middot;&middot;</b> at the top right, then <b>Open in browser</b>. Or pay by card with the button above.</p>
+      </div>
       <button type="button" class="up-more-toggle" id="up-more-toggle">{{ t('up.pl.more', 'Other plans &#8250;') }}</button>
       {% if not offer().active %}<div class="up-promo-row">
         <input type="text" id="up-code" class="up-code" placeholder="{{ t('up.pl.code.ph', 'Promo code') }}" autocomplete="off" autocapitalize="characters" aria-label="{{ t('up.pl.code.ph', 'Promo code') }}">
@@ -1817,6 +1823,13 @@
     .up-inside { font-size:12.5px; color:#9db0c6; line-height:1.45; margin:-4px 0 12px; }
     @media (min-width:880px) { .up-inside { display:none; } }
     #upsell .up-code-note.ok { display:none; }
+    #upsell .up-iab { margin:4px 0 12px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.18); text-align:left; }
+    #upsell .up-iab[hidden] { display:none; }
+    #upsell .up-iab-t { margin:0 0 10px; font-size:14px; line-height:1.45; color:#dfe7f1; }
+    #upsell .up-iab-t b { color:#fff; }
+    #upsell .up-iab-go { display:inline-block; background:#fff; color:#0e1624; font-weight:900; font-size:15px; text-decoration:none; border-radius:999px; padding:10px 18px; margin:0 8px 6px 0; }
+    #upsell .up-iab-copy { font:inherit; font-weight:800; font-size:14px; color:#fff; background:none; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:9px 16px; cursor:pointer; }
+    #upsell .up-iab-h { margin:8px 0 0; font-size:12.5px; line-height:1.4; color:#9db0c6; }
     #upsell .up-step[data-up="plans"] .up-cta { position:static !important; width:100%; margin:12px 0 6px; font-size:18px; box-shadow:0 8px 24px rgba(224,38,43,.3); }
     #upsell .up-plan.feat .up-save { background:none; color:#9db0c6; padding:0; font-weight:700; font-size:12px; text-transform:none; letter-spacing:0; }
     #upsell .up-vp { font-size:22px; font-weight:900; line-height:1.25; color:#fff; margin:0 0 16px; }
@@ -2381,6 +2394,7 @@
         destroyEmbedded();
         if (status) { status.textContent = '{{ t("up.pay.loading", "Loading secure checkout…") }}'; status.classList.remove('err'); }
         window.jbEv && window.jbEv('checkout');
+        window.jbEv && window.jbEv(window.__jbIAB ? 'checkout_iab' : 'checkout_web');
         var y = up.querySelector('input[name=up_plan]:checked');
         var period = (y && y.value) || 'once';
         var codeEl = document.getElementById('up-code');
@@ -2606,6 +2620,50 @@
   // Expose the $4.99-first paywall so other controls (e.g. "Personalise this plan with AI")
   // open the same offer (one-time lead + one-tap wallets) instead of a subscription-only block.
   window.jbOpenPaywall = function () { openUpsell(unlockBreakdown); };
+  // In-app browser prompt (29 Nov): Apple Pay is usually switched off inside TikTok/Instagram's
+  // built-in browsers, so offer to reopen this page in Safari/Chrome where the wallets work.
+  (function () {
+    var ua = navigator.userAgent || '';
+    var m = ua.match(/TikTok|musical_ly|Bytedance|Instagram|FBAN|FBAV|FB_IAB|Snapchat|Twitter|LinkedInApp/i);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua), isAnd = /Android/i.test(ua);
+    var ev = function (n) { try { window.jbEv && window.jbEv(n); } catch (e) {} };
+    var box = document.getElementById('up-iab');
+    if (m && (isIOS || isAnd)) {
+      var k = m[0].toLowerCase();
+      var app = k.indexOf('instagram') >= 0 ? 'Instagram' : (/fban|fbav|fb_iab/.test(k) ? 'Facebook' : (k.indexOf('snapchat') >= 0 ? 'Snapchat' : (k.indexOf('twitter') >= 0 ? 'X' : (k.indexOf('linkedin') >= 0 ? 'LinkedIn' : 'TikTok'))));
+      window.__jbIAB = app;
+      ev('iab_visit');
+      if (box) {
+        var u = new URL(location.href); u.searchParams.set('pay', '1'); u.hash = '';
+        var url = u.toString();
+        var go = document.getElementById('up-iab-go');
+        go.href = isIOS ? 'x-safari-' + url
+          : 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+        box.querySelectorAll('.iab-app').forEach(function (e) { e.textContent = app; });
+        box.querySelectorAll('.iab-b').forEach(function (e) { e.textContent = isIOS ? 'Safari' : 'Chrome'; });
+        box.querySelectorAll('.iab-w').forEach(function (e) { e.textContent = isIOS ? 'Apple Pay' : 'Google Pay'; });
+        go.addEventListener('click', function () { ev('iab_open'); });
+        document.getElementById('up-iab-copy').addEventListener('click', function () {
+          ev('iab_copy');
+          var b = this, done = function () { b.textContent = 'Link copied. Paste it in ' + (isIOS ? 'Safari' : 'Chrome'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+          else window.prompt('Copy this link:', url);
+        });
+        box.hidden = false;
+      }
+    }
+    // Reopened from the prompt in the real browser: go straight to the price screen.
+    var q = new URLSearchParams(location.search);
+    if (q.get('pay') === '1') {
+      q.delete('pay');
+      try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); } catch (e) {}
+      if (!m) {
+        ev('iab_landed');
+        // this script sits at the end of the page, so the paywall is ready now; no need to wait for images
+        setTimeout(function () { if (window.jbOpenPaywall) window.jbOpenPaywall(); }, 400);
+      }
+    }
+  })();
 })();
 </script>
 </div>{# /.rx-main #}
