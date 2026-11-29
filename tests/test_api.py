@@ -543,3 +543,11 @@ def test_intro_split_test(client, monkeypatch):
     monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
     r = client.get("/admin/stats?key=test-admin-key&days=7")
     assert r.status_code == 200 and b"Split test 1" in r.data
+
+
+def test_intro_preview_link(client):
+    """?intro=preview always plays the intro for the owner and sends no events (29 Nov)."""
+    html = client.get("/?intro=preview").get_data(as_text=True)
+    assert "intro=preview" in html and "window.jbPreview" in html
+    assert "if (window.jbPreview) return;" in html
+    assert "if (!window.jbPreview) {" in html

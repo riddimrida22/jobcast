@@ -92,10 +92,12 @@
 <script>
 (function () {
   var el = document.getElementById('shock'); if (!el) return;
-  if (window.jbAB1 === 'off') return;   // split test 1: this visitor lands straight on the job picker
-  var seen; try { seen = sessionStorage.getItem('jb_shock'); } catch (e) {}
-  if (seen) return;
-  try { sessionStorage.setItem('jb_shock', '1'); } catch (e) {}
+  if (!window.jbPreview) {   // ?intro=preview plays it every time (owner preview, sends no events)
+    if (window.jbAB1 === 'off') return;   // split test 1: this visitor lands straight on the job picker
+    var seen; try { seen = sessionStorage.getItem('jb_shock'); } catch (e) {}
+    if (seen) return;
+    try { sessionStorage.setItem('jb_shock', '1'); } catch (e) {}
+  }
   var frames = Array.prototype.slice.call(el.querySelectorAll('.sk-frame')), i = -1, timer = null, done = false;
   function ev(n) { try { window.jbEv && window.jbEv(n); } catch (e) {} }
   function show(k) {
