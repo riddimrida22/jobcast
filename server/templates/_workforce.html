@@ -44,7 +44,32 @@
   .wf-ppl { font-size:15px; font-weight:900; font-variant-numeric:tabular-nums; text-align:right; }
   .wf-ppl small { display:block; font-size:11px; font-weight:700; color:var(--red,#e0613f); }
   .wf-lv { min-width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#fff; background:#e0613f; }
-  .wf-blast { font-size:clamp(46px,13vw,72px); font-weight:900; line-height:.95; letter-spacing:-.02em; color:var(--red,#e0613f); margin:2px 0 4px; }
+  #first-in-line { border:2px solid rgba(224,38,43,.5); animation:wf-heat 2.6s ease-in-out infinite; }
+  @keyframes wf-heat { 0%,100%{ box-shadow:0 8px 30px rgba(224,38,43,.12) } 50%{ box-shadow:0 8px 44px rgba(224,38,43,.32) } }
+  #first-in-line .wf-k:first-child { color:var(--alarm,#e0262b); }
+  .wf-go { background:var(--flame) !important; color:#fff !important; text-shadow:0 1px 2px rgba(0,0,0,.3); }
+  .tdo { position:relative; height:200px; overflow:hidden; margin:6px -18px 8px;
+         background:radial-gradient(ellipse 70% 60% at 50% 100%, rgba(224,38,43,.28), transparent 75%); }
+  .tdo-funnel { position:absolute; left:50%; top:4px; width:230px; height:190px; transform:translateX(-50%); }
+  .tdo-funnel i { position:absolute; left:50%; top:calc(var(--i) * 20px); height:17px; border-radius:50%;
+                  width:calc(220px - var(--i) * 22px); margin-left:calc((220px - var(--i) * 22px) / -2);
+                  border:3px solid rgba(110,30,34,.55); border-top-color:rgba(255,122,47,.75); border-bottom-color:rgba(196,22,28,.6);
+                  animation:tdo-wob 1s ease-in-out infinite alternate; animation-delay:calc(var(--i) * -.12s); }
+  @keyframes tdo-wob { from{ transform:translateX(-15px) rotate(-4deg) } to{ transform:translateX(15px) rotate(4deg) } }
+  .tdo-job { position:absolute; left:50%; bottom:8px; white-space:nowrap; font-size:11px; font-weight:800; color:#fff;
+             background:rgba(196,22,28,.9); padding:3px 9px; border-radius:999px; opacity:0;
+             animation:tdo-suck 4.9s linear infinite; animation-delay:calc(var(--d) * -.7s); }
+  .tdo-job:nth-child(odd) { animation-name:tdo-suck2; }
+  .tdo-job b { color:#ffd27a; }
+  @keyframes tdo-suck { 0%{ transform:translate(calc(-50% - 130px),0) rotate(0) scale(.9); opacity:0 } 8%{ opacity:1 }
+    40%{ transform:translate(calc(-50% + 95px),-62px) rotate(140deg) scale(.82) } 72%{ transform:translate(calc(-50% - 45px),-128px) rotate(290deg) scale(.55); opacity:.9 }
+    100%{ transform:translate(-50%,-186px) rotate(430deg) scale(.15); opacity:0 } }
+  @keyframes tdo-suck2 { 0%{ transform:translate(calc(-50% + 130px),0) rotate(0) scale(.9); opacity:0 } 8%{ opacity:1 }
+    40%{ transform:translate(calc(-50% - 95px),-62px) rotate(-140deg) scale(.82) } 72%{ transform:translate(calc(-50% + 45px),-128px) rotate(-290deg) scale(.55); opacity:.9 }
+    100%{ transform:translate(-50%,-186px) rotate(-430deg) scale(.15); opacity:0 } }
+  @media (prefers-reduced-motion: reduce) { #first-in-line { animation:none; } .tdo-funnel i, .tdo-job { animation:none; }
+    .tdo-job { opacity:1; position:static; display:inline-block; margin:3px; transform:none; } .tdo { height:auto; padding-top:190px; } }
+  .wf-blast { font-size:clamp(46px,13vw,72px); font-weight:900; line-height:.95; letter-spacing:-.02em; background:var(--flame,#e0262b); -webkit-background-clip:text; background-clip:text; color:transparent; margin:2px 0 4px; }
   .wf-q { font-size:clamp(22px,6vw,28px); font-weight:900; color:var(--ink); margin:6px 0 4px; }
   .wf-cta { font-size:15px; color:var(--ink); line-height:1.45; margin:14px 0 8px; text-align:center; }
   .wf-go { display:block; margin:0 auto; font-weight:900; color:#2a1708; background:linear-gradient(180deg,var(--accent),#e8863a); border:0; border-radius:999px; padding:13px 28px; font-size:16px; cursor:pointer; }
@@ -58,11 +83,15 @@
 {% set SECTOR_COLORS = ['#e0613f', '#f08a5d', '#d9a13a', '#8e6bd8', '#4a90d9', '#9fb4cc'] %}
 {% if wf.first and wf.total %}
 <section class="wf-card" id="first-in-line" aria-label="Jobs first in line">
-  <p class="wf-k">First in line</p>
+  <p class="wf-k">A job-sucking tornado is coming</p>
+  <div class="tdo" aria-hidden="true">
+    <div class="tdo-funnel">{% for i in range(9) %}<i style="--i:{{ i }}"></i>{% endfor %}</div>
+    {% for j in wf.first[:7] %}<span class="tdo-job" style="--d:{{ loop.index0 }}">{{ j.title.split(',')[0] | truncate(20, true, '...', 0) }} <b>{{ j.emp | ppl(true) }}</b></span>{% endfor %}
+  </div>
   <div class="wf-blast">{{ wf.first_people | ppl }}</div>
   <h2 class="wf-h">Americans work in jobs that are highly exposed to AI and robots <i>and</i> already shrinking.</h2>
   <p class="wf-sub">The US Bureau of Labor Statistics projects <b>{{ wf.first_change | ppl }} of these jobs will be gone by 2035</b>. </p>
-  <p class="wf-q">Are you one of them? Find out before it&#39;s too late.</p>
+  <p class="wf-q">Are you one of them? Are you prepared?</p>
   <p class="wf-sub" style="margin-top:2px">The biggest of these jobs, and how many people do each one today:</p>
   <div class="wf-list">
     {% for j in wf.first[:limit] %}
