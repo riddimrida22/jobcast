@@ -43,6 +43,7 @@
 (function () {
   var val = {{ paid_value|default(0, true) }}, cur = {{ (paid_currency|default('USD', true))|tojson }};
   try { if (window.fbq) fbq('track', 'Purchase', { value: val, currency: cur }); } catch (e) {}
+  try { if (window.ttq) ttq.track('CompletePayment', { value: val, currency: cur, content_type: 'product', content_id: 'jobbreak_plan' }); } catch (e) {}
   try {
     if (window.gtag) {
       {% if google_ads_id and google_conversion_label %}gtag('event', 'conversion', { send_to: '{{ google_ads_id }}/{{ google_conversion_label }}', value: val, currency: cur });

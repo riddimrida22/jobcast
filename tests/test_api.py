@@ -618,3 +618,15 @@ def test_pay_form_tracking(client, monkeypatch):
     monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
     stats = client.get("/admin/stats?key=test-admin-key&days=7").data.decode("utf-8")
     assert "Payment form FAILED to load" in stats and "pay_form_ready_iab" in stats
+
+
+def test_source_tracking_and_tiktok_events(client, monkeypatch):
+    # 29 Nov: each visit is tagged tt/ig/fb/web and key steps are mirrored as src_<source>_<step>;
+    # TikTok's pixel gets every score seen, Pay taps and the purchase; admin shows a by-source table.
+    home = client.get("/").data.decode("utf-8")
+    assert "jb_src" in home and "SRC_STEPS" in home and "'src_' + window.jbSrc" in home
+    assert "score_direct: 'SubmitForm'" in home and "s3_pay: 'ClickButton'" in home
+    assert "ttq.track('CompletePayment'" in open("server/templates/billing.html", encoding="utf-8").read()
+    monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
+    stats = client.get("/admin/stats?key=test-admin-key&days=7").data.decode("utf-8")
+    assert "By traffic source" in stats and "Instagram" in stats
