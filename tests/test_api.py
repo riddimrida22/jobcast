@@ -417,3 +417,15 @@ def test_paywall_preview_free_only(client, monkeypatch, engine):
     g = engine.green_option(Profile(title=occ["title"]), n=1)
     for t in g.get("targets") or []:
         assert t["title"] not in seg
+
+
+def test_field_drilldown(client):
+    # Landing drill-down: the home page lists career fields; a field returns its job types.
+    home = client.get("/").data.decode("utf-8")
+    assert 'id="lpg-fields"' in home
+    import re
+    codes = re.findall(r'class="lpg-f" data-code="(\d+)"', home)
+    assert codes
+    d = client.get("/v1/field/" + codes[0]).get_json()
+    assert d["ok"] and d["jobs"] and all("soc" in j and "title" in j for j in d["jobs"])
+    assert client.get("/v1/field/zz").status_code == 404

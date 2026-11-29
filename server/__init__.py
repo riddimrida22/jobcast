@@ -632,6 +632,58 @@ def create_app() -> Flask:
             return "{:,}".format(int(round(n, -2)))
         return "{:,}".format(int(n))
 
+    # Landing drill-down: career fields (SOC major groups) -> the job types inside each one.
+    _FIELD_NAMES = {
+        "11": "Management", "13": "Business and finance", "15": "Computers and tech", "17": "Engineering",
+        "19": "Science", "21": "Social services", "23": "Legal", "25": "Teaching and education",
+        "27": "Arts, media and sports", "29": "Healthcare", "31": "Healthcare support",
+        "33": "Police, fire and security", "35": "Food and restaurants", "37": "Cleaning and grounds",
+        "39": "Personal care and service", "41": "Sales and retail", "43": "Office and admin",
+        "45": "Farming and fishing", "47": "Construction", "49": "Repair and maintenance",
+        "51": "Factory and production", "53": "Transport and warehouse", "55": "Military"}
+    _fields_cache = {}
+
+    def job_fields():
+        if "list" in _fields_cache:
+            return _fields_cache["list"]
+        wf = workforce()
+        out = []
+        for f in engine.snapshot.families():
+            seen6, people = set(), 0
+            for j in f["jobs"]:
+                occ = engine.snapshot.occupation(j["soc"])
+                s6 = (occ or {}).get("soc6") or j["soc"][:7]
+                if s6 in seen6:
+                    continue
+                seen6.add(s6)
+                people += (wf["by6"].get(s6) or {}).get("emp") or 0
+            out.append({"code": f["code"], "name": _FIELD_NAMES.get(f["code"], f["name"]),
+                        "official": f["name"], "n": len(f["jobs"]), "people": people})
+        out.sort(key=lambda x: -x["people"])
+        _fields_cache["list"] = out
+        return out
+
+    @app.get("/v1/field/<code>")
+    def api_field(code):
+        """Job types inside one career field, biggest first (BLS employment), for the landing drill-down."""
+        fam = next((f for f in engine.snapshot.families() if f["code"] == code), None)
+        if fam is None:
+            return jsonify({"ok": False, "error": "unknown_field"}), 404
+        jobs = []
+        for j in fam["jobs"]:
+            jp = job_people(j["soc"])
+            parts = j["title"].split(",")
+            # Trim only trailing qualifiers ("..., Except X", "..., All Other", "..., General");
+            # a comma list like "Shipping, Receiving, and Inventory Clerks" keeps its full title.
+            qual = len(parts) > 1 and parts[1].strip().split(" ")[0] in ("Except", "All", "General", "Including")
+            jobs.append({"soc": j["soc"], "title": (parts[0] if qual else j["title"]).strip(),
+                         "ppl": people_fmt(jp["emp"], short=True) if jp else "", "emp": (jp or {}).get("emp") or 0})
+        jobs.sort(key=lambda x: -x["emp"])
+        for x in jobs:
+            x.pop("emp", None)
+        return jsonify({"ok": True, "code": code, "name": _FIELD_NAMES.get(code, fam["name"]), "jobs": jobs})
+
+    app.jinja_env.globals["job_fields"] = job_fields
     app.jinja_env.globals["workforce"] = workforce
     app.jinja_env.globals["job_people"] = job_people
     app.jinja_env.filters["ppl"] = people_fmt

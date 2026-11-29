@@ -31,6 +31,20 @@
   .lp-grid a { background:var(--flame); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.35); box-shadow:0 4px 16px rgba(224,38,43,.32); }
   .lp-grid a:hover { background:var(--flame); filter:brightness(1.08); transform:translateY(-1px); }
   .lp-grid a:active { transform:scale(.97); }
+  .lpg-fields, .lpg-jl { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .lpg-f { font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+           min-height:58px; padding:8px 6px; border-radius:12px; border:0; color:#fff; font-weight:800; font-size:14.5px; line-height:1.15;
+           background:var(--flame,#f3a35f); text-shadow:0 1px 2px rgba(0,0,0,.35); box-shadow:0 4px 16px rgba(224,38,43,.32); transition:transform .12s, filter .12s; }
+  .lpg-f small { font-size:11px; font-weight:700; opacity:.9; margin-top:3px; }
+  .lpg-f:hover { filter:brightness(1.08); transform:translateY(-1px); } .lpg-f:active { transform:scale(.97); }
+  .lpg-jobs { grid-column:1/-1; display:block; }
+  .lpg-jobs[hidden], .lpg-fields[hidden] { display:none; }
+  .lpg-back { font:inherit; background:none; border:0; color:#ffd9a8; font-weight:800; font-size:14px; cursor:pointer; padding:2px 0 8px; display:block; }
+  .lpg-jl a { min-height:52px; font-size:14px; flex-direction:column; animation:lpg-in .3s ease both; }
+  .lpg-jl a small { font-size:11px; font-weight:700; opacity:.9; margin-top:2px; }
+  @keyframes lpg-in { from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:none } }
+  .lpg-all { display:block; margin:10px auto 0; font:inherit; font-weight:800; font-size:14px; color:#ffd9a8; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:9px 18px; cursor:pointer; }
+  @media (max-width:420px){ .lpg-fields, .lpg-jl { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   .lp-grid .lpg-more { grid-column:1/-1; text-align:center; color:#8ea3bc; font-size:12.5px; margin-top:2px; }
   @media (max-width:420px){ .lp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .lp-grid a { font-size:15.5px; min-height:50px; } }
   /* Clear the absolute top controls bar so the title never sits under the country/language
@@ -125,8 +139,16 @@
        ("53-3032.00","Truck driver"),("35-3023.00","Fast food"),("43-9061.00","Office clerk"),
        ("43-6014.00","Admin assistant"),("13-2011.00","Accountant"),("15-1252.00","Software developer")] %}
   <div class="lp-grid" id="lp-grid" aria-label="Tap your job">
-    <span class="lpg-lab">Tap your job for your free score</span>
-    {% for soc, label in grid_jobs %}<a href="/jobs/{{ soc }}">{{ label }}</a>{% endfor %}
+    <span class="lpg-lab" id="lpg-lab">Pick your field, then your job</span>
+    <div class="lpg-fields" id="lpg-fields">
+      {% for f in job_fields() %}{% if f.code != '55' %}<button type="button" class="lpg-f" data-code="{{ f.code }}" data-name="{{ f.name }}">{{ f.name }}{% if f.people %}<small>{{ f.people | ppl(true) }} people</small>{% endif %}</button>{% endif %}{% endfor %}
+    </div>
+    <div class="lpg-jobs" id="lpg-jobs" hidden>
+      <button type="button" class="lpg-back" id="lpg-back">&#8249; All fields</button>
+      <div class="lpg-jl" id="lpg-jl"></div>
+      <button type="button" class="lpg-all" id="lpg-all" hidden></button>
+    </div>
+    <noscript>{% for soc, label in grid_jobs %}<a href="/jobs/{{ soc }}">{{ label }}</a>{% endfor %}</noscript>
     <span class="lpg-more">Not listed? Type your job in the box above.</span>
   </div>
   <div class="lp-quick">
@@ -1156,6 +1178,35 @@
     try { window.jbEv && window.jbEv('lp_fun_tap'); } catch (x) {}
     goSoc(a.getAttribute('href').replace('/jobs/', ''));
   });
+  (function () {
+    var fields = document.getElementById('lpg-fields'), jobs = document.getElementById('lpg-jobs'),
+        jl = document.getElementById('lpg-jl'), lab = document.getElementById('lpg-lab'),
+        back = document.getElementById('lpg-back'), all = document.getElementById('lpg-all');
+    if (!fields || !jobs) return;
+    var cache = {}, LIMIT = 15;
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function paint(d, n) {
+      var list = d.jobs.slice(0, n);
+      jl.innerHTML = list.map(function (j, k) { return '<a href="/jobs/' + esc(j.soc) + '" style="animation-delay:' + (k * 25) + 'ms">' + esc(j.title) + (j.ppl ? '<small>' + esc(j.ppl) + ' people</small>' : '') + '</a>'; }).join('');
+      all.hidden = d.jobs.length <= n; all.textContent = 'Show all ' + d.jobs.length + ' jobs';
+    }
+    function open(code, name) {
+      try { window.jbEv && window.jbEv('lp_field_tap'); } catch (x) {}
+      lab.textContent = name + ': pick your job';
+      fields.hidden = true; jobs.hidden = false; jl.innerHTML = '<span class="lpg-more">Loading...</span>';
+      var go = function (d) { cache[code] = d; jobs._d = d; paint(d, LIMIT); jobs.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      if (cache[code]) { go(cache[code]); return; }
+      fetch('/v1/field/' + encodeURIComponent(code)).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.ok) go(d); else { jl.innerHTML = '<span class="lpg-more">Could not load. Type your job above.</span>'; }
+      }).catch(function () { jl.innerHTML = '<span class="lpg-more">Could not load. Type your job above.</span>'; });
+    }
+    fields.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.lpg-f') : null; if (!b) return;
+      open(b.getAttribute('data-code'), b.getAttribute('data-name'));
+    });
+    back.addEventListener('click', function () { jobs.hidden = true; fields.hidden = false; lab.textContent = 'Pick your field, then your job'; });
+    all.addEventListener('click', function () { if (jobs._d) paint(jobs._d, jobs._d.jobs.length); });
+  })();
   var grid = document.getElementById('lp-grid');
   if (grid) grid.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href^="/jobs/"]') : null;
