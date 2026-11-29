@@ -90,6 +90,7 @@
   .lp-search #lp-q:focus { outline:none; border-color:rgba(47,224,212,.8); box-shadow:0 0 0 4px rgba(47,224,212,.15); }
   @media (prefers-reduced-motion:reduce){ .hud-row{animation:none;} .hud-strip{overflow-x:auto;} .lp-search::after{animation:none;opacity:0;} }
 </style>
+{% include "_shock.html" %}
 <div class="gate" id="gate-aud" role="dialog" aria-label="Welcome to JobBreak">
   {% include "_controls.html" %}
   {% if signals and signals['items'] %}

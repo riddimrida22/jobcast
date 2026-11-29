@@ -1,0 +1,87 @@
+{# Full-screen shock intro on the landing page: three sourced warnings, then "Will your job be one of
+   them?". Shown once per browser session; tap anywhere to advance; the pulse stays under 3 flashes
+   a second (WCAG 2.3.1) and reduced-motion users get it static. Every line is sourced:
+   Frey and Osborne (Oxford, 2013): ~47% of US employment at high risk of automation in 10-20 years.
+   Dario Amodei to Axios (28 May 2025): AI could wipe out half of entry-level white-collar jobs in 1-5 years.
+   workforce(): BLS-counted people in Level 1-3 jobs that BLS projects to shrink. #}
+{% set wfs = workforce() %}
+<div id="shock" class="shock" hidden role="dialog" aria-label="Warning: AI and jobs">
+  <div class="sk-frame" data-f="0">
+    <div class="sk-src">Oxford University researchers</div>
+    <div class="sk-big">47%</div>
+    <div class="sk-txt">of US jobs are at high risk of automation within 10 to 20 years.</div>
+  </div>
+  <div class="sk-frame" data-f="1">
+    <div class="sk-src">The CEO of Anthropic, an AI company</div>
+    <div class="sk-big">Half</div>
+    <div class="sk-txt">of entry-level white-collar jobs could be wiped out by AI within 1 to 5 years.</div>
+  </div>
+  {% if wfs.first_people %}
+  <div class="sk-frame" data-f="2">
+    <div class="sk-src">US Bureau of Labor Statistics data</div>
+    <div class="sk-big">{{ wfs.first_people | ppl }}</div>
+    <div class="sk-txt">Americans work in jobs that are highly exposed to AI and already shrinking.</div>
+  </div>
+  {% endif %}
+  <div class="sk-frame sk-final" data-f="final">
+    <div class="sk-q">Will <span>your job</span> be one of them?</div>
+    <button type="button" class="sk-go" id="sk-go">Find out free &#8250;</button>
+    <button type="button" class="sk-skip" id="sk-skip">Skip</button>
+  </div>
+  <p class="sk-foot">Sources: Frey and Osborne, Oxford (2013); Dario Amodei to Axios (28 May 2025); BLS employment and projections.</p>
+</div>
+<style>
+  .shock { position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; text-align:center;
+           padding:24px; color:#fff; cursor:pointer; overflow:hidden;
+           background:radial-gradient(circle at 50% 45%, #5a0608 0%, #2a0204 55%, #0b0001 100%); }
+  .shock[hidden] { display:none; }
+  .shock::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 50%, rgba(255,40,30,.55), transparent 65%);
+                   animation:sk-pulse 1.2s ease-in-out infinite; pointer-events:none; }
+  @keyframes sk-pulse { 0%,100%{ opacity:.25 } 50%{ opacity:.9 } }
+  .sk-frame { position:relative; max-width:640px; display:none; }
+  .sk-frame.on { display:block; animation:sk-in .45s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes sk-in { 0%{ transform:scale(1.35); opacity:0; filter:blur(6px) } 100%{ transform:scale(1); opacity:1; filter:none } }
+  .sk-src { font-size:13px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#ffb199; margin:0 0 6px; }
+  .sk-big { font-size:clamp(78px,24vw,168px); font-weight:900; line-height:.9; letter-spacing:-.03em;
+            background:linear-gradient(100deg,#ffd35c 0%,#ff7a2f 40%,#ff3b2b 75%,#ff1d1d 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+            filter:drop-shadow(0 6px 30px rgba(255,40,30,.6)); }
+  .sk-txt { font-size:clamp(21px,5.6vw,34px); font-weight:800; line-height:1.2; margin:10px auto 0; max-width:560px; }
+  .sk-q { font-size:clamp(40px,11vw,84px); font-weight:900; line-height:1.02; letter-spacing:-.02em; text-shadow:0 8px 34px rgba(0,0,0,.6); }
+  .sk-q span { background:linear-gradient(100deg,#ffd35c,#ff7a2f 45%,#ff2b2b); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sk-go { display:block; margin:26px auto 0; font:inherit; font-size:20px; font-weight:900; color:#fff; border:0; border-radius:999px; padding:17px 40px; cursor:pointer;
+           background:linear-gradient(100deg,#ffb347,#ff6a3d 45%,#e0262b); box-shadow:0 10px 36px rgba(255,40,30,.55); }
+  .sk-skip { display:block; margin:14px auto 0; background:none; border:0; color:#ffb199; font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
+  .sk-foot { position:absolute; left:0; right:0; bottom:12px; margin:0; font-size:11px; color:rgba(255,255,255,.55); padding:0 16px; }
+  @media (prefers-reduced-motion: reduce) { .shock::before { animation:none; opacity:.5; } .sk-frame.on { animation:none; } }
+</style>
+<script>
+(function () {
+  var el = document.getElementById('shock'); if (!el) return;
+  var seen; try { seen = sessionStorage.getItem('jb_shock'); } catch (e) {}
+  if (seen) return;
+  try { sessionStorage.setItem('jb_shock', '1'); } catch (e) {}
+  var frames = Array.prototype.slice.call(el.querySelectorAll('.sk-frame')), i = -1, timer = null, done = false;
+  function ev(n) { try { window.jbEv && window.jbEv(n); } catch (e) {} }
+  function show(k) {
+    frames.forEach(function (f) { f.classList.remove('on'); });
+    i = Math.min(k, frames.length - 1); frames[i].classList.add('on');
+    clearTimeout(timer);
+    if (i < frames.length - 1) timer = setTimeout(function () { show(i + 1); }, 2100);
+  }
+  function close(go) {
+    if (done) return; done = true; clearTimeout(timer);
+    el.hidden = true; document.documentElement.style.overflow = '';
+    ev(go ? 'shock_go' : 'shock_skip');
+    if (go) { var f = document.getElementById('lp-q'); if (f) setTimeout(function () { f.scrollIntoView({ block: 'center' }); try { f.focus(); } catch (e) {} }, 60); }
+  }
+  el.addEventListener('click', function (e) {
+    if (e.target.id === 'sk-go') { close(true); return; }
+    if (e.target.id === 'sk-skip') { close(false); return; }
+    if (i < frames.length - 1) show(i + 1);   // tap anywhere to advance
+  });
+  document.addEventListener('keydown', function (e) { if (!el.hidden && e.key === 'Escape') close(false); });
+  el.hidden = false; document.documentElement.style.overflow = 'hidden';
+  ev('shock_view');
+  show(0);
+})();
+</script>
