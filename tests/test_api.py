@@ -366,3 +366,18 @@ def test_paywall_greets_returning_buyer(client, monkeypatch):
     assert "up-returning" not in plan_html({})                      # first-time visitor: no note
     html = plan_html({"jb_jobs": {other: "tier2"}})                 # already bought a DIFFERENT job
     assert "up-returning" in html and "already unlocked" in html.lower()
+
+
+def test_battle_page(client):
+    # Two real occupations render a head-to-head with both engine Levels; bad codes fall back to the picker.
+    socs = []
+    for q in ("nurse", "software developer"):
+        s = client.get("/v1/suggest?q=" + q).get_json()["suggestions"]
+        socs.append(s[0]["soc"])
+    r = client.get("/battle?a=%s&b=%s" % tuple(socs))
+    assert r.status_code == 200
+    assert r.data.count(b'class="bt-card') == 2
+    assert b"data-level=" in r.data
+    r2 = client.get("/battle?a=nope&b=nope")
+    assert r2.status_code == 200
+    assert b'class="bt-arena"' not in r2.data and b'id="bt-form"' in r2.data

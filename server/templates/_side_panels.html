@@ -47,6 +47,7 @@
     <p class="muted" style="font-size:13px;margin:0 0 6px">Think your friends can beat it?</p>
     <button type="button" class="sp-btn" id="sp-share">Share my Level</button>
     <button type="button" class="secondary sp-btn" id="sp-challenge">Challenge a friend</button>
+    <a class="secondary sp-btn" href="/battle?a={{ r.occupation.soc }}" style="text-decoration:none;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--ink)" onclick="try{window.jbEv&&window.jbEv('battle_entry_result')}catch(e){}">&#9876; Battle my job vs another</a>
     <div class="sp-note" id="sp-note" aria-live="polite"></div>
   </div>
   {% if sp.trending %}

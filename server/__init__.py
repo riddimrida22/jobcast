@@ -540,6 +540,31 @@ def create_app() -> Flask:
 
     app.jinja_env.globals["game_pool"] = game_pool
 
+    def _fighter(soc):
+        """One side of a Job battle: real engine numbers for an occupation (None if unknown)."""
+        occ = engine.snapshot.occupation((soc or "").strip())
+        if occ is None:
+            return None
+        base = round(engine.display_exposure(occ))
+        label = next((l for s, l in _GAME_POOL if s == occ["soc"]), occ["title"])
+        if occ["soc"] == "27-2031.00":
+            label = "Dancers"   # someone battling as a ballet or stage dancer should not be relabelled
+        return {"soc": occ["soc"], "title": occ["title"], "label": label, "base": base,
+                "level": engine.resilience_level(base), "safer_pct": max(0, min(100, 100 - base)),
+                "anim": (Path(app.static_folder) / "lottie" / f"{occ['soc']}.json").exists()}
+
+    @app.get("/battle")
+    def battle():
+        """Job battle: two jobs head to head on their real AI Resilience Levels, shareable by URL."""
+        a, b = _fighter(request.args.get("a")), _fighter(request.args.get("b"))
+        if a and b and a["soc"] == b["soc"]:
+            b = None
+        return render_template("battle.html", a=a, b=b, version=VERSION,
+                               matchups=[("11-1031.00", "35-3011.00"), ("11-1011.00", "27-2031.00"),
+                                         ("13-2099.01", "39-4031.00"), ("23-1011.00", "35-1011.00"),
+                                         ("15-1221.00", "21-2011.00"), ("15-1252.00", "33-3051.00")],
+                               names={s: l for s, l in _GAME_POOL})
+
     @app.get("/")
     def index():
         most, least = _rankings()
