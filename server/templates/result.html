@@ -241,6 +241,7 @@
   </div>
 </div>
 <p class="verdict"><strong>{{ t('seo.short', 'The short version:') }}</strong> {{ t('seo.v.pre', 'this role is') }} {{ vlvl }} {{ t('seo.v.mid', 'to automation,') }} {{ vtim }}{{ t('seo.v.suf', '. It is a sourced range, not a verdict, and the detail is below.') }}</p>
+{% from "_workforce.html" import job_numbers %}{{ job_numbers(r) }}
 {# The promo rail (localize CTA, trust, share, refer-a-friend) only shows for PAID users. The
    FREE score page stays the clean hook - just the score + one "see what to do" offer (-> buy).
    Students get their generic block. (funnel-score-then-sale: score = the only free thing.) #}

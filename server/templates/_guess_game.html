@@ -99,7 +99,7 @@ window.addEventListener('DOMContentLoaded', function () {
     var lv = btn.querySelector('.gg-lv');
     lv.innerHTML = job.level + '<small>/10</small>'; void lv.offsetWidth; lv.classList.add('pop');
     lv.style.color = job.level >= 8 ? '#4fb58a' : (job.level >= 5 ? '#d9a13a' : '#e0613f');
-    btn.querySelector('.gg-cat').textContent = job.cat;
+    btn.querySelector('.gg-cat').textContent = job.cat + (job.ppl ? ' · ' + job.ppl + ' workers' : '');
     btn.classList.add(win ? 'win' : 'lose'); btn.disabled = true;
   }
   function choose(i) {
