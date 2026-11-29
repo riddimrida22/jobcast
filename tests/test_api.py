@@ -506,3 +506,15 @@ def test_how_page(client):
     if "10-q" in low:
         assert ex.get("sec", {}).get("by_year")
     assert "gradient-boosted trees" in low and ex["machine_learning_cv"]["gradient_boosting"]["auc_decline"] > 0.5
+
+
+def test_how_headcounts(client):
+    # Headcount chart only from the 10-K text extract; every company shown has a real peak and latest.
+    import json, pathlib
+    ex = json.loads((pathlib.Path(__file__).resolve().parents[1] / "analysis" / "exploratory.json").read_text(encoding="utf-8"))
+    html = client.get("/how").data.decode("utf-8")
+    hc = ex.get("headcounts") or {}
+    if hc.get("companies"):
+        assert "Big-employer headcount" in html
+        for x in hc["companies"]:
+            assert x["peak"] >= x["latest"] > 0
