@@ -117,6 +117,14 @@
               animation:gateBlink 1.25s ease-in-out infinite; }
     .gate-q .hot { color:var(--accent); }
     @keyframes gateBlink { 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
+    /* ---- Alarm palette (free, urgent surfaces only). Green stays for safe Levels. ---- */
+    :root { --flame:linear-gradient(100deg,#ffc04d 0%,#ff7a2f 36%,#f0412b 68%,#c4161c 100%); --alarm:#e0262b; }
+    .gate { background:radial-gradient(900px 420px at 50% 112%, rgba(224,38,43,.42), transparent 70%),
+                       radial-gradient(700px 380px at 8% -8%, rgba(255,106,40,.22), transparent 65%),
+                       radial-gradient(1100px 650px at 50% -5%, var(--shell), var(--shell-dark)); }
+    .gate-q .hot { background:var(--flame); -webkit-background-clip:text; background-clip:text; color:transparent;
+                   text-shadow:none; filter:drop-shadow(0 6px 22px rgba(224,38,43,.45)); }
+    #upsell .up-step[data-up="plans"] .up-cta { background:var(--flame); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.3); }
     .gate-sub { color:#cdd9ea; font-size:clamp(14px,2.3vw,18px); margin:0 0 32px; max-width:600px; }
     .gate-paths { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; width:100%; max-width:1040px; }
     .gate-card { flex:1 1 280px; max-width:330px; text-align:left; text-decoration:none; color:#fff;

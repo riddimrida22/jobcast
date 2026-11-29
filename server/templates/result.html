@@ -1760,8 +1760,8 @@
 {% else %}
 {# FREE OFFER: the score is the hook (hero above); this is the single clear path to the paid
    research. One button -> the pay sequence. A blurred preview of their own plan sits above it. #}
-<div class="free-offer card" style="text-align:center;padding:30px 22px;max-width:580px;margin:16px auto 0">
-  <div style="font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:8px">{{ t('fo.eyebrow', 'Your full breakdown is ready') }}</div>
+<div class="free-offer card" style="text-align:center;padding:30px 22px;max-width:580px;margin:16px auto 0;border:2px solid rgba(224,38,43,.45);box-shadow:0 10px 40px rgba(224,38,43,.14)">
+  <div style="font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--alarm,#e0262b);margin-bottom:8px">{{ t('fo.eyebrow', 'Your full breakdown is ready') }}</div>
   <h2 style="margin:0 0 8px;font-size:23px;line-height:1.15">{{ t('fo.h', "Find out what to do before it's too late") }}</h2>
   {# PAYWALL PREVIEW: their own plan, partly in view. The damage is visible (real exposed-task count,
      real bars), the detail is blurred or masked: like slowing down at a wreck, the eye wants the rest.
@@ -1815,6 +1815,7 @@
       #upsell .up-code-note.ok { display:none; }   /* the subtitle already states the intro price */
       #upsell .up-step[data-up="plans"] .up-cta { position:sticky; bottom:10px; z-index:2; box-shadow:0 -4px 22px rgba(8,16,28,.55); }
     }
+    .free-offer .fo-cta { background:var(--flame) !important; color:#fff !important; text-shadow:0 1px 2px rgba(0,0,0,.3); box-shadow:0 8px 26px rgba(224,38,43,.35) !important; }
     .pk-foot { font-size:11.5px; color:var(--muted); margin:10px 0 0; text-align:center; }
   </style>
   <div class="pk" id="pk" role="button" tabindex="0" aria-label="Preview of your plan. Unlock to see it all."
