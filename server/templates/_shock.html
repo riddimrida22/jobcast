@@ -92,6 +92,7 @@
 <script>
 (function () {
   var el = document.getElementById('shock'); if (!el) return;
+  if (window.jbAB1 === 'off') return;   // split test 1: this visitor lands straight on the job picker
   var seen; try { seen = sessionStorage.getItem('jb_shock'); } catch (e) {}
   if (seen) return;
   try { sessionStorage.setItem('jb_shock', '1'); } catch (e) {}
