@@ -533,3 +533,13 @@ def test_findings_flash_and_sources_footer(client, monkeypatch):
     assert 'id="ff-job"' in client.get("/jobs/" + soc).data.decode("utf-8")
     fs = client.application.jinja_env.globals["findings"]()
     assert len(fs) >= 5 and all(f["src"] and f["url"] and f["big"] for f in fs)
+
+
+def test_intro_split_test(client, monkeypatch):
+    # Split test 1: visitors are assigned once (localStorage jb_ab1), the intro is skipped for "off",
+    # key funnel steps are mirrored as ab1_<group>_<step>, and admin stats compares the two groups.
+    home = client.get("/").data.decode("utf-8")
+    assert "jb_ab1" in home and "window.jbAB1 === 'off'" in home and "AB1_STEPS" in home
+    monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
+    r = client.get("/admin/stats?key=test-admin-key&days=7")
+    assert r.status_code == 200 and b"Split test 1" in r.data

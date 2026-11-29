@@ -1493,7 +1493,19 @@
   {% endblock %}
   <script>
     // Lightweight funnel events (cookie-free); shows up in /admin/stats under /_ev/*.
+    // Split test 1 (29 Nov): half of visitors see the shock intro ("on"), half land straight on the
+    // job picker ("off"). Chosen once per browser and kept, so a visitor always sees the same version.
+    (function () {
+      var v = null;
+      try { v = localStorage.getItem('jb_ab1'); if (v !== 'on' && v !== 'off') { v = Math.random() < 0.5 ? 'on' : 'off'; localStorage.setItem('jb_ab1', v); } }
+      catch (e) { v = 'on'; }
+      window.jbAB1 = v;
+    })();
+    var AB1_STEPS = { lp_view: 1, lp_view_ad: 1, lp_field_tap: 1, lp_grid_tap: 1, lp_fun_tap: 1, reveal: 1, score_direct: 1, paywall: 1, checkout: 1, paid: 1 };
     window.jbEv = function (n) {
+      if (AB1_STEPS[n] && window.jbAB1) { try { var b1 = JSON.stringify({ name: 'ab1_' + window.jbAB1 + '_' + n });
+        if (navigator.sendBeacon) navigator.sendBeacon('/v1/ev', new Blob([b1], { type: 'application/json' }));
+        else fetch('/v1/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b1, keepalive: true }); } catch (e) {} }
       try { var b = JSON.stringify({ name: n });
         if (navigator.sendBeacon) { navigator.sendBeacon('/v1/ev', new Blob([b], { type: 'application/json' })); }
         else { fetch('/v1/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b, keepalive: true }); }
