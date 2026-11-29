@@ -1469,7 +1469,7 @@ def create_app() -> Flask:
             days = 30
         return render_template("admin_stats.html", s=an.summary(days), watches=wc,
                                jobs=an.top_jobs(days), job_totals=an.assessment_totals(days),
-                               key=admin_key, days=days, version=VERSION, noindex=True)
+                               key=admin_key, days=days, version=VERSION, noindex=True, licensed=engine.snapshot.licensed)
 
     @app.get("/admin/ensure-launch-code")
     def admin_ensure_launch_code():
@@ -1744,6 +1744,7 @@ def create_app() -> Flask:
         info = pay.lookup(q) if q else None
         return render_template("admin_support.html", key=admin_key, q=q, info=info,
                                stripe_ok=pay.configured(), version=VERSION, noindex=True,
+                               licensed=engine.snapshot.licensed,
                                msg=request.args.get("msg"), msg_ok=(request.args.get("ok") == "1"))
 
     @app.post("/admin/support/action")

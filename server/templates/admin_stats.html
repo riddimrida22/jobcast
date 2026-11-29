@@ -95,6 +95,7 @@
       <tr><td>&nbsp;&nbsp;watched to the end / tapped check my job / skipped</td><td class="num">{{ uv(['shock_auto'], 'visitors_24h') }} / {{ uv(['shock_go'], 'visitors_24h') }} / {{ uv(['shock_skip'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_auto']) }} / {{ uv(['shock_go']) }} / {{ uv(['shock_skip']) }}</td></tr>
       <tr><td>Picked a field or job (lp_field_tap + lp_grid_tap + lp_fun_tap)</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap']) }}</td></tr>
       <tr><td>Saw a score (reveal + score_direct)</td><td class="num">{{ uv(['reveal','score_direct'], 'visitors_24h') }}</td><td class="num">{{ uv(['reveal','score_direct']) }}</td></tr>
+      <tr><td>Reached the offer on the job page (offer_seen)</td><td class="num">{{ uv(['offer_seen'], 'visitors_24h') }}</td><td class="num">{{ uv(['offer_seen']) }}</td></tr>
       <tr><td>Opened the price screen (paywall)</td><td class="num">{{ uv(['paywall'], 'visitors_24h') }}</td><td class="num">{{ uv(['paywall']) }}</td></tr>
       <tr><td>Started checkout (checkout)</td><td class="num">{{ uv(['checkout'], 'visitors_24h') }}</td><td class="num">{{ uv(['checkout']) }}</td></tr>
     </table>
@@ -103,7 +104,7 @@
     {% set on0 = ab('on', ['lp_view']) | int %}{% set off0 = ab('off', ['lp_view']) | int %}
     <table>
       <tr><th>Step (unique visitors, window)</th><th class="num">Intro ON</th><th class="num">% of landed</th><th class="num">Intro OFF</th><th class="num">% of landed</th></tr>
-      {% for lab, names in [('Landed', ['lp_view']), ('From the TikTok ad', ['lp_view_ad']), ('Picked a field or job', ['lp_field_tap','lp_grid_tap','lp_fun_tap']), ('Saw a score', ['reveal','score_direct']), ('Opened the price screen', ['paywall']), ('Started checkout', ['checkout']), ('Paid', ['paid'])] %}
+      {% for lab, names in [('Landed', ['lp_view']), ('From the TikTok ad', ['lp_view_ad']), ('Picked a field or job', ['lp_field_tap','lp_grid_tap','lp_fun_tap']), ('Saw a score', ['reveal','score_direct']), ('Reached the offer', ['offer_seen']), ('Opened the price screen', ['paywall']), ('Started checkout', ['checkout']), ('Paid', ['paid'])] %}
       {% set a1 = ab('on', names) | int %}{% set b1 = ab('off', names) | int %}
       <tr><td>{{ lab }}</td><td class="num">{{ a1 }}</td><td class="num">{{ '%.1f' % (100 * a1 / on0) if on0 else '-' }}%</td><td class="num">{{ b1 }}</td><td class="num">{{ '%.1f' % (100 * b1 / off0) if off0 else '-' }}%</td></tr>
       {% endfor %}

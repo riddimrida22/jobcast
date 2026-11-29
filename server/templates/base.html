@@ -1501,7 +1501,7 @@
       catch (e) { v = 'on'; }
       window.jbAB1 = v;
     })();
-    var AB1_STEPS = { lp_view: 1, lp_view_ad: 1, lp_field_tap: 1, lp_grid_tap: 1, lp_fun_tap: 1, reveal: 1, score_direct: 1, paywall: 1, checkout: 1, paid: 1 };
+    var AB1_STEPS = { lp_view: 1, lp_view_ad: 1, lp_field_tap: 1, lp_grid_tap: 1, lp_fun_tap: 1, reveal: 1, score_direct: 1, offer_seen: 1, paywall: 1, checkout: 1, paid: 1 };
     window.jbEv = function (n) {
       if (AB1_STEPS[n] && window.jbAB1) { try { var b1 = JSON.stringify({ name: 'ab1_' + window.jbAB1 + '_' + n });
         if (navigator.sendBeacon) navigator.sendBeacon('/v1/ev', new Blob([b1], { type: 'application/json' }));
