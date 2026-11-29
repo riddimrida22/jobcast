@@ -535,14 +535,16 @@ def test_findings_flash_and_sources_footer(client, monkeypatch):
     assert len(fs) >= 5 and all(f["src"] and f["url"] and f["big"] for f in fs)
 
 
-def test_intro_split_test(client, monkeypatch):
-    # Split test 1: visitors are assigned once (localStorage jb_ab1), the intro is skipped for "off",
-    # key funnel steps are mirrored as ab1_<group>_<step>, and admin stats compares the two groups.
+def test_intro_always_on(client, monkeypatch):
+    # Split test 1 ended 29 Nov: the red intro plays on every home visit for every visitor,
+    # no group is assigned and no ab1_* events are sent; admin stats keeps the test table.
     home = client.get("/").data.decode("utf-8")
-    assert "jb_ab1" in home and "window.jbAB1 === 'off'" in home and "AB1_STEPS" in home
+    assert "window.jbAB1 = null;" in home
+    assert "window.jbAB1 === 'off'" not in home and "jb_shock" not in home
+    assert 'id="shock"' in home
     monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
     r = client.get("/admin/stats?key=test-admin-key&days=7")
-    assert r.status_code == 200 and b"Split test 1" in r.data
+    assert r.status_code == 200 and b"Split test 1" in r.data and b"ended 29 Nov" in r.data
 
 
 def test_intro_preview_link(client):
@@ -550,4 +552,3 @@ def test_intro_preview_link(client):
     html = client.get("/?intro=preview").get_data(as_text=True)
     assert "intro=preview" in html and "window.jbPreview" in html
     assert "if (window.jbPreview) return;" in html
-    assert "if (!window.jbPreview) {" in html
