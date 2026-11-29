@@ -97,10 +97,6 @@
 {% if wf.first and wf.total %}
 <section class="wf-card" id="first-in-line" aria-label="Jobs first in line">
   <p class="wf-k">A job-sucking tornado is coming</p>
-  <div class="tdo" aria-hidden="true">
-    <div class="tdo-funnel">{% for i in range(9) %}<i style="--i:{{ i }}"></i>{% endfor %}</div>
-    {% for j in wf.first[:7] %}<span class="tdo-job" style="--d:{{ loop.index0 }}">{{ j.title.split(',')[0] | truncate(20, true, '...', 0) }} <b>{{ j.emp | ppl(true) }}</b></span>{% endfor %}
-  </div>
   <div class="wf-blast"><span class="wf-cnt" data-n="{{ wf.first_people | int }}" data-big="1">{{ wf.first_people | ppl }}</span></div>
   <h2 class="wf-h">Americans work in jobs that are highly exposed to AI and robots <i>and</i> already shrinking.</h2>
   <p class="wf-sub">The US Bureau of Labor Statistics projects <b><span class="wf-cnt" data-n="{{ (-wf.first_change) | int }}" data-full="1">{{ wf.first_change | ppl }}</span> of these jobs will be gone by 2035</b>. </p>
