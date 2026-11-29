@@ -187,6 +187,7 @@
   {% else %}
   <p class="gate-sub">{{ gsub }}</p>
   {% endif %}
+  {% from "_findings.html" import findings_flash %}{{ findings_flash('ff-lp') }}
   <div class="lp-eyebrow">{{ t('lp.scan', '<span class="car">&#9656;</span> Scan your job &mdash; pull your real-life stats') }}</div>
   <div class="lp-search">
     <input id="lp-q" type="text" autocomplete="off" placeholder="{{ t('lp.ph', 'Type your job, e.g. electrician, nurse, accountant') }}"

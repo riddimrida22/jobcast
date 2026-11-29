@@ -518,3 +518,18 @@ def test_how_headcounts(client):
         assert "Big-employer headcount" in html
         for x in hc["companies"]:
             assert x["peak"] >= x["latest"] > 0
+
+
+def test_findings_flash_and_sources_footer(client, monkeypatch):
+    # BB, 29 Nov: findings flash on screen (landing + free job page) and sources show at the bottom
+    # of every page. Every finding carries a source and a link.
+    import server
+    home = client.get("/").data.decode("utf-8")
+    assert 'id="ff-lp"' in home and "Challenger, Gray and Christmas" in home and 'class="src-foot"' in home
+    for path in ("/how", "/methodology", "/help", "/play"):
+        assert 'class="src-foot"' in client.get(path).data.decode("utf-8"), path
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    assert 'id="ff-job"' in client.get("/jobs/" + soc).data.decode("utf-8")
+    fs = client.application.jinja_env.globals["findings"]()
+    assert len(fs) >= 5 and all(f["src"] and f["url"] and f["big"] for f in fs)
