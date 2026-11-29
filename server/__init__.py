@@ -454,6 +454,54 @@ def create_app() -> Flask:
         least = sorted(scored, key=lambda x: x["base"])[:n]
         return most, least
 
+    # Result-page side panels: cheeky "famous jobs" with their real Levels, plus what people are
+    # checking today. Every Level comes from the engine (no invented numbers); cached for a minute.
+    _SIDE_SAFE = [("39-4031.00", "Morticians"), ("29-1218.00", "Gynecologists"),
+                  ("31-9011.00", "Massage therapists"), ("21-2011.00", "Clergy"),
+                  ("35-3011.00", "Bartenders"), ("27-2031.00", "Exotic dancers")]
+    _SIDE_MENU = [("13-2099.01", "Wall Street quants"), ("43-9081.00", "Proofreaders"),
+                  ("11-1031.00", "Politicians"), ("27-3043.00", "Writers"),
+                  ("41-9041.00", "Telemarketers")]
+    _side_cache = {"ts": 0.0, "data": None}
+
+    def _level_of(soc):
+        occ = engine.snapshot.occupation(soc)
+        if occ is None:
+            return None
+        return engine.resilience_level(round(engine.display_exposure(occ)))
+
+    def side_panels():
+        import time as _t
+        if _side_cache["data"] is not None and _t.time() - _side_cache["ts"] < 60:
+            return _side_cache["data"]
+        def rows(pairs):
+            out = []
+            for soc, label in pairs:
+                lv = _level_of(soc)
+                if lv is not None:
+                    out.append({"soc": soc, "label": label, "level": lv})
+            return out
+        trending = []
+        try:
+            from . import analytics_store as an
+            for days in (1, 7):
+                for j in an.top_jobs(days=days, limit=12):
+                    lv = _level_of(j["soc"])
+                    if lv is None or any(t["soc"] == j["soc"] for t in trending):
+                        continue
+                    trending.append({"soc": j["soc"], "label": j["title"], "level": lv})
+                    if len(trending) >= 6:
+                        break
+                if len(trending) >= 6:
+                    break
+        except Exception:
+            trending = []
+        data = {"safe": rows(_SIDE_SAFE), "menu": rows(_SIDE_MENU), "trending": trending}
+        _side_cache.update(ts=_t.time(), data=data)
+        return data
+
+    app.jinja_env.globals["side_panels"] = side_panels
+
     @app.get("/")
     def index():
         most, least = _rankings()

@@ -14,6 +14,7 @@
 {% block promobars %}{% endblock %}
 {% block body_class %}resultpage{% endblock %}
 {% block content %}
+<div class="rx-grid"><div class="rx-main">
 {% if seo %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":{{ ("Will AI or robots replace " ~ r.occupation.title ~ "?") | tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ (r.occupation.title ~ " scores AI Resilience Level " ~ r.base_level ~ " of 10 (10 = safe, 1 = extinct), from O*NET task data and peer-reviewed AI-exposure research - a lower level means more of the role's tasks are automatable. JobBreak shows the full sourced breakdown and a timeline.") | tojson }}}}]}</script>{% endif %}
 {% set check %}<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>{% endset %}
 
@@ -2374,4 +2375,7 @@
   window.jbOpenPaywall = function () { openUpsell(unlockBreakdown); };
 })();
 </script>
+</div>{# /.rx-main #}
+{% include "_side_panels.html" %}
+</div>{# /.rx-grid #}
 {% endblock %}

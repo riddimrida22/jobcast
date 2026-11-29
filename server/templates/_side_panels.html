@@ -1,0 +1,83 @@
+{# Result-page side panels (fill the empty desktop gutters; stack under the result on phones).
+   Every Level shown here comes from the engine via side_panels(); nothing is invented. #}
+{% set sp = side_panels() %}
+{% macro lvrow(item) -%}
+<a class="sp-row" href="/jobs/{{ item.soc }}">
+  <span class="sp-name">{{ item.label }}</span>
+  <span class="sp-lv {{ 'hi' if item.level >= 8 else ('mid' if item.level >= 5 else 'lo') }}">{{ item.level }}</span>
+</a>
+{%- endmacro %}
+<style>
+  .sp-card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 16px 12px; margin:0 0 16px; }
+  .sp-kicker { font-size:11.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; margin:0 0 2px; }
+  .sp-kicker.safe { color:var(--green); } .sp-kicker.risk { color:var(--red); } .sp-kicker.live { color:#f3a35f; }
+  .sp-title { font-size:17px; font-weight:800; color:var(--ink); margin:0 0 10px; line-height:1.25; }
+  .sp-row { display:flex; align-items:center; gap:10px; padding:8px 10px; margin:0 -6px; border-radius:10px; text-decoration:none; color:var(--ink); transition:background .15s, transform .15s; }
+  .sp-row:hover { background:rgba(243,163,95,.10); transform:translateX(3px); }
+  .sp-name { flex:1; font-size:14.5px; font-weight:600; line-height:1.25; }
+  .sp-lv { flex:none; min-width:34px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:16px; color:#0e1b2c; }
+  .sp-lv.hi { background:#4fb58a; } .sp-lv.mid { background:#e9b44c; } .sp-lv.lo { background:#e0613f; color:#fff; }
+  .sp-foot { font-size:11.5px; color:var(--muted); margin:8px 0 0; line-height:1.4; }
+  .sp-jobo { display:block; width:150px; max-width:60%; margin:0 auto 8px; border-radius:14px; background:#112741; }
+  .sp-btn { width:100%; margin:6px 0 0; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800; }
+  .sp-dot { width:8px; height:8px; border-radius:50%; background:#e0613f; display:inline-block; margin-right:6px; animation:sp-pulse 1.4s ease-in-out infinite; }
+  @keyframes sp-pulse { 0%,100%{ opacity:1; transform:scale(1) } 50%{ opacity:.35; transform:scale(.7) } }
+  .sp-note { font-size:12px; color:var(--muted); text-align:center; min-height:16px; margin-top:6px; }
+  @media (prefers-reduced-motion: reduce) { .sp-dot { animation:none; } .sp-row:hover { transform:none; } }
+</style>
+
+<aside class="rx-side rx-left" aria-label="Famous jobs and their AI Levels">
+  {% if sp.safe %}<div class="sp-card">
+    <p class="sp-kicker safe">Untouchable</p>
+    <p class="sp-title">Jobs AI won't touch (literally)</p>
+    {% for it in sp.safe %}{{ lvrow(it) }}{% endfor %}
+  </div>{% endif %}
+  {% if sp.menu %}<div class="sp-card">
+    <p class="sp-kicker risk">On AI's menu</p>
+    <p class="sp-title">Meanwhile, AI is coming for...</p>
+    {% for it in sp.menu %}{{ lvrow(it) }}{% endfor %}
+    <p class="sp-foot">Level 1 to 10, 10 = safest. Tap any job to see why. Scored from the official O*NET job category.</p>
+  </div>{% endif %}
+</aside>
+
+<aside class="rx-side rx-right" aria-label="Share and trending jobs">
+  <div class="sp-card" style="text-align:center">
+    <video class="sp-jobo" src="{{ url_for('static', filename='video/jobo-dance.mp4') }}" poster="{{ url_for('static', filename='video/jobo-dance.jpg') }}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+    <p class="sp-title" style="margin-bottom:2px">Your job is a Level {{ r.base_level }}.</p>
+    <p class="muted" style="font-size:13px;margin:0 0 6px">Think your friends can beat it?</p>
+    <button type="button" class="sp-btn" id="sp-share">Share my Level</button>
+    <button type="button" class="secondary sp-btn" id="sp-challenge">Challenge a friend</button>
+    <div class="sp-note" id="sp-note" aria-live="polite"></div>
+  </div>
+  {% if sp.trending %}
+  <div class="sp-card">
+    <p class="sp-kicker live"><span class="sp-dot" aria-hidden="true"></span>Live</p>
+    <p class="sp-title">Most checked today</p>
+    {% for it in sp.trending %}{{ lvrow(it) }}{% endfor %}
+  </div>
+  {% endif %}
+</aside>
+
+<script>
+(function () {
+  var lvl = {{ r.base_level | tojson }}, job = {{ (r.occupation.title or '') | tojson }};
+  var home = location.origin + '/';
+  var note = document.getElementById('sp-note');
+  function ev(n) { try { if (window.jbEv) window.jbEv(n); } catch (e) {} }
+  function send(text, url, kind) {
+    ev(kind);
+    if (navigator.share) { navigator.share({ title: 'JobBreak', text: text, url: url }).catch(function () {}); return; }
+    var full = text + ' ' + url;
+    if (navigator.clipboard) { navigator.clipboard.writeText(full).then(function () { note.textContent = 'Copied. Paste it anywhere.'; }); }
+    else { note.textContent = full; }
+  }
+  var s = document.getElementById('sp-share'), c = document.getElementById('sp-challenge');
+  if (s) s.addEventListener('click', function () {
+    send('My job (' + job + ') is a Level ' + lvl + ' out of 10 for AI exposure. 10 = safest. What is yours?', location.href, 'side_share');
+  });
+  if (c) c.addEventListener('click', function () {
+    send('Bet your job is more exposed to AI than mine. Mine is a Level ' + lvl + '/10. Prove me wrong:', home, 'side_challenge');
+  });
+  document.querySelectorAll('.rx-side .sp-row').forEach(function (a) { a.addEventListener('click', function () { ev('side_job'); }); });
+})();
+</script>
