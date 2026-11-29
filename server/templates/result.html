@@ -2395,7 +2395,7 @@
         return _stripeJs;
       }
       function destroyEmbedded() { if (_embedded) { try { _embedded.destroy(); } catch (e) {} _embedded = null; } }
-      function closeUp() { destroyEmbedded(); up.hidden = true; up.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+      function closeUp() { if (steps[ui] && steps[ui].getAttribute('data-up') === 'pay') { try { window.jbEv && window.jbEv('pay_form_close'); } catch (e) {} } destroyEmbedded(); up.hidden = true; up.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
       function show(n) {
         var prev = steps[ui] && steps[ui].getAttribute('data-up');
         var target = Math.max(0, Math.min(steps.length - 1, n));
@@ -2442,14 +2442,30 @@
               }).then(function (checkout) {
                 _embedded = checkout; checkout.mount('#up-pay-box');
                 if (status) status.textContent = '';
+                // Did the Stripe form actually load for this visitor? (29 Nov: tell "could not pay"
+                // apart from "chose not to pay".) Ready = the Stripe frame finished loading.
+                var t0 = Date.now(), done = false;
+                function ready() { if (done) return; done = true; payEv('pay_form_ready'); }
+                var tries = 0, poll = setInterval(function () {
+                  var fr = box && box.querySelector('iframe');
+                  if (fr && !fr._jbw) { fr._jbw = true; fr.addEventListener('load', function () { clearInterval(poll); ready(); }); }
+                  if (++tries > 60) clearInterval(poll);
+                }, 200);
+                setTimeout(function () { if (!done) payEv('pay_form_slow'); }, 12000);
               });
             }
             if (d.ok && d.url) { window.location.href = d.url; return; }   // hosted fallback (no pk)
             throw new Error((d && d.error) || 'checkout');
           })
-          .catch(function () {
+          .catch(function (err) {
+            payEv('pay_form_fail');
+            payEv(err && err.message === 'stripe_js' ? 'pay_fail_js' : 'pay_fail_srv');
             if (status) { status.textContent = '{{ t("up.pay.err", "We could not load secure checkout. Please go back and try again.") }}'; status.classList.add('err'); }
           });
+      }
+      // Payment-form events, plus an _iab copy inside TikTok/Instagram's own browsers.
+      function payEv(n) {
+        try { window.jbEv && window.jbEv(n); if (window.__jbIAB && n.indexOf('pay_fail_') !== 0) window.jbEv && window.jbEv(n + '_iab'); } catch (e) {}
       }
       // "Continue to payment" -> our embedded pay screen (the step right after the plan picker).
       function goToPay() { if (up._payIdx >= 0) { show(up._payIdx); mountPay(); } else { upCheckout(); } }

@@ -605,3 +605,16 @@ def test_spec_screen5_reward_then_tabs(client):
         assert paid.index('id="p-strategy"') < paid.index('<aside class="rrail">')   # reward before the rest
     assert 'id="md-btn"' not in paid
     assert "location.href = '/plan'" in open("server/templates/billing.html", encoding="utf-8").read()
+
+
+def test_pay_form_tracking(client, monkeypatch):
+    # 29 Nov: record whether Stripe's payment form loaded, failed or was closed, so "could not pay"
+    # can be told apart from "chose not to pay"; the admin funnel shows the rows.
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    for ev in ("pay_form_ready", "pay_form_fail", "pay_form_slow", "pay_form_close"):
+        assert ev in html, ev
+    monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
+    stats = client.get("/admin/stats?key=test-admin-key&days=7").data.decode("utf-8")
+    assert "Payment form FAILED to load" in stats and "pay_form_ready_iab" in stats
