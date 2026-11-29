@@ -1,0 +1,64 @@
+{# Jointed Jobo: {% from "_jobo.html" import jobo %} then {{ jobo('breakdance') }} / {{ jobo('rofl') }} /
+   {{ jobo('still') }}. Joints (shoulder, elbow, hip, knee) are groups that static/js/jobo.js
+   rotates; the face swaps with data-face (smile, grin, cool, laugh). Tone rule: rofl only beside
+   funny JOBS, never beside a visitor's own score. #}
+{% macro jobo(mode='still', cls='', size=150) -%}
+<svg class="jobo-rig {{ cls }}" data-mode="{{ mode }}" data-face="smile" viewBox="-45 -15 290 260" width="{{ size }}" height="{{ (size * 260 / 290) | round | int }}" aria-hidden="true" focusable="false">
+  <g data-j="root">
+    {# legs (behind the body) #}
+    <g data-j="thL"><line x1="88" y1="142" x2="88" y2="176" class="jl"/><circle cx="88" cy="176" r="6.5" class="jj"/>
+      <g data-j="shL"><line x1="88" y1="176" x2="88" y2="206" class="jl"/><rect x="70" y="202" width="27" height="13" rx="6" class="jf"/><rect x="70" y="210" width="27" height="5" rx="2.5" class="jfs"/></g></g>
+    <g data-j="thR"><line x1="112" y1="142" x2="112" y2="176" class="jl"/><circle cx="112" cy="176" r="6.5" class="jj"/>
+      <g data-j="shR"><line x1="112" y1="176" x2="112" y2="206" class="jl"/><rect x="103" y="202" width="27" height="13" rx="6" class="jf"/><rect x="103" y="210" width="27" height="5" rx="2.5" class="jfs"/></g></g>
+    <g data-j="torso">
+      <rect x="72" y="90" width="56" height="54" rx="13" class="jb"/>
+      <rect x="82" y="100" width="36" height="22" rx="5" class="js"/>
+      <text x="100" y="116" text-anchor="middle" class="jt">JB</text>
+      {# arms (in front of the body) #}
+      <g data-j="uaL"><line x1="70" y1="102" x2="70" y2="130" class="jl"/><circle cx="70" cy="130" r="5.5" class="jj"/>
+        <g data-j="faL"><line x1="70" y1="130" x2="70" y2="154" class="jl"/><circle cx="70" cy="160" r="8.5" class="jh"/></g></g>
+      <g data-j="uaR"><line x1="130" y1="102" x2="130" y2="130" class="jl"/><circle cx="130" cy="130" r="5.5" class="jj"/>
+        <g data-j="faR"><line x1="130" y1="130" x2="130" y2="154" class="jl"/><circle cx="130" cy="160" r="8.5" class="jh"/></g></g>
+      <circle cx="70" cy="102" r="6" class="jj"/><circle cx="130" cy="102" r="6" class="jj"/>
+      <g data-j="head">
+        <rect x="94" y="82" width="12" height="10" rx="3" class="jj"/>
+        <line x1="100" y1="30" x2="100" y2="15" class="ja"/><circle cx="100" cy="11" r="5.5" class="jab"/>
+        <rect x="62" y="28" width="76" height="57" rx="17" class="jb2"/>
+        <rect x="70" y="37" width="60" height="31" rx="12" class="js"/>
+        <g class="jf-smile jf-grin"><circle cx="88" cy="52" r="5.5" class="je"/><circle cx="112" cy="52" r="5.5" class="je"/></g>
+        <g class="jf-cool"><rect x="76" y="45" width="22" height="11" rx="4" class="jg"/><rect x="102" y="45" width="22" height="11" rx="4" class="jg"/><line x1="98" y1="48" x2="102" y2="48" class="jgb"/></g>
+        <g class="jf-laugh"><path d="M81 55 q7 -10 14 0" class="jea"/><path d="M105 55 q7 -10 14 0" class="jea"/></g>
+        <path class="jf-smile jf-cool" d="M90 75 q10 6 20 0" fill="none" stroke="#9fb4cc" stroke-width="2.6" stroke-linecap="round"/>
+        <path class="jf-grin" d="M88 73 q12 10 24 0 z" fill="#13263d"/>
+        <g class="jf-laugh"><path d="M85 71 q15 16 30 0 z" fill="#13263d"/><path d="M93 77 q7 5 14 0" fill="#e07559"/></g>
+      </g>
+    </g>
+  </g>
+  <g class="jf-laugh jha"><text x="168" y="100" class="jht">HA</text><text x="190" y="130" class="jht d2">HA</text><text x="-28" y="112" class="jht d3">HA</text></g>
+</svg>
+<script src="{{ url_for('static', filename='js/jobo.js') }}?v=2" defer></script>
+{%- endmacro %}
+{% macro jobo_css() -%}
+<style>
+  .jobo-rig { overflow:visible; display:block; }
+  .jobo-rig .jl { stroke:#b9cadd; stroke-width:10; stroke-linecap:round; }
+  .jobo-rig .jj { fill:#9fb4cc; }
+  .jobo-rig .jh { fill:#ffffff; stroke:#9fb4cc; stroke-width:2; }
+  .jobo-rig .jf { fill:#f3a35f; } .jobo-rig .jfs { fill:#ffffff; opacity:.9; }
+  .jobo-rig .jb { fill:#dce6f2; stroke:#9fb4cc; stroke-width:2; }
+  .jobo-rig .jb2 { fill:#e8eef6; stroke:#9fb4cc; stroke-width:2; }
+  .jobo-rig .js { fill:#13263d; }
+  .jobo-rig .jt { font:900 12px system-ui,sans-serif; fill:#f3a35f; }
+  .jobo-rig .ja { stroke:#e07559; stroke-width:3; stroke-linecap:round; } .jobo-rig .jab { fill:#e07559; }
+  .jobo-rig .je { fill:#f3a35f; }
+  .jobo-rig .jea { fill:none; stroke:#f3a35f; stroke-width:3.6; stroke-linecap:round; }
+  .jobo-rig .jg { fill:#0b0f16; stroke:#f3a35f; stroke-width:1.5; } .jobo-rig .jgb { stroke:#f3a35f; stroke-width:2; }
+  .jobo-rig .jht { font:900 22px system-ui,sans-serif; fill:#f3a35f; animation:jha 1.1s ease-out infinite; }
+  .jobo-rig .jht.d2 { animation-delay:.35s; } .jobo-rig .jht.d3 { animation-delay:.7s; }
+  @keyframes jha { 0%{ opacity:0; transform:translateY(8px) } 30%{ opacity:1 } 100%{ opacity:0; transform:translateY(-16px) } }
+  .jobo-rig .jf-smile, .jobo-rig .jf-grin, .jobo-rig .jf-cool, .jobo-rig .jf-laugh { display:none; }
+  .jobo-rig[data-face="smile"] .jf-smile, .jobo-rig[data-face="grin"] .jf-grin,
+  .jobo-rig[data-face="cool"] .jf-cool, .jobo-rig[data-face="laugh"] .jf-laugh { display:inline; }
+  @media (prefers-reduced-motion: reduce) { .jobo-rig .jht { animation:none; opacity:1; } }
+</style>
+{%- endmacro %}
