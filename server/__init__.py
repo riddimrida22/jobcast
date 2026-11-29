@@ -1559,11 +1559,22 @@ def create_app() -> Flask:
                                licensed=engine.snapshot.licensed,
                                signals=__import__("server.ticker", fromlist=["signals"]).signals())
 
+    _ex_cache = {}
+
+    def _exploratory():
+        """analysis/exploratory.json (+ census/sec summaries), read once. Missing file -> {}."""
+        if "v" not in _ex_cache:
+            try:
+                _ex_cache["v"] = json.loads((Path(__file__).resolve().parents[1] / "analysis" / "exploratory.json").read_text(encoding="utf-8"))
+            except Exception:
+                _ex_cache["v"] = {}
+        return _ex_cache["v"]
+
     @app.get("/how")
     def how():
         """The flashy 'how we do it' page (BB, 29 Nov). Numbers come from the live calibration record."""
         return render_template("how.html", version=VERSION, calibration=getattr(engine, "calibration", None),
-                               licensed=engine.snapshot.licensed)
+                               ex=_exploratory(), licensed=engine.snapshot.licensed)
 
     @app.get("/play")
     def play():

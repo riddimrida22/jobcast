@@ -497,5 +497,12 @@ def test_how_page(client):
     html = client.get("/how").data.decode("utf-8")
     assert "Machine learning" in html and "cross-validation" in html and 'href="/methodology"' in html
     assert "O*NET" in html and "Bureau of Labor Statistics" in html
+    # Census and SEC are named only because analysis/exploratory.json holds real results for them.
+    import json, pathlib
+    ex = json.loads((pathlib.Path(__file__).resolve().parents[1] / "analysis" / "exploratory.json").read_text(encoding="utf-8"))
     low = html.lower()
-    assert "census bureau" not in low and "10-q" not in low and "quarterly report" not in low
+    if "census bureau" in low:
+        assert ex.get("census", {}).get("n_matched_occupations", 0) > 100
+    if "10-q" in low:
+        assert ex.get("sec", {}).get("by_year")
+    assert "gradient-boosted trees" in low and ex["machine_learning_cv"]["gradient_boosting"]["auc_decline"] > 0.5

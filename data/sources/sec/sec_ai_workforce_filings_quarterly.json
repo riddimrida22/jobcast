@@ -1,0 +1,2138 @@
+{
+ "run_date": "2026-11-29",
+ "forms": "10-K,10-Q,8-K",
+ "endpoint": "https://efts.sec.gov/LATEST/search-index",
+ "queries": {
+  "A1": "\"artificial intelligence\" \"reduction in force\"",
+  "A2": "\"artificial intelligence\" \"workforce reduction\"",
+  "A3": "\"artificial intelligence\" \"headcount reduction\"",
+  "B": "\"artificial intelligence\""
+ },
+ "note": "OR boolean did not work: combined OR query returned only 196 (equal to A3 alone), so variants are reported separately. Adjacent quoted phrases act as AND. Counts are filings' main documents and exhibits (hits are file-level, not unique filings). If relation gte, count summed across forms.",
+ "quarterly": [
+  {
+   "quarter": "2019Q1",
+   "start": "2019-01-01",
+   "end": "2019-03-31",
+   "B_ai": {
+    "value": 506,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 12,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 14,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 3,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2019Q2",
+   "start": "2019-04-01",
+   "end": "2019-06-30",
+   "B_ai": {
+    "value": 472,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 4,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 5,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 2,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2019Q3",
+   "start": "2019-07-01",
+   "end": "2019-09-30",
+   "B_ai": {
+    "value": 427,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 3,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 6,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 0,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2019Q4",
+   "start": "2019-10-01",
+   "end": "2019-12-31",
+   "B_ai": {
+    "value": 433,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 4,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 9,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 1,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2020Q1",
+   "start": "2020-01-01",
+   "end": "2020-03-31",
+   "B_ai": {
+    "value": 639,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 12,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 18,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 6,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2020Q2",
+   "start": "2020-04-01",
+   "end": "2020-06-30",
+   "B_ai": {
+    "value": 460,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 11,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 11,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 4,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2020Q3",
+   "start": "2020-07-01",
+   "end": "2020-09-30",
+   "B_ai": {
+    "value": 478,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 8,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 15,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 2,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2020Q4",
+   "start": "2020-10-01",
+   "end": "2020-12-31",
+   "B_ai": {
+    "value": 540,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 9,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 17,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 4,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2021Q1",
+   "start": "2021-01-01",
+   "end": "2021-03-31",
+   "B_ai": {
+    "value": 983,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 22,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 27,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 8,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2021Q2",
+   "start": "2021-04-01",
+   "end": "2021-06-30",
+   "B_ai": {
+    "value": 736,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 12,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 6,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 2,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2021Q3",
+   "start": "2021-07-01",
+   "end": "2021-09-30",
+   "B_ai": {
+    "value": 751,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 10,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 14,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 9,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2021Q4",
+   "start": "2021-10-01",
+   "end": "2021-12-31",
+   "B_ai": {
+    "value": 798,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 15,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 30,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 4,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2022Q1",
+   "start": "2022-01-01",
+   "end": "2022-03-31",
+   "B_ai": {
+    "value": 1287,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 32,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 34,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 8,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2022Q2",
+   "start": "2022-04-01",
+   "end": "2022-06-30",
+   "B_ai": {
+    "value": 844,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 5,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 11,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 3,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2022Q3",
+   "start": "2022-07-01",
+   "end": "2022-09-30",
+   "B_ai": {
+    "value": 662,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 8,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 21,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 6,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2022Q4",
+   "start": "2022-10-01",
+   "end": "2022-12-31",
+   "B_ai": {
+    "value": 732,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 15,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 35,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 3,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2023Q1",
+   "start": "2023-01-01",
+   "end": "2023-03-31",
+   "B_ai": {
+    "value": 1303,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 61,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 76,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 20,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2023Q2",
+   "start": "2023-04-01",
+   "end": "2023-06-30",
+   "B_ai": {
+    "value": 1051,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 42,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 56,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 13,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2023Q3",
+   "start": "2023-07-01",
+   "end": "2023-09-30",
+   "B_ai": {
+    "value": 1124,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 54,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 69,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 16,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2023Q4",
+   "start": "2023-10-01",
+   "end": "2023-12-31",
+   "B_ai": {
+    "value": 1246,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 61,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 87,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 22,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2024Q1",
+   "start": "2024-01-01",
+   "end": "2024-03-31",
+   "B_ai": {
+    "value": 2580,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 137,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 193,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 42,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2024Q2",
+   "start": "2024-04-01",
+   "end": "2024-06-30",
+   "B_ai": {
+    "value": 1987,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 80,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 91,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 23,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2024Q3",
+   "start": "2024-07-01",
+   "end": "2024-09-30",
+   "B_ai": {
+    "value": 1891,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 68,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 101,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 24,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2024Q4",
+   "start": "2024-10-01",
+   "end": "2024-12-31",
+   "B_ai": {
+    "value": 1998,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 70,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 99,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 24,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2025Q1",
+   "start": "2025-01-01",
+   "end": "2025-03-31",
+   "B_ai": {
+    "value": 3886,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 170,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 197,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 48,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2025Q2",
+   "start": "2025-04-01",
+   "end": "2025-06-30",
+   "B_ai": {
+    "value": 2546,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 96,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 87,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 17,
+    "relation": "eq"
+   }
+  },
+  {
+   "quarter": "2025Q3",
+   "start": "2025-07-01",
+   "end": "2025-09-30",
+   "B_ai": {
+    "value": 2567,
+    "relation": "eq"
+   },
+   "A1": {
+    "value": 102,
+    "relation": "eq"
+   },
+   "A2": {
+    "value": 99,
+    "relation": "eq"
+   },
+   "A3": {
+    "value": 18,
+    "relation": "eq"
+   }
+  }
+ ],
+ "tallies": {
+  "A1": {
+   "query": "\"artificial intelligence\" \"reduction in force\"",
+   "total": 723,
+   "aggregations_returned": [
+    "entity_filter",
+    "sic_filter",
+    "biz_states_filter",
+    "form_filter"
+   ],
+   "paged_hits": 500,
+   "top15_sics_from_paged_hits": [
+    [
+     "7372",
+     76
+    ],
+    [
+     "2834",
+     57
+    ],
+    [
+     "7370",
+     41
+    ],
+    [
+     "7374",
+     28
+    ],
+    [
+     "2836",
+     28
+    ],
+    [
+     "7389",
+     15
+    ],
+    [
+     "3826",
+     11
+    ],
+    [
+     "3674",
+     10
+    ],
+    [
+     "3841",
+     10
+    ],
+    [
+     "5990",
+     9
+    ],
+    [
+     "3690",
+     9
+    ],
+    [
+     "7371",
+     9
+    ],
+    [
+     "5500",
+     8
+    ],
+    [
+     "3576",
+     8
+    ],
+    [
+     "8200",
+     7
+    ]
+   ],
+   "top15_entities_from_paged_hits": [
+    [
+     "BioXcel Therapeutics, Inc.  (BTAI)  (CIK 0001720893)",
+     9
+    ],
+    [
+     "Vroom, Inc.  (VRM)  (CIK 0001580864)",
+     8
+    ],
+    [
+     "Vimeo, Inc.  (VMEO)  (CIK 0001837686)",
+     7
+    ],
+    [
+     "ZIPRECRUITER, INC.  (ZIP)  (CIK 0001617553)",
+     7
+    ],
+    [
+     "Viant Technology Inc.  (DSP)  (CIK 0001828791)",
+     7
+    ],
+    [
+     "Klaviyo, Inc.  (KVYO)  (CIK 0001835830)",
+     7
+    ],
+    [
+     "BILL Holdings, Inc.  (BILL)  (CIK 0001786352)",
+     7
+    ],
+    [
+     "Ikena Oncology, Inc.  (IKNA)  (CIK 0001835579)",
+     7
+    ],
+    [
+     "AEye, Inc.  (LIDR, LIDRW)  (CIK 0001818644)",
+     7
+    ],
+    [
+     "EXTREME NETWORKS INC  (EXTR)  (CIK 0001078271)",
+     7
+    ],
+    [
+     "COHU INC  (COHU)  (CIK 0000021535)",
+     7
+    ],
+    [
+     "Rivian Automotive, Inc. / DE  (RIVN)  (CIK 0001874178)",
+     7
+    ],
+    [
+     "BLACKLINE, INC.  (BL)  (CIK 0001666134)",
+     7
+    ],
+    [
+     "Informatica Inc.  (INFA)  (CIK 0001868778)",
+     7
+    ],
+    [
+     "Rent the Runway, Inc.  (RENT)  (CIK 0001468327)",
+     7
+    ]
+   ],
+   "server_aggregations_all_hits": {
+    "entity_filter": [
+     [
+      "BioXcel Therapeutics, Inc.  (BTAI)  (CIK 0001720893)",
+      9
+     ],
+     [
+      "Vroom, Inc.  (VRM)  (CIK 0001580864)",
+      8
+     ],
+     [
+      "ADVANCED ENERGY INDUSTRIES INC  (AEIS)  (CIK 0000927003)",
+      7
+     ],
+     [
+      "AEye, Inc.  (LIDR, LIDRW)  (CIK 0001818644)",
+      7
+     ],
+     [
+      "Allogene Therapeutics, Inc.  (ALLO)  (CIK 0001737287)",
+      7
+     ],
+     [
+      "BILL Holdings, Inc.  (BILL)  (CIK 0001786352)",
+      7
+     ],
+     [
+      "BLACKLINE, INC.  (BL)  (CIK 0001666134)",
+      7
+     ],
+     [
+      "COHU INC  (COHU)  (CIK 0000021535)",
+      7
+     ],
+     [
+      "EXTREME NETWORKS INC  (EXTR)  (CIK 0001078271)",
+      7
+     ],
+     [
+      "FIBROGEN INC  (FGEN)  (CIK 0000921299)",
+      7
+     ],
+     [
+      "GoDaddy Inc.  (GDDY)  (CIK 0001609711)",
+      7
+     ],
+     [
+      "Ikena Oncology, Inc.  (IKNA)  (CIK 0001835579)",
+      7
+     ],
+     [
+      "Informatica Inc.  (INFA)  (CIK 0001868778)",
+      7
+     ],
+     [
+      "Klaviyo, Inc.  (KVYO)  (CIK 0001835830)",
+      7
+     ],
+     [
+      "Lyell Immunopharma, Inc.  (LYEL)  (CIK 0001806952)",
+      7
+     ],
+     [
+      "Mersana Therapeutics, Inc.  (MRSN)  (CIK 0001442836)",
+      7
+     ],
+     [
+      "Oportun Financial Corp  (OPRT)  (CIK 0001538716)",
+      7
+     ],
+     [
+      "Rent the Runway, Inc.  (RENT)  (CIK 0001468327)",
+      7
+     ],
+     [
+      "Rivian Automotive, Inc. / DE  (RIVN)  (CIK 0001874178)",
+      7
+     ],
+     [
+      "TWILIO INC  (TWLO)  (CIK 0001447669)",
+      7
+     ],
+     [
+      "TruBridge, Inc.  (TBRG)  (CIK 0001169445)",
+      7
+     ],
+     [
+      "Viant Technology Inc.  (DSP)  (CIK 0001828791)",
+      7
+     ],
+     [
+      "Vimeo, Inc.  (VMEO)  (CIK 0001837686)",
+      7
+     ],
+     [
+      "WW INTERNATIONAL, INC.  (WW)  (CIK 0000105319)",
+      7
+     ],
+     [
+      "Yext, Inc.  (YEXT)  (CIK 0001614178)",
+      7
+     ],
+     [
+      "ZIPRECRUITER, INC.  (ZIP)  (CIK 0001617553)",
+      7
+     ],
+     [
+      "ALLURION TECHNOLOGIES, INC.  (ALUR, ALUR-WT)  (CIK 0001964979)",
+      6
+     ],
+     [
+      "Amylyx Pharmaceuticals, Inc.  (AMLX)  (CIK 0001658551)",
+      6
+     ],
+     [
+      "JOHN WILEY & SONS, INC.  (WLY, WLYB)  (CIK 0000107140)",
+      6
+     ],
+     [
+      "STANDARD BIOTOOLS INC.  (LAB)  (CIK 0001162194)",
+      6
+     ]
+    ],
+    "sic_filter": [
+     [
+      "2834",
+      118
+     ],
+     [
+      "7372",
+      95
+     ],
+     [
+      "2836",
+      48
+     ],
+     [
+      "7370",
+      48
+     ],
+     [
+      "7374",
+      34
+     ],
+     [
+      "7389",
+      19
+     ],
+     [
+      "3826",
+      16
+     ],
+     [
+      "3841",
+      16
+     ],
+     [
+      "6199",
+      14
+     ],
+     [
+      "3674",
+      12
+     ],
+     [
+      "3690",
+      10
+     ],
+     [
+      "5500",
+      10
+     ],
+     [
+      "3714",
+      9
+     ],
+     [
+      "5961",
+      9
+     ],
+     [
+      "5990",
+      9
+     ],
+     [
+      "7371",
+      9
+     ],
+     [
+      "3576",
+      8
+     ],
+     [
+      "3711",
+      8
+     ],
+     [
+      "3825",
+      8
+     ],
+     [
+      "6022",
+      8
+     ],
+     [
+      "3679",
+      7
+     ],
+     [
+      "6111",
+      7
+     ],
+     [
+      "6141",
+      7
+     ],
+     [
+      "7200",
+      7
+     ],
+     [
+      "7373",
+      7
+     ],
+     [
+      "7380",
+      7
+     ],
+     [
+      "8200",
+      7
+     ],
+     [
+      "2731",
+      6
+     ],
+     [
+      "6770",
+      6
+     ],
+     [
+      "3577",
+      5
+     ]
+    ],
+    "biz_states_filter": [
+     [
+      "CA",
+      277
+     ],
+     [
+      "MA",
+      97
+     ],
+     [
+      "NY",
+      68
+     ],
+     [
+      "TX",
+      47
+     ],
+     [
+      "CT",
+      18
+     ],
+     [
+      "FL",
+      18
+     ],
+     [
+      "UT",
+      18
+     ],
+     [
+      "CO",
+      17
+     ],
+     [
+      "MD",
+      16
+     ],
+     [
+      "WA",
+      16
+     ],
+     [
+      "AZ",
+      14
+     ],
+     [
+      "NC",
+      13
+     ],
+     [
+      "IL",
+      10
+     ],
+     [
+      "GA",
+      9
+     ],
+     [
+      "AL",
+      7
+     ],
+     [
+      "NJ",
+      7
+     ],
+     [
+      "MI",
+      6
+     ],
+     [
+      "PA",
+      6
+     ],
+     [
+      "NV",
+      5
+     ],
+     [
+      "OH",
+      5
+     ],
+     [
+      "2M",
+      4
+     ],
+     [
+      "DE",
+      4
+     ],
+     [
+      "MO",
+      4
+     ],
+     [
+      "NH",
+      4
+     ],
+     [
+      "IN",
+      3
+     ],
+     [
+      "L3",
+      3
+     ],
+     [
+      "WI",
+      3
+     ],
+     [
+      "IA",
+      2
+     ],
+     [
+      "KY",
+      2
+     ],
+     [
+      "NE",
+      2
+     ]
+    ],
+    "form_filter": [
+     [
+      "10-Q",
+      337
+     ],
+     [
+      "10-K",
+      330
+     ],
+     [
+      "8-K",
+      56
+     ]
+    ],
+    "_note": "server returns only top 10 buckets; sum_other omitted"
+   }
+  },
+  "A2": {
+   "query": "\"artificial intelligence\" \"workforce reduction\"",
+   "total": 867,
+   "aggregations_returned": [
+    "entity_filter",
+    "sic_filter",
+    "biz_states_filter",
+    "form_filter"
+   ],
+   "paged_hits": 500,
+   "top15_sics_from_paged_hits": [
+    [
+     "7372",
+     79
+    ],
+    [
+     "2834",
+     50
+    ],
+    [
+     "2836",
+     40
+    ],
+    [
+     "7370",
+     31
+    ],
+    [
+     "3674",
+     21
+    ],
+    [
+     "7389",
+     20
+    ],
+    [
+     "4931",
+     15
+    ],
+    [
+     "3826",
+     15
+    ],
+    [
+     "5961",
+     14
+    ],
+    [
+     "3559",
+     12
+    ],
+    [
+     "7373",
+     11
+    ],
+    [
+     "3576",
+     11
+    ],
+    [
+     "7340",
+     10
+    ],
+    [
+     "3690",
+     10
+    ],
+    [
+     "7371",
+     9
+    ]
+   ],
+   "top15_entities_from_paged_hits": [
+    [
+     "Bumble Inc.  (BMBL)  (CIK 0001830043)",
+     10
+    ],
+    [
+     "Vacasa, Inc.  (VCSA)  (CIK 0001874944)",
+     9
+    ],
+    [
+     "CDW Corp  (CDW)  (CIK 0001402057)",
+     8
+    ],
+    [
+     "AGILENT TECHNOLOGIES, INC.  (A)  (CIK 0001090872)",
+     8
+    ],
+    [
+     "iBio, Inc.  (IBIO)  (CIK 0001420720)",
+     8
+    ],
+    [
+     "Ikena Oncology, Inc.  (IKNA)  (CIK 0001835579)",
+     7
+    ],
+    [
+     "BioXcel Therapeutics, Inc.  (BTAI)  (CIK 0001720893)",
+     7
+    ],
+    [
+     "EverQuote, Inc.  (EVER)  (CIK 0001640428)",
+     7
+    ],
+    [
+     "FEDEX CORP  (FDX)  (CIK 0001048911)",
+     7
+    ],
+    [
+     "NETSCOUT SYSTEMS INC  (NTCT)  (CIK 0001078075)",
+     7
+    ],
+    [
+     "PayPal Holdings, Inc.  (PYPL)  (CIK 0001633917)",
+     7
+    ],
+    [
+     "LAM RESEARCH CORP  (LRCX)  (CIK 0000707549)",
+     7
+    ],
+    [
+     "Jamf Holding Corp.  (JAMF)  (CIK 0001721947)",
+     7
+    ],
+    [
+     "Blend Labs, Inc.  (BLND)  (CIK 0001855747)",
+     7
+    ],
+    [
+     "Salesforce, Inc.  (CRM)  (CIK 0001108524)",
+     7
+    ]
+   ],
+   "server_aggregations_all_hits": {
+    "entity_filter": [
+     [
+      "Bumble Inc.  (BMBL)  (CIK 0001830043)",
+      14
+     ],
+     [
+      "DROPBOX, INC.  (DBX)  (CIK 0001467623)",
+      12
+     ],
+     [
+      "Vacasa, Inc.  (VCSA)  (CIK 0001874944)",
+      10
+     ],
+     [
+      "BioXcel Therapeutics, Inc.  (BTAI)  (CIK 0001720893)",
+      9
+     ],
+     [
+      "AGILENT TECHNOLOGIES, INC.  (A)  (CIK 0001090872)",
+      8
+     ],
+     [
+      "CDW Corp  (CDW)  (CIK 0001402057)",
+      8
+     ],
+     [
+      "PayPal Holdings, Inc.  (PYPL)  (CIK 0001633917)",
+      8
+     ],
+     [
+      "iBio, Inc.  (IBIO)  (CIK 0001420720)",
+      8
+     ],
+     [
+      "Backblaze, Inc.  (BLZE)  (CIK 0001462056)",
+      7
+     ],
+     [
+      "Blend Labs, Inc.  (BLND)  (CIK 0001855747)",
+      7
+     ],
+     [
+      "CISCO SYSTEMS, INC.  (CSCO)  (CIK 0000858877)",
+      7
+     ],
+     [
+      "EXTREME NETWORKS INC  (EXTR)  (CIK 0001078271)",
+      7
+     ],
+     [
+      "EverQuote, Inc.  (EVER)  (CIK 0001640428)",
+      7
+     ],
+     [
+      "FEDEX CORP  (FDX)  (CIK 0001048911)",
+      7
+     ],
+     [
+      "Ikena Oncology, Inc.  (IKNA)  (CIK 0001835579)",
+      7
+     ],
+     [
+      "Intellia Therapeutics, Inc.  (NTLA)  (CIK 0001652130)",
+      7
+     ],
+     [
+      "Jamf Holding Corp.  (JAMF)  (CIK 0001721947)",
+      7
+     ],
+     [
+      "LAM RESEARCH CORP  (LRCX)  (CIK 0000707549)",
+      7
+     ],
+     [
+      "Lumentum Holdings Inc.  (LITE)  (CIK 0001633978)",
+      7
+     ],
+     [
+      "NETSCOUT SYSTEMS INC  (NTCT)  (CIK 0001078075)",
+      7
+     ],
+     [
+      "OPEN TEXT CORP  (OTEX)  (CIK 0001002638)",
+      7
+     ],
+     [
+      "QUEST DIAGNOSTICS INC  (DGX)  (CIK 0001022079)",
+      7
+     ],
+     [
+      "ROKU, INC  (ROKU)  (CIK 0001428439)",
+      7
+     ],
+     [
+      "Salesforce, Inc.  (CRM)  (CIK 0001108524)",
+      7
+     ],
+     [
+      "Sana Biotechnology, Inc.  (SANA)  (CIK 0001770121)",
+      7
+     ],
+     [
+      "VIAVI SOLUTIONS INC.  (VIAV)  (CIK 0000912093)",
+      7
+     ],
+     [
+      "Xilio Therapeutics, Inc.  (XLO)  (CIK 0001840233)",
+      7
+     ],
+     [
+      "Enovix Corp  (ENVX)  (CIK 0001828318)",
+      6
+     ],
+     [
+      "MAXLINEAR, INC  (MXL)  (CIK 0001288469)",
+      6
+     ],
+     [
+      "MERCURY SYSTEMS INC  (MRCY)  (CIK 0001049521)",
+      6
+     ]
+    ],
+    "sic_filter": [
+     [
+      "7372",
+      121
+     ],
+     [
+      "2834",
+      104
+     ],
+     [
+      "2836",
+      55
+     ],
+     [
+      "7370",
+      42
+     ],
+     [
+      "3674",
+      26
+     ],
+     [
+      "3826",
+      25
+     ],
+     [
+      "7389",
+      24
+     ],
+     [
+      "7373",
+      23
+     ],
+     [
+      "3841",
+      21
+     ],
+     [
+      "8071",
+      17
+     ],
+     [
+      "3576",
+      16
+     ],
+     [
+      "4931",
+      14
+     ],
+     [
+      "5961",
+      14
+     ],
+     [
+      "6199",
+      14
+     ],
+     [
+      "3572",
+      13
+     ],
+     [
+      "7374",
+      13
+     ],
+     [
+      "3559",
+      12
+     ],
+     [
+      "3690",
+      11
+     ],
+     [
+      "7340",
+      11
+     ],
+     [
+      "7371",
+      11
+     ],
+     [
+      "3661",
+      10
+     ],
+     [
+      "3669",
+      10
+     ],
+     [
+      "4911",
+      10
+     ],
+     [
+      "6770",
+      10
+     ],
+     [
+      "2835",
+      9
+     ],
+     [
+      "3577",
+      9
+     ],
+     [
+      "6531",
+      9
+     ],
+     [
+      "3714",
+      8
+     ],
+     [
+      "3845",
+      8
+     ],
+     [
+      "4813",
+      8
+     ]
+    ],
+    "biz_states_filter": [
+     [
+      "CA",
+      287
+     ],
+     [
+      "MA",
+      127
+     ],
+     [
+      "TX",
+      64
+     ],
+     [
+      "NY",
+      60
+     ],
+     [
+      "CT",
+      23
+     ],
+     [
+      "AZ",
+      21
+     ],
+     [
+      "PA",
+      21
+     ],
+     [
+      "IL",
+      20
+     ],
+     [
+      "CO",
+      19
+     ],
+     [
+      "NC",
+      19
+     ],
+     [
+      "WA",
+      17
+     ],
+     [
+      "MD",
+      16
+     ],
+     [
+      "FL",
+      14
+     ],
+     [
+      "NJ",
+      14
+     ],
+     [
+      "OR",
+      14
+     ],
+     [
+      "MN",
+      13
+     ],
+     [
+      "WI",
+      12
+     ],
+     [
+      "A6",
+      10
+     ],
+     [
+      "MI",
+      8
+     ],
+     [
+      "TN",
+      8
+     ],
+     [
+      "UT",
+      8
+     ],
+     [
+      "GA",
+      7
+     ],
+     [
+      "IN",
+      6
+     ],
+     [
+      "U0",
+      6
+     ],
+     [
+      "DE",
+      5
+     ],
+     [
+      "KY",
+      5
+     ],
+     [
+      "LA",
+      5
+     ],
+     [
+      "OH",
+      5
+     ],
+     [
+      "SC",
+      5
+     ],
+     [
+      "2M",
+      4
+     ]
+    ],
+    "form_filter": [
+     [
+      "10-K",
+      398
+     ],
+     [
+      "10-Q",
+      381
+     ],
+     [
+      "8-K",
+      88
+     ]
+    ],
+    "_note": "server returns only top 10 buckets; sum_other omitted"
+   }
+  },
+  "A3": {
+   "query": "\"artificial intelligence\" \"headcount reduction\"",
+   "total": 196,
+   "aggregations_returned": [
+    "entity_filter",
+    "sic_filter",
+    "biz_states_filter",
+    "form_filter"
+   ],
+   "paged_hits": 196,
+   "top15_sics_from_paged_hits": [
+    [
+     "7372",
+     21
+    ],
+    [
+     "7389",
+     11
+    ],
+    [
+     "2834",
+     10
+    ],
+    [
+     "7371",
+     9
+    ],
+    [
+     "6798",
+     8
+    ],
+    [
+     "7374",
+     8
+    ],
+    [
+     "3570",
+     7
+    ],
+    [
+     "3823",
+     7
+    ],
+    [
+     "6022",
+     6
+    ],
+    [
+     "2836",
+     6
+    ],
+    [
+     "3663",
+     5
+    ],
+    [
+     "7370",
+     5
+    ],
+    [
+     "3669",
+     5
+    ],
+    [
+     "3674",
+     5
+    ],
+    [
+     "2711",
+     4
+    ]
+   ],
+   "top15_entities_from_paged_hits": [
+    [
+     "CROWN CASTLE INC.  (CCI)  (CIK 0001051470)",
+     7
+    ],
+    [
+     "HP INC  (HPQ)  (CIK 0000047217)",
+     7
+    ],
+    [
+     "Keysight Technologies, Inc.  (KEYS)  (CIK 0001601046)",
+     7
+    ],
+    [
+     "ON24 INC.  (ONTF)  (CIK 0001110611)",
+     7
+    ],
+    [
+     "Rimini Street, Inc.  (RMNI)  (CIK 0001635282)",
+     5
+    ],
+    [
+     "Planet Labs PBC  (PL, PL-WT)  (CIK 0001836833)",
+     4
+    ],
+    [
+     "Origin Bancorp, Inc.  (OBK)  (CIK 0001516912)",
+     4
+    ],
+    [
+     "ADVANCED ENERGY INDUSTRIES INC  (AEIS)  (CIK 0000927003)",
+     4
+    ],
+    [
+     "Nutanix, Inc.  (NTNX)  (CIK 0001618732)",
+     4
+    ],
+    [
+     "Ingram Micro Holding Corp  (INGM)  (CIK 0001897762)",
+     4
+    ],
+    [
+     "TruBridge, Inc.  (TBRG)  (CIK 0001169445)",
+     4
+    ],
+    [
+     "VERINT SYSTEMS INC  (VRNT)  (CIK 0001166388)",
+     4
+    ],
+    [
+     "Life360, Inc.  (LIF, LIFX)  (CIK 0001581760)",
+     4
+    ],
+    [
+     "Travere Therapeutics, Inc.  (TVTX)  (CIK 0001438533)",
+     4
+    ],
+    [
+     "NEWS CORP  (NWS, NWSA)  (CIK 0001564708)",
+     3
+    ]
+   ],
+   "server_aggregations_all_hits": {
+    "entity_filter": [
+     [
+      "CROWN CASTLE INC.  (CCI)  (CIK 0001051470)",
+      7
+     ],
+     [
+      "HP INC  (HPQ)  (CIK 0000047217)",
+      7
+     ],
+     [
+      "Keysight Technologies, Inc.  (KEYS)  (CIK 0001601046)",
+      7
+     ],
+     [
+      "ON24 INC.  (ONTF)  (CIK 0001110611)",
+      7
+     ],
+     [
+      "Rimini Street, Inc.  (RMNI)  (CIK 0001635282)",
+      5
+     ],
+     [
+      "ADVANCED ENERGY INDUSTRIES INC  (AEIS)  (CIK 0000927003)",
+      4
+     ],
+     [
+      "Ingram Micro Holding Corp  (INGM)  (CIK 0001897762)",
+      4
+     ],
+     [
+      "Life360, Inc.  (LIF, LIFX)  (CIK 0001581760)",
+      4
+     ],
+     [
+      "Nutanix, Inc.  (NTNX)  (CIK 0001618732)",
+      4
+     ],
+     [
+      "Origin Bancorp, Inc.  (OBK)  (CIK 0001516912)",
+      4
+     ],
+     [
+      "Planet Labs PBC  (PL, PL-WT)  (CIK 0001836833)",
+      4
+     ],
+     [
+      "Travere Therapeutics, Inc.  (TVTX)  (CIK 0001438533)",
+      4
+     ],
+     [
+      "TruBridge, Inc.  (TBRG)  (CIK 0001169445)",
+      4
+     ],
+     [
+      "VERINT SYSTEMS INC  (VRNT)  (CIK 0001166388)",
+      4
+     ],
+     [
+      "2U, Inc.  (TWOUQ)  (CIK 0001459417)",
+      3
+     ],
+     [
+      "AGILENT TECHNOLOGIES, INC.  (A)  (CIK 0001090872)",
+      3
+     ],
+     [
+      "Allovir, Inc.  (ALVR)  (CIK 0001754068)",
+      3
+     ],
+     [
+      "American Well Corp  (AMWL)  (CIK 0001393584)",
+      3
+     ],
+     [
+      "Dayforce, Inc.  (DAY)  (CIK 0001725057)",
+      3
+     ],
+     [
+      "GeneDx Holdings Corp.  (WGS, WGSWW)  (CIK 0001818331)",
+      3
+     ],
+     [
+      "INNODATA INC  (INOD)  (CIK 0000903651)",
+      3
+     ],
+     [
+      "Knightscope, Inc.  (KSCP)  (CIK 0001600983)",
+      3
+     ],
+     [
+      "NEWS CORP  (NWS, NWSA)  (CIK 0001564708)",
+      3
+     ],
+     [
+      "ONITY GROUP INC.  (ONIT)  (CIK 0000873860)",
+      3
+     ],
+     [
+      "PayPal Holdings, Inc.  (PYPL)  (CIK 0001633917)",
+      3
+     ],
+     [
+      "WESCO INTERNATIONAL INC  (WCC, WCC-PA)  (CIK 0000929008)",
+      3
+     ],
+     [
+      "Aon plc  (AON)  (CIK 0000315293)",
+      2
+     ],
+     [
+      "Aptiv PLC  (APTV)  (CIK 0001521332)",
+      2
+     ],
+     [
+      "Bright Mountain Media, Inc.  (BMTM)  (CIK 0001568385)",
+      2
+     ],
+     [
+      "Bumble Inc.  (BMBL)  (CIK 0001830043)",
+      2
+     ]
+    ],
+    "sic_filter": [
+     [
+      "7372",
+      21
+     ],
+     [
+      "7389",
+      11
+     ],
+     [
+      "2834",
+      10
+     ],
+     [
+      "6798",
+      8
+     ],
+     [
+      "7371",
+      8
+     ],
+     [
+      "7374",
+      8
+     ],
+     [
+      "3570",
+      7
+     ],
+     [
+      "3823",
+      7
+     ],
+     [
+      "2836",
+      6
+     ],
+     [
+      "6022",
+      6
+     ],
+     [
+      "3663",
+      5
+     ],
+     [
+      "3669",
+      5
+     ],
+     [
+      "3674",
+      5
+     ],
+     [
+      "7370",
+      5
+     ],
+     [
+      "2711",
+      4
+     ],
+     [
+      "3679",
+      4
+     ],
+     [
+      "3714",
+      4
+     ],
+     [
+      "5045",
+      4
+     ],
+     [
+      "7373",
+      4
+     ],
+     [
+      "2860",
+      3
+     ],
+     [
+      "3826",
+      3
+     ],
+     [
+      "5063",
+      3
+     ],
+     [
+      "6162",
+      3
+     ],
+     [
+      "6199",
+      3
+     ],
+     [
+      "6411",
+      3
+     ],
+     [
+      "8000",
+      3
+     ],
+     [
+      "3440",
+      2
+     ],
+     [
+      "3576",
+      2
+     ],
+     [
+      "3600",
+      2
+     ],
+     [
+      "3841",
+      2
+     ]
+    ],
+    "biz_states_filter": [
+     [
+      "CA",
+      63
+     ],
+     [
+      "NY",
+      19
+     ],
+     [
+      "TX",
+      16
+     ],
+     [
+      "MA",
+      15
+     ],
+     [
+      "FL",
+      11
+     ],
+     [
+      "CT",
+      6
+     ],
+     [
+      "AZ",
+      5
+     ],
+     [
+      "CO",
+      5
+     ],
+     [
+      "NJ",
+      5
+     ],
+     [
+      "NV",
+      5
+     ],
+     [
+      "PA",
+      5
+     ],
+     [
+      "AL",
+      4
+     ],
+     [
+      "LA",
+      4
+     ],
+     [
+      "NC",
+      4
+     ],
+     [
+      "IL",
+      3
+     ],
+     [
+      "L2",
+      3
+     ],
+     [
+      "MD",
+      3
+     ],
+     [
+      "MN",
+      3
+     ],
+     [
+      "UT",
+      3
+     ],
+     [
+      "NE",
+      2
+     ],
+     [
+      "OH",
+      2
+     ],
+     [
+      "A1",
+      1
+     ],
+     [
+      "A6",
+      1
+     ],
+     [
+      "GA",
+      1
+     ],
+     [
+      "K3",
+      1
+     ],
+     [
+      "KS",
+      1
+     ],
+     [
+      "RI",
+      1
+     ],
+     [
+      "SC",
+      1
+     ],
+     [
+      "TN",
+      1
+     ],
+     [
+      "V8",
+      1
+     ]
+    ],
+    "form_filter": [
+     [
+      "10-K",
+      98
+     ],
+     [
+      "10-Q",
+      88
+     ],
+     [
+      "8-K",
+      10
+     ]
+    ],
+    "_note": "server returns only top 10 buckets; sum_other omitted"
+   }
+  },
+  "_note": "server_aggregations_all_hits cover all matching hits (but only top 10 buckets, A1 only). top15_* lists are tallies of the first 500 relevance-ranked hits only (A3 complete, 196 hits). SIC 7372 prepackaged software, 2834 pharma preparations, 7370 computer services."
+ }
+}
