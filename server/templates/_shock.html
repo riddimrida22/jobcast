@@ -5,7 +5,7 @@
    Dario Amodei to Axios (28 May 2025): AI could wipe out half of entry-level white-collar jobs in 1-5 years.
    workforce(): BLS-counted people in Level 1-3 jobs that BLS projects to shrink. #}
 {% set wfs = workforce() %}
-<div id="shock" class="shock" hidden role="dialog" aria-label="Warning: AI and jobs">
+<div id="shock" class="shock" hidden role="dialog" aria-label="Warning: AI and the jobs it may replace">
   <video class="sk-vid" src="{{ url_for('static', filename='video/tornado.mp4') }}" poster="{{ url_for('static', filename='video/tornado.jpg') }}" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
   <div class="sk-frame" data-f="0">
     <div class="sk-src">Oxford University researchers</div>
@@ -26,17 +26,17 @@
   {% endif %}
   {% for j in wfs.goners %}
   <div class="sk-frame sk-gone" data-f="g{{ loop.index }}" data-ms="2400">
-    <div class="sk-src">Going first &middot; {{ loop.index }} of {{ wfs.goners | length }}</div>
+    <div class="sk-src">Jobs and careers disappearing first &middot; {{ loop.index }} of {{ wfs.goners | length }}</div>
     {% set nsk = namespace(k=0) %}<div class="sk-name{{ ' long' if j.short | length > 18 }}" aria-label="{{ j.short }}">{% for w in j.short.split(' ') %}<span class="sk-w">{% for ch in w %}<span style="--k:{{ nsk.k }};--dx:{{ (nsk.k * 37) % 90 - 45 }}px;--r:{{ (nsk.k * 53) % 70 - 35 }}deg">{{ ch }}</span>{% set nsk.k = nsk.k + 1 %}{% endfor %}</span>{{ ' ' if not loop.last }}{% endfor %}</div>
     <div class="sk-row">
       <div class="sk-lvl"><b>{{ j.level }}</b><small>/10</small><i>Level</i></div>
     </div>
-    <div class="sk-stat"><b>{{ j.emp | ppl }}</b> people do this job. BLS: <b class="sk-red">{{ '%.0f' % (-j.proj) }}% gone by 2035.</b></div>
+    <div class="sk-stat"><b>{{ j.emp | ppl }}</b> people do this job. BLS: <b class="sk-red">{{ '%.0f' % (-j.proj) }}% of these jobs gone by 2035.</b></div>
   </div>
   {% endfor %}
   <div class="sk-frame sk-final" data-f="final">
-    <div class="sk-q">Will <span>your job</span> be one of them?</div>
-    <button type="button" class="sk-go" id="sk-explore">See who&#39;s going first &#8250;</button>
+    <div class="sk-q">Will <span>your job or career</span> be next?</div>
+    <button type="button" class="sk-go" id="sk-explore">See which jobs disappear first &#8250;</button>
     <button type="button" class="sk-go2" id="sk-go">Check my own job now</button>
     <button type="button" class="sk-skip" id="sk-skip">Skip</button>
   </div>

@@ -104,13 +104,13 @@
   <div class="wf-blast"><span class="wf-cnt" data-n="{{ wf.first_people | int }}" data-big="1">{{ wf.first_people | ppl }}</span></div>
   <h2 class="wf-h">Americans work in jobs that are highly exposed to AI and robots <i>and</i> already shrinking.</h2>
   <p class="wf-sub">The US Bureau of Labor Statistics projects <b><span class="wf-cnt" data-n="{{ (-wf.first_change) | int }}" data-full="1">{{ wf.first_change | ppl }}</span> of these jobs will be gone by 2035</b>. </p>
-  <p class="wf-q">Are you one of them? Are you prepared?</p>
+  <p class="wf-q">Is your job or career one of them? Are you prepared?</p>
   <p class="wf-sub" style="margin-top:2px">The biggest of these jobs, and how many people do each one today:</p>
   <div class="wf-list">
     {% for j in wf.first[:limit] %}
     <a class="wf-row" href="/jobs/{{ j.soc }}" onclick="try{window.jbEv&&window.jbEv('fil_tap')}catch(e){}">
       <span class="wf-t">{{ j.title }}<small>{{ j.sector }}</small></span>
-      <span class="wf-ppl"><span class="wf-cnt" data-n="{{ j.emp | int }}">{{ j.emp | ppl(true) }}</span><small>{{ '%.0f' % (-j.proj) if j.proj <= -1 else '%.1f' % (-j.proj) }}% gone by 2035</small></span>
+      <span class="wf-ppl"><span class="wf-cnt" data-n="{{ j.emp | int }}">{{ j.emp | ppl(true) }}</span><small>{{ '%.0f' % (-j.proj) if j.proj <= -1 else '%.1f' % (-j.proj) }}% of jobs gone by 2035</small></span>
       <span class="wf-lv" title="Level {{ j.level }} of 10">{{ j.level }}</span>
     </a>
     {% endfor %}
@@ -152,7 +152,7 @@
     io.observe(card);
   })();
   </script>
-  <p class="wf-cta"><b>Is yours on the list?</b> Check it while you still have time to do something about it.</p>
+  <p class="wf-cta"><b>Is your job on the list?</b> Check it while you still have time to do something about it.</p>
   <button type="button" class="wf-go" onclick="try{window.jbEv&&window.jbEv('fil_cta')}catch(e){}; var f=document.getElementById('lp-q')||document.getElementById('title-search'); if(f){f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){try{f.focus();}catch(e){}},450);}">Find out free, before it&#39;s too late &#8250;</button>
   <p class="wf-foot">Sources: BLS Employment Projections (to 2035) and BLS employment counts (May 2025). Highly exposed = Level 1 to 3 on our scale. Footage: Coverr on Pexels.</p>
 </section>
