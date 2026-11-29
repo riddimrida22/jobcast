@@ -22,11 +22,20 @@
   .lp-quick .lpq-lab { width:100%; text-align:center; color:#8ea3bc; font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:3px; }
   .lp-quick a { color:#eaf1f9; text-decoration:none; font-size:14px; font-weight:600; padding:8px 13px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); }
   .lp-quick a:hover { background:rgba(255,255,255,.15); }
+  .lp-grid { width:min(92vw,560px); margin:14px auto 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .lp-grid .lpg-lab { grid-column:1/-1; text-align:center; color:#ffd9a8; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:2px; }
+  .lp-grid a { display:flex; align-items:center; justify-content:center; text-align:center; min-height:48px; padding:8px 6px; border-radius:12px;
+               color:#0e1b2c; background:#f3a35f; font-weight:800; font-size:15px; line-height:1.15; text-decoration:none;
+               box-shadow:0 4px 14px rgba(243,163,95,.25); transition:transform .12s, background .12s; }
+  .lp-grid a:hover { background:#ffb877; transform:translateY(-1px); }
+  .lp-grid a:active { transform:scale(.97); }
+  .lp-grid .lpg-more { grid-column:1/-1; text-align:center; color:#8ea3bc; font-size:12.5px; margin-top:2px; }
+  @media (max-width:420px){ .lp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .lp-grid a { font-size:15.5px; min-height:50px; } }
   /* Clear the absolute top controls bar so the title never sits under the country/language
      row. On wide screens the centered "Right now" streamer clears those right-side controls
      with room to spare, so lift it to the top there; narrower screens keep the full clearance
      (the streamer would otherwise reach the controls). */
-  #gate-aud { padding-top:66px; }
+  #gate-aud { padding-top:66px; overflow-x:hidden; }
   @media (min-width:1150px){ #gate-aud { padding-top:26px; } }
   /* Short laptop viewports: tighten the whole gate so every entry option fits on screen
      without the bottom cards falling below the fold. Tall screens keep the roomy layout. */
@@ -98,8 +107,19 @@
            role="combobox" aria-controls="lp-qlist" aria-expanded="false" aria-label="Type your job">
     <div id="lp-qlist" class="combo-list" role="listbox" hidden></div>
   </div>
+  {# One-tap job grid (29 Nov 2026): 96% of ad visitors left before checking a job, so the
+     commonest everyday jobs are one tap away; the fun chips stay below for curiosity. #}
+  {% set grid_jobs = [("29-1141.00","Nurse"),("25-2021.00","Teacher"),("41-2031.00","Retail sales"),
+       ("41-2011.00","Cashier"),("43-4051.00","Customer service"),("53-7062.00","Warehouse"),
+       ("53-3032.00","Truck driver"),("35-3023.00","Fast food"),("43-9061.00","Office clerk"),
+       ("43-6014.00","Admin assistant"),("13-2011.00","Accountant"),("15-1252.00","Software developer")] %}
+  <div class="lp-grid" id="lp-grid" aria-label="Tap your job">
+    <span class="lpg-lab">Tap your job for your free score</span>
+    {% for soc, label in grid_jobs %}<a href="/jobs/{{ soc }}">{{ label }}</a>{% endfor %}
+    <span class="lpg-more">Not listed? Type your job in the box above.</span>
+  </div>
   <div class="lp-quick">
-    <span class="lpq-lab">{{ t('lp.quick', 'Or tap a job to see its score') }}</span>
+    <span class="lpq-lab">{{ t('lp.quick.fun', 'Or try a fun one') }}</span>
     <a href="/jobs/27-2031.00">Exotic dancer</a>
     <a href="/jobs/11-1031.00">Politician</a>
     <a href="/jobs/39-4031.00">Mortician</a>
@@ -1119,8 +1139,28 @@
     var a = e.target && e.target.closest ? e.target.closest('a[href^="/jobs/"]') : null;
     if (!a) return;
     e.preventDefault();
+    try { window.jbEv && window.jbEv('lp_fun_tap'); } catch (x) {}
     goSoc(a.getAttribute('href').replace('/jobs/', ''));
   });
+  var grid = document.getElementById('lp-grid');
+  if (grid) grid.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="/jobs/"]') : null;
+    if (!a) return;
+    e.preventDefault();
+    try { window.jbEv && window.jbEv('lp_grid_tap'); } catch (x) {}
+    goSoc(a.getAttribute('href').replace('/jobs/', ''));
+  });
+  // Landing funnel events: every landing view, ad and social visitors separately, and use of
+  // the search box, so /admin/stats shows landing -> tap/search -> reveal -> paywall.
+  try {
+    if (window.jbEv) {
+      window.jbEv('lp_view');
+      var qs = location.search || '', ref = document.referrer || '';
+      if (/[?&](utm_source|utm_campaign|ttclid|fbclid)=/.test(qs) || /tiktok|facebook|instagram|threads/i.test(ref)) window.jbEv('lp_view_ad');
+      var lpq = document.getElementById('lp-q');
+      if (lpq) lpq.addEventListener('focus', function once() { lpq.removeEventListener('focus', once); window.jbEv('lp_search_focus'); });
+    }
+  } catch (x) {}
   var back = document.getElementById('cs-back');
   if (back) back.addEventListener('click', function () { location.href = '/'; });
 })();
