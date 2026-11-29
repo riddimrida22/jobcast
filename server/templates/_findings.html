@@ -4,8 +4,8 @@
 {% macro findings_flash(id='ff') -%}
 {% set fs = findings() %}
 {% if fs %}
-<div class="ff" id="{{ id }}" role="region" aria-label="Latest findings on AI and jobs" aria-live="polite">
-  <div class="ff-k"><span class="ff-dot"></span>The evidence</div>
+<div class="ff{{ ' ff-method' if fs[0].kind == 'method' }}" id="{{ id }}" role="region" aria-label="Latest findings on AI and jobs" aria-live="polite">
+  <div class="ff-k"><span class="ff-dot"></span><span class="ff-kt">The evidence</span></div>
   <a class="ff-body" href="{{ fs[0].url }}"{% if fs[0].url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>
     <b class="ff-big">{{ fs[0].big }}</b><span class="ff-txt">{{ fs[0].text }}</span>
   </a>
@@ -27,6 +27,11 @@
   .ff-pips i { width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.25); }
   .ff-pips i.on { background:#ff8a6b; }
   .ff.flash { animation:ff-flash .55s ease-out; }
+  .ff.ff-method { background:linear-gradient(135deg,rgba(47,224,212,.20),rgba(14,22,36,.94) 60%); border-color:rgba(47,224,212,.55); box-shadow:0 8px 30px rgba(47,224,212,.18); }
+  .ff.ff-method .ff-body { flex-direction:column; align-items:flex-start; gap:3px; }
+  .ff.ff-method .ff-big { font-size:clamp(24px,5.6vw,34px); text-shadow:0 0 18px rgba(47,224,212,.5); }
+  .ff.ff-method .ff-txt { font-size:clamp(12.5px,2.4vw,15px); color:#d6f4f1; }
+  .ff.ff-method .ff-k, .ff.ff-method .ff-pips i.on { color:#8af0e6; } .ff.ff-method .ff-pips i.on { background:#8af0e6; }
   .ff.flash .ff-big { animation:ff-in .55s cubic-bezier(.2,.9,.3,1); }
   @keyframes ff-flash { 0%{ background-color:rgba(255,80,50,.55); border-color:#fff } 100%{ background-color:transparent } }
   @keyframes ff-in { 0%{ transform:scale(1.5); opacity:0; filter:blur(4px) } 100%{ transform:none; opacity:1; filter:none } }
@@ -44,6 +49,8 @@
     a.setAttribute('href', f.url);
     if (/^https?:/.test(f.url)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); } else { a.removeAttribute('target'); }
     pips.forEach(function (p, j) { p.classList.toggle('on', j === k); });
+    box.classList.toggle('ff-method', f.kind === 'method');
+    var kt = box.querySelector('.ff-kt'); if (kt) kt.textContent = f.kind === 'method' ? 'How we score it' : 'The evidence';
     box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
   }
   var t = setInterval(function () { if (document.hidden) return; i = (i + 1) % fs.length; show(i); }, 3400);

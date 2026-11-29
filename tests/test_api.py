@@ -57,12 +57,10 @@ def test_ticker_signals_shape():
         assert it["kind"] and it["text"] and it["source"]
 
 
-def test_home_renders_ticker(client):
-    # The curated signals must reach the landing (structural hook, not copy), so the why-now
-    # HUD strip and its "updated" date are actually on the page.
+def test_home_has_no_ticker(client):
+    # Locked funnel (docs/FUNNEL-SPEC.md, 29 Nov): the streaming ticker was removed from screen 2.
     r = client.get("/")
-    assert b'class="hud-strip"' in r.data
-    assert b"updated" in r.data
+    assert b'class="hud-strip"' not in r.data
 
 
 def test_home_scores_consistent_with_engine(client):
@@ -478,13 +476,12 @@ def test_simple_funnel(client, monkeypatch):
     # BB funnel (29 Nov): scare -> FOMO -> pay -> plan -> geek detail. Landing keeps the scare and the
     # job picker; game/news/Jane/free-student bar are off the path; the free preview teases only.
     home = client.get("/").data.decode("utf-8")
-    assert 'id="jd-open"' not in home and 'class="freebar"' not in home and 'href="/play"' in home
+    assert 'id="jd-open"' not in home and 'class="freebar"' not in home
+    assert 'href="/play"' in client.get("/how").data.decode("utf-8")   # side links live behind More info
     assert "CEO of Anthropic" not in home and 'id="sk-go"' in home and "shock_auto" in home
     assert client.get("/play").status_code == 200 and client.get("/methodology").status_code == 200
     soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
     paid = client.get("/jobs/" + soc).data.decode("utf-8")           # no Stripe -> paid view
-    if 'data-panel="p-strategy"' in paid:                             # a plan exists -> detail waits behind a button
-        assert 'id="md-btn"' in paid and 'id="rx-tabs" hidden' in paid
     assert 'class="ubi-row"' not in paid
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     free = client.get("/jobs/" + soc).data.decode("utf-8")
@@ -552,3 +549,59 @@ def test_intro_preview_link(client):
     html = client.get("/?intro=preview").get_data(as_text=True)
     assert "intro=preview" in html and "window.jbPreview" in html
     assert "if (window.jbPreview) return;" in html
+
+
+# ---- The locked funnel (docs/FUNNEL-SPEC.md, BB 29 Nov 2026). These tests ARE the spec: a change
+# that breaks one is a change to the funnel and needs Bertrand's yes first. ----
+
+def test_spec_screen2_job_picker(client):
+    home = client.get("/").data.decode("utf-8")
+    gate = home.split('id="gate-aud"')[1].split('/* Screen 2:')[0]
+    assert 'class="s2-more" href="/how"' in gate                       # More info, top right
+    assert 'id="ff-lp"' in gate                                         # the slideshow
+    assert 'id="lp-q"' in gate                                          # type your job
+    fields = gate.split('id="lpg-fields"')[1].split('id="lpg-others"')[0]
+    n = fields.count('class="lpg-f" data-code=')
+    assert 1 <= n <= 6 and 'id="lpg-other"' in fields                  # a few sections (6 on live data) + Other
+    assert "{% set s2_main = ['43', '35', '41', '53', '29', '15'] %}" in open("server/templates/index.html", encoding="utf-8").read()
+    for gone in ('class="hud', 'class="lp-quick"', 'id="first-in-line"', 'class="lp-small"', 'id="lc"'):
+        assert gone not in home, gone
+    assert 'class="gate-sub' not in gate
+    assert "overflow:hidden" in home.split('/* Screen 2:')[1].split('</style>')[0]   # never scrolls
+
+
+def test_spec_slideshow_ends_on_method(client):
+    from server import create_app
+    with client.application.test_request_context():
+        fs = client.application.jinja_env.globals["findings"]()
+    assert fs[-1]["kind"] == "method" and fs[-1]["url"] == "/how"
+    assert all(f.get("src") and f.get("url") for f in fs)              # every slide carries its source
+    assert len([f for f in fs if f.get("kind") != "method"]) >= 4       # the layoff news comes first
+
+
+def test_spec_screen3_score_and_paywall(client, monkeypatch):
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    s3 = html.split('id="s3"')[1].split('<style>')[0]
+    assert 'id="s3-num"' in s3                                          # the score
+    assert 'class="s3-peek"' in s3                                      # a small glimpse
+    assert 'id="s3-code"' in s3 and 'id="s3-code-apply"' in s3          # coupon, always shown
+    assert 'id="s3-go"' in s3 and "no subscription" in s3               # price + Pay
+    assert 'class="s3-more" href="/how"' in s3 and 'class="s3-src"' in html
+    css = html.split('.s3 { position:fixed;')[1].split('}')[0]
+    assert "overflow:hidden" in css                                      # never scrolls
+    assert "window.jbPayNow" in html                                     # Pay opens the payment options
+    assert "Cancel anytime" not in html
+
+
+def test_spec_screen5_reward_then_tabs(client):
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    paid = client.get("/jobs/" + soc).data.decode("utf-8")              # no Stripe -> paid view
+    assert 'id="s3"' not in paid
+    assert '<div class="tabs" role="tablist" id="rx-tabs">' in paid     # tabs always visible
+    if 'data-panel="p-strategy"' in paid:
+        assert '<button class="tab active" data-panel="p-strategy">Your plan</button>' in paid
+        assert paid.index('id="p-strategy"') < paid.index('<aside class="rrail">')   # reward before the rest
+    assert 'id="md-btn"' not in paid
+    assert "location.href = '/plan'" in open("server/templates/billing.html", encoding="utf-8").read()

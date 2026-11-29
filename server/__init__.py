@@ -1602,10 +1602,10 @@ def create_app() -> Flask:
         out.append({"big": "-19%", "text": "employment for 22 to 25 year-olds in the most AI-exposed jobs",
                     "src": "Stanford Digital Economy Lab, relative to less-exposed jobs",
                     "url": "https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine/"})
-        ce = ex.get("census") or {}
-        if ce.get("workers_in_level_1_3_k"):
-            out.append({"big": "{:.1f}M".format(ce["workers_in_level_1_3_k"] / 1000.0), "text": "US workers are in jobs at Level 1 to 3",
-                        "src": "US Census Bureau Current Population Survey, scored by JobBreak", "url": "/how"})
+        # Last slide (locked funnel, screen 2): the JobBreak method at a high level.
+        out.append({"big": "JobBreak", "kind": "method",
+                    "text": "scores your job from government data (BLS, O*NET), SEC filings and the Census, with machine learning tested on 2020 to 2025 job losses",
+                    "src": "How we do it and every source: More info", "url": "/how"})
         return out
 
     SITE_SOURCES = [

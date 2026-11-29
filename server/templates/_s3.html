@@ -1,0 +1,138 @@
+{# SCREEN 3 of the locked funnel (docs/FUNNEL-SPEC.md, BB 29 Nov 2026): score, a small glimpse of
+   the paid plan, and the paywall (price, coupon always shown, Pay). One phone screen, NO SCROLLING.
+   Shown to free visitors only (not paid, not students). Pay opens the payment options (screen 4).
+   Every number here is the engine's own; the safer job's name is masked, never invented. #}
+{% set pk = plan_peek(r.occupation.soc) %}
+{% set s3_tasks = r.tasks | sort(attribute='max', reverse=true) %}
+{% set s3_exp = (r.tasks | selectattr('exposed') | list | length) %}
+{% set s3_lvl = r.base_level %}
+{% set s3_tier = 'storm' if s3_lvl <= 3 else ('safe' if s3_lvl >= 7 else 'mixed') %}
+<div id="s3" class="s3 s3-{{ s3_tier }}" role="dialog" aria-label="Your score and your plan" hidden>
+  <div class="s3-top">
+    <a class="s3-back" href="/">&#8249; Another job</a>
+    <a class="s3-more" href="/how">More info &#8250;</a>
+  </div>
+
+  <div class="s3-score">
+    <div class="s3-job">{{ disp_title }}</div>
+    <div class="s3-num"><b id="s3-num">{{ s3_lvl }}</b><small>/10</small></div>
+    <div class="s3-lab"><span class="s3-badge">{{ t('rv.badge.' ~ s3_tier) }}</span> {{ rating_label }} &middot; 10 = safe, 1 = extinct</div>
+  </div>
+
+  {% if s3_tasks %}
+  <button type="button" class="s3-peek" id="s3-peek" aria-label="A glimpse of your plan">
+    <span class="s3-pk-k">A glimpse of your plan</span>
+    <span class="s3-pk-h">{% if s3_exp %}<b>{{ s3_exp }} of {{ s3_tasks|length }}</b> of your tasks are exposed to AI or robots{% else %}All <b>{{ s3_tasks|length }}</b> of your tasks, scored for AI and robots{% endif %}</span>
+    {% for t in s3_tasks[:3] %}{% set mx = t.max|round|int %}
+    <span class="s3-row{{ ' bl' if not loop.first }}{{ ' r3' if loop.index == 3 }}"><span class="s3-n">{{ (t.name.split(',')[0] | trim) if loop.first else 'Hidden task in your plan' }}</span><span class="s3-bar"><i class="{{ 'x' if t.exposed else 's' }}" style="width:{{ [mx, 4]|max }}%"></i></span><span class="s3-v">{{ mx }}</span></span>
+    {% endfor %}
+    {% if pk and pk.green %}<span class="s3-green">Your safer move: <span class="s3-mask">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span> Level {{ pk.level }}. You already have {{ pk.k }} of its {{ pk.m }} core skills.</span>{% endif %}
+  </button>
+  {% endif %}
+
+  <div class="s3-pay">
+    <div class="s3-price">
+      {% if offer().active %}<s>{{ offer().regular }}</s> <b>{{ offer().price }}</b>{% else %}<b>$4.99</b>{% endif %}
+      <span>one time &middot; no subscription{% if offer().active %} &middot; intro price until {{ offer().ends_label }}{% endif %}</span>
+    </div>
+    <div class="s3-code">
+      <input type="text" id="s3-code" placeholder="Coupon code" autocomplete="off" autocapitalize="characters" aria-label="Coupon code">
+      <button type="button" id="s3-code-apply">Apply</button>
+    </div>
+    <div class="s3-code-note" id="s3-code-note" aria-live="polite"></div>
+    <button type="button" class="s3-go" id="s3-go">Get my plan for <span id="s3-go-price">{{ offer().price if offer().active else '$4.99' }}</span> &#8250;</button>
+    <div class="s3-ways">Apple Pay &middot; Google Pay &middot; Card &middot; Link &middot; secure by Stripe</div>
+    <div class="s3-iab" id="s3-iab" hidden>Apple Pay works best in <span class="iab-b">Safari</span>: <a id="s3-iab-go" href="#">open it there &#8250;</a></div>
+  </div>
+
+  <a class="s3-src" href="/how#sources">Sources: BLS, O*NET, SEC, Census, research &#8250;</a>
+</div>
+<style>
+  .s3 { position:fixed; inset:0; z-index:1400; display:flex; flex-direction:column; justify-content:space-between; gap:8px;
+        height:100vh; height:100dvh; box-sizing:border-box; overflow:hidden; padding:10px 16px 8px; color:#fff; text-align:center;
+        background:radial-gradient(700px 380px at 50% -10%, rgba(224,38,43,.40), transparent 70%), #0b1320; }
+  .s3[hidden] { display:none; }
+  .s3-safe { background:radial-gradient(700px 380px at 50% -10%, rgba(94,201,140,.30), transparent 70%), #0b1320; }
+  .s3-mixed { background:radial-gradient(700px 380px at 50% -10%, rgba(243,163,95,.32), transparent 70%), #0b1320; }
+  .s3 > * { width:100%; max-width:520px; margin-left:auto; margin-right:auto; }
+  .s3-top { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:800; }
+  .s3-top a { color:#c9d6e4; text-decoration:none; padding:4px 2px; }
+  .s3-more { color:#ffd9a8 !important; }
+  .s3-job { font-size:clamp(15px,4.2vw,18px); font-weight:800; color:#dbe7f2; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .s3-num { line-height:1; margin:2px 0 0; }
+  .s3-num b { font-size:clamp(64px,19vw,96px); font-weight:900; font-variant-numeric:tabular-nums; }
+  .s3-num small { font-size:22px; font-weight:800; opacity:.7; }
+  .s3-storm .s3-num b { color:#ff5a3c; text-shadow:0 0 28px rgba(255,59,48,.55); }
+  .s3-mixed .s3-num b { color:#ffb25c; }
+  .s3-safe .s3-num b { color:#5ec98c; }
+  .s3-lab { font-size:12.5px; color:#9db0c6; }
+  .s3-badge { display:inline-block; font-weight:900; text-transform:uppercase; letter-spacing:.08em; font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.12); color:#fff; }
+  .s3-peek { font:inherit; color:inherit; cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:5px; border-radius:14px; padding:10px 12px;
+             background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); }
+  .s3-pk-k { font-size:10.5px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:#ffb199; }
+  .s3-pk-h { font-size:14.5px; font-weight:800; line-height:1.25; }
+  .s3-pk-h b { color:#ff8a6b; }
+  .s3-row { display:grid; grid-template-columns:1fr 70px 22px; gap:8px; align-items:center; font-size:12.5px; }
+  .s3-n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .s3-row.bl .s3-n, .s3-row.bl .s3-v { filter:blur(4px); user-select:none; }
+  .s3-bar { height:7px; border-radius:4px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .s3-bar i { display:block; height:100%; border-radius:4px; background:#ff5a3c; }
+  .s3-bar i.s { background:#5ec98c; }
+  .s3-v { font-weight:800; text-align:right; font-variant-numeric:tabular-nums; }
+  .s3-green { font-size:12.5px; color:#bfe9cf; line-height:1.35; }
+  .s3-mask { letter-spacing:-1px; color:#5ec98c; }
+  .s3-pay { display:flex; flex-direction:column; gap:6px; }
+  .s3-price { font-size:13px; color:#c9d6e4; line-height:1.3; }
+  .s3-price s { opacity:.6; } .s3-price b { font-size:26px; font-weight:900; color:#fff; margin-right:4px; }
+  .s3-price span { display:block; }
+  .s3-code { display:flex; gap:6px; }
+  .s3-code input { margin:0; flex:1; min-width:0; font:inherit; font-size:16px; color:#fff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:10px; padding:9px 12px; text-transform:uppercase; }
+  .s3-code input::placeholder { text-transform:none; color:#8ea3bc; }
+  .s3-code button { margin:0; font:inherit; font-weight:800; font-size:14px; color:#fff; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:10px; padding:0 14px; cursor:pointer; }
+  .s3-code-note { font-size:12px; color:#9db0c6; min-height:0; }
+  .s3-code-note:empty { display:none; }
+  .s3-code-note.ok { color:#7fe0a5; }
+  .s3-go { font:inherit; font-size:18px; font-weight:900; color:#fff; background:var(--flame,#e0262b); border:0; border-radius:14px; padding:15px 12px; cursor:pointer;
+           text-shadow:0 1px 2px rgba(0,0,0,.3); box-shadow:0 8px 26px rgba(224,38,43,.4); }
+  .s3-go:active { transform:scale(.98); }
+  .s3-ways { font-size:11.5px; color:#8ea3bc; }
+  .s3-iab { font-size:12.5px; color:#ffd9a8; } .s3-iab a { color:#fff; font-weight:800; }
+  .s3-src { font-size:11px; color:#7f93aa; text-decoration:none; }
+  /* Short phones (TikTok in-app browser on a small iPhone): tighten, never scroll. */
+  @media (max-height:640px) {
+    .s3 { gap:5px; padding-top:6px; }
+    .s3-num b { font-size:60px; } .s3-row.r3 { display:none; }
+    .s3-go { padding:12px; } .s3-price b { font-size:22px; }
+  }
+  @media (max-height:560px) { .s3-green, .s3-ways { display:none; } }
+</style>
+<script>
+(function () {
+  var s3 = document.getElementById('s3'); if (!s3) return;
+  var stu; try { stu = sessionStorage.getItem('jb_aud') === 'stu'; } catch (e) {}
+  if (stu) { s3.remove(); return; }   // students keep their own free path
+  var INTRO = {{ offer().active | tojson }};
+  var ev = function (n) { try { window.jbEv && window.jbEv(n); } catch (e) {} };
+  s3.hidden = false; document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
+  window.jbS3 = s3;
+  // offer_seen: the paywall is on this screen, so seeing the screen is seeing the offer.
+  ev('offer_seen'); ev('s3_view');
+  var code = document.getElementById('s3-code'), note = document.getElementById('s3-code-note'), price = document.getElementById('s3-go-price');
+  function applyCode() {
+    var c = (code.value || '').trim().toUpperCase(); if (!c) { note.textContent = ''; return; }
+    ev('s3_code');
+    if (INTRO) { note.className = 's3-code-note'; note.textContent = 'The intro price is already the lowest price. Codes work again after the intro ends.'; return; }
+    if (c === 'JOBBREAK') { note.className = 's3-code-note ok'; note.textContent = 'Code JOBBREAK applied: 40% off, $2.99'; price.textContent = '$2.99'; return; }
+    note.className = 's3-code-note'; note.textContent = 'Code added. Your discount shows on the payment screen.';
+  }
+  document.getElementById('s3-code-apply').addEventListener('click', applyCode);
+  code.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCode(); } });
+  function pay() {
+    ev('s3_pay');
+    window._jbCode = INTRO ? '' : (code.value || '').trim();
+    if (window.jbPayNow) window.jbPayNow(); else if (window.jbOpenPaywall) window.jbOpenPaywall();
+  }
+  document.getElementById('s3-go').addEventListener('click', pay);
+  var pk = document.getElementById('s3-peek'); if (pk) pk.addEventListener('click', function () { ev('peek_tap'); pay(); });
+})();
+</script>

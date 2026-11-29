@@ -59,3 +59,18 @@ One phone screen:
 - Jobs and careers, never people.
 - Tests in tests/test_api.py check this structure (screens 2 and 3 contents, no ticker, coupon field,
   tabs after payment). A change that breaks them is a change to this spec and needs his yes.
+
+## As built (29 Nov 2026, PR after 84)
+- Screen 2 field buttons: Office and admin, Food and restaurants, Sales and retail, Transport and
+  warehouse, Healthcare, Computers and tech, plus "Other fields". Jobs and other fields page 6 to 8 at a
+  time with "More" in the same space. Removed from the home screen: the news ticker, the long
+  paragraph, the fun-job chips and mascot, the at-risk jobs list, the bottom links (student, game and
+  help links moved to the bottom of /how), the language and theme switches, and the "someone checked"
+  popup.
+- Slideshow order: Challenger AI cuts, 10-K headcounts, Intel, Microsoft WARN, Salesforce, SEC
+  filings trend, Stanford, then the JobBreak method slide.
+- Screen 3 is server-rendered in templates/_s3.html. The short "Analyzing your role" animation still
+  plays between picking a job and the score. The coupon box is always shown; while the intro price
+  runs it explains that the intro price is already the lowest.
+- Screen 5: after payment the success page moves on to the plan by itself; the plan is the first tab
+  ("Your plan") and the detail tabs sit in one swipeable row above it.
