@@ -79,6 +79,13 @@
   .hw-col .c i { display:block; width:100%; max-width:46px; height:0; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg,var(--f1),var(--f2)); transition:height 1.2s cubic-bezier(.2,.9,.3,1); }
   .hw-col .c span { margin-top:6px; }
   @media (max-width:560px) { .hw-dr { grid-template-columns:110px 1fr 80px; font-size:12px; } }
+  .hw-hc { display:grid; gap:6px; }
+  .hw-hr { display:grid; grid-template-columns:150px 1fr 62px 190px; gap:10px; align-items:center; font-size:13px; color:#c8d3e0; }
+  .hw-hr .t { height:12px; background:rgba(255,255,255,.07); border-radius:6px; overflow:hidden; }
+  .hw-hr .t i { display:block; height:100%; width:0; border-radius:6px; background:linear-gradient(90deg,var(--f2),var(--f1)); transition:width 1.2s cubic-bezier(.2,.9,.3,1); }
+  .hw-hr b { text-align:right; font-variant-numeric:tabular-nums; color:#ff8a6b; }
+  .hw-hr small { color:#8597ad; font-size:11.5px; font-variant-numeric:tabular-nums; }
+  @media (max-width:700px) { .hw-hr { grid-template-columns:110px 1fr 56px; } .hw-hr small { grid-column:1 / -1; margin-top:-4px; } }
   .hw-ai { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
   .hw-end { text-align:center; margin:48px 0 0; padding:34px 16px; border-radius:22px; background:radial-gradient(100% 120% at 50% 100%, rgba(255,90,60,.25), transparent 60%), #0e1624; border:1px solid rgba(255,255,255,.08); }
   .hw-cta { display:inline-block; margin-top:14px; font-weight:900; font-size:18px; color:#fff; text-decoration:none; border-radius:999px; padding:15px 34px;
@@ -267,6 +274,19 @@
       </div>
     </div>
   </div>
+  {% set hc = ex.headcounts or {} %}
+  {% if hc.companies %}
+  <div class="hw-card" style="margin-top:12px">
+    <h3>Big-employer headcount: peak since 2019 vs latest annual report</h3>
+    <p class="sub">Read from the headcount sentence in each company's 10-K. {{ hc.n_down_from_peak }} of {{ hc.n }} are below their peak, <b style="color:#ffb38f">{{ '{:,}'.format(hc.total_fewer_than_peak) }} fewer jobs</b> combined. Companies give several reasons, AI among them.</p>
+    <div class="hw-hc">
+      {% for x in hc.companies %}
+      <div class="hw-hr"><span>{{ x.name }}</span><span class="t"><i data-w="{{ [(-x.change_pct) * 100 / 72, 0] | max | round(1) }}"></i></span><b>{{ '%+.1f' % x.change_pct if x.change_pct else '0.0' }}%</b><small>{{ '{:,}'.format(x.peak) }} ({{ x.peak_fy }}) &rarr; {{ '{:,}'.format(x.latest) }} ({{ x.latest_fy }})</small></div>
+      {% endfor %}
+    </div>
+    <p class="sub" style="margin:10px 0 0">Dell is measured from fiscal 2022, after the VMware spin-off. Meta's 2022 peak includes about 11,000 laid-off staff still on payroll. Amazon counts full- and part-time staff. IBM's 10-K states no total, so it is not shown.</p>
+  </div>
+  {% endif %}
   <div class="hw-tiles" style="margin-top:12px">
     <div class="hw-tile"><div class="who">Microsoft, May 2025 WARN filing (Washington)</div><h3>41% were software engineers</h3><p>817 of 1,985 Washington layoffs were software engineers; product and program managers were the next largest groups. Under 17% had manager titles.</p></div>
     <div class="hw-tile"><div class="who">Salesforce, September 2025</div><h3>About 4,000 support jobs, replaced by AI agents</h3><p>The CEO said customer support went from roughly 9,000 to 5,000 people as AI agents took over cases.</p></div>
@@ -307,7 +327,7 @@
   document.querySelectorAll('[data-count]').forEach(count);
   var max = 0; document.querySelectorAll('#hw-bars i').forEach(function (i) { max = Math.max(max, Math.abs(+i.getAttribute('data-v'))); });
   function bars() { document.querySelectorAll('#hw-bars i').forEach(function (i) { i.style.width = (50 * Math.abs(+i.getAttribute('data-v')) / (max || 1)) + '%'; }); }
-  function grow(el) { el.querySelectorAll('.hw-dr i').forEach(function (i) { i.style.width = Math.min(100, 2 * +i.getAttribute('data-w')) + '%'; }); el.querySelectorAll('.hw-col i').forEach(function (i) { i.style.height = Math.max(3, +i.getAttribute('data-h')) + '%'; }); }
+  function grow(el) { el.querySelectorAll('.hw-dr i').forEach(function (i) { i.style.width = Math.min(100, 2 * +i.getAttribute('data-w')) + '%'; }); el.querySelectorAll('.hw-hr i').forEach(function (i) { i.style.width = Math.min(100, +i.getAttribute('data-w')) + '%'; }); el.querySelectorAll('.hw-col i').forEach(function (i) { i.style.height = Math.max(3, +i.getAttribute('data-h')) + '%'; }); }
   function lb(el) { el.querySelectorAll('.hw-lbr i').forEach(function (i) { i.style.width = Math.max(2, Math.min(100, +i.getAttribute('data-w'))) + '%'; }); }
   var els = document.querySelectorAll('.hw .hwr');
   if (!('IntersectionObserver' in window) || reduce) { els.forEach(function (e) { e.classList.add('on'); }); bars(); document.querySelectorAll('.hw-lb').forEach(lb); grow(document); return; }

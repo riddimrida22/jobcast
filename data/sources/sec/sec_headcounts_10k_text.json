@@ -1,0 +1,1891 @@
+{
+ "run_date": "2026-11-29",
+ "method": "For each ticker, listed every Form 10-K (not 10-K/A) with reportDate on or after 2019-01-01 from the data.sec.gov submissions API; downloaded the primary document from sec.gov Archives; stripped HTML to text; located the Human Capital / Employees sentence stating total headcount; recorded the number as written with the sentence as evidence. fiscal_year = calendar year of the fiscal period end (matches each company's own naming, including Dell, Salesforce and Workday whose fiscal years end in Jan/Feb). Figures are as stated by the filer, many 'approximately'; nothing estimated. IBM states no headcount in its 10-K text and is recorded as null. Peak and latest are over extracted years only; latest = most recent 10-K on EDGAR at run date.",
+ "companies": [
+  {
+   "ticker": "META",
+   "name": "Meta Platforms, Inc.",
+   "cik": 1326801,
+   "definition": "All employees as reported (global workforce); full/part-time split not stated",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 44942,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of December 31, 2019 , we had 44,942 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680120000013/fb-12312019x10k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 58604,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We had a global workforce of 58,604 employees as of December 31, 2020, which represents a 30% year-over-year increase in employee headcount.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680121000014/fb-20201231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 71970,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We had a global workforce of 71,970 employees as of December 31, 2021, which represents a 23% year-over-year increase in employee headcount.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000018/fb-20211231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 86482,
+     "qualifier": "exact",
+     "scope": "employees (headcount, includes ~11,000 employees affected by Nov 2022 layoff still on payroll)",
+     "evidence": "Headcount was 86,482 as of December 31, 2022, an increase of 20% year-over-year. Our reported headcount includes a substantial majority of the approximately 11,000 employees impacted by the layoff we announced in November 2022",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000013/meta-20221231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 67317,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We had a global workforce of 67,317 employees as of December 31, 2023, and we have offices in approximately 90 cities around the world.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 74067,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We had a global workforce of 74,067 employees as of December 31, 2024, and we have offices in more than 90 cities around the world.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680125000017/meta-20241231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 78865,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We had a global workforce of 78,865 employees as of December 31, 2025, and we have offices in more than 90 cities around the world.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2022,
+    "headcount": 86482
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 78865
+   },
+   "change_from_peak_pct": -8.8
+  },
+  {
+   "ticker": "MSFT",
+   "name": "MICROSOFT CORP",
+   "cik": 789019,
+   "definition": "Employed people on a full-time basis (fiscal year ends June 30)",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-06-30",
+     "as_of": "2019-06-30",
+     "as_of_source": "stated in filing",
+     "headcount": 144000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of June 30, 2019, we employed approximately 144,000 people on a full-time basis, 85,000 in the U.S. and 59,000 internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000156459019027952/msft-10k_20190630.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-06-30",
+     "as_of": "2020-06-30",
+     "as_of_source": "stated in filing",
+     "headcount": 163000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of June 30, 2020, we employed approximately 163,000 people on a full-time basis, 96,000 in the U.S. and 67,000 internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000156459020034944/msft-10k_20200630.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-06-30",
+     "as_of": "2021-06-30",
+     "as_of_source": "stated in filing",
+     "headcount": 181000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of June 30, 2021, we employed approximately 181,000 people on a full-time basis, 103,000 in the U.S. and 78,000 internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000156459021039151/msft-10k_20210630.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-06-30",
+     "as_of": "2022-06-30",
+     "as_of_source": "stated in filing",
+     "headcount": 221000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of June 30, 2022, we employed approximately 221,000 people on a full-time basis, 122,000 in the U.S. and 99,000 internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-06-30",
+     "as_of": "2023-06-30",
+     "as_of_source": "stated in filing",
+     "headcount": 221000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of June 30, 2023, we employed approximately 221,000 people on a full-time basis, 120,000 in the U.S. and 101,000 internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-06-30",
+     "as_of": "2024-06-30",
+     "as_of_source": "stated in filing",
+     "headcount": 228000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of June 30, 2024, we employed approximately 228,000 people on a full-time basis, 126,000 in the U.S. and 102,000 internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-06-30",
+     "as_of": "2025-06-30",
+     "as_of_source": "stated in filing",
+     "headcount": 228000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of June 30, 2025, we employed approximately 228,000 people on a full-time basis, 125,000 in the U.S. and 103,000 internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2026,
+     "period_end": "2026-06-30",
+     "as_of": "2026-06-30",
+     "as_of_source": "stated in filing",
+     "headcount": 223000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of June 30, 2026, we employed approximately 223,000 people on a full-time basis, 121,000 in the U.S. and 102,000 internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2024,
+    "headcount": 228000
+   },
+   "latest": {
+    "fiscal_year": 2026,
+    "headcount": 223000
+   },
+   "change_from_peak_pct": -2.2
+  },
+  {
+   "ticker": "GOOGL",
+   "name": "Alphabet Inc.",
+   "cik": 1652044,
+   "definition": "Employees as reported (FY2019 filing says full-time employees; later filings say employees)",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 118899,
+     "qualifier": "exact",
+     "scope": "full-time",
+     "evidence": "As of December 31, 2019 , we had 118,899 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204420000008/goog10-k2019.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 135301,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of December 31, 2020, Alphabet had 135,301 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000010/goog-20201231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 156500,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of December 31, 2021, Alphabet had 156,500 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/goog-20211231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 190234,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of December 31, 2022, Alphabet had 190,234 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000016/goog-20221231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 182502,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of December 31, 2023, Alphabet had 182,502 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 183323,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of December 31, 2024, Alphabet had 183,323 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 190820,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of December 31, 2025, Alphabet had 190,820 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2025,
+    "headcount": 190820
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 190820
+   },
+   "change_from_peak_pct": 0.0
+  },
+  {
+   "ticker": "AMZN",
+   "name": "AMAZON COM INC",
+   "cik": 1018724,
+   "definition": "Full-time and part-time employees combined",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 798000,
+     "qualifier": "approximately",
+     "scope": "full-time + part-time",
+     "evidence": "Employees We employed approximately 798,000 full-time and part-time employees as of December 31, 2019 .",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872420000004/amzn-20191231x10k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1298000,
+     "qualifier": "approximately",
+     "scope": "full-time + part-time",
+     "evidence": "As of December 31, 2020, we employed approximately 1,298,000 full-time and part-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872421000004/amzn-20201231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1608000,
+     "qualifier": "approximately",
+     "scope": "full-time + part-time",
+     "evidence": "As of December 31, 2021, we employed approximately 1,608,000 full-time and part-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1541000,
+     "qualifier": "approximately",
+     "scope": "full-time + part-time",
+     "evidence": "As of December 31, 2022, we employed approximately 1,541,000 full-time and part-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1525000,
+     "qualifier": "approximately",
+     "scope": "full-time + part-time",
+     "evidence": "As of December 31, 2023, we employed approximately 1,525,000 full-time and part-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1556000,
+     "qualifier": "approximately",
+     "scope": "full-time + part-time",
+     "evidence": "As of December 31, 2024, we employed approximately 1,556,000 full-time and part-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1576000,
+     "qualifier": "approximately",
+     "scope": "full-time + part-time",
+     "evidence": "As of December 31, 2025, we employed approximately 1,576,000 full-time and part-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2021,
+    "headcount": 1608000
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 1576000
+   },
+   "change_from_peak_pct": -2.0
+  },
+  {
+   "ticker": "CRM",
+   "name": "Salesforce, Inc.",
+   "cik": 1108524,
+   "definition": "Employees (fiscal year ends Jan 31; FY2019 = year ended Jan 31, 2019); FY2019 and FY2020 stated as 'more than'",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-01-31",
+     "as_of": "2019-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 35000,
+     "qualifier": "more than",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2019, we had more than 35,000 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852419000009/crmq4fy1910-k.htm",
+     "note": "Stated as a lower bound ('more than')."
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-01-31",
+     "as_of": "2020-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 49000,
+     "qualifier": "more than",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2020, we had more than 49,000 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852420000014/crm-20200131.htm",
+     "note": "Stated as a lower bound ('more than')."
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-01-31",
+     "as_of": "2021-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 56606,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2021, we had 56,606 employees, of which approximately 58 percent were located in the United States and 42 percent were located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000008/crm-20210131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-01-31",
+     "as_of": "2022-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 73541,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2022, we had 73,541 employees, of which approximately 55 percent were located in the United States and 45 percent were located internationally and approximately 36 percent identified as women, 64 percent identified as men and less than 1 percent identified as non-binary.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852422000013/crm-20220131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-01-31",
+     "as_of": "2023-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 79390,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2023, we had 79,390 employees, of which approximately 52 percent were located in the United States and 48 percent were located internationally and approximately 36 percent identified as women, 63 percent identified as men and less than 0.2 percent identified as non-binary.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852423000011/crm-20230131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-01-31",
+     "as_of": "2024-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 72682,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2024, we had 72,682 employees, of which approximately 51 percent were located in the United States and 49 percent were located internationally and approximately 36 percent identified as women, 64 percent identified as men and less than one percent identified as non-binary or other.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852424000005/crm-20240131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-01-31",
+     "as_of": "2025-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 76453,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2025, we had 76,453 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000006/crm-20250131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2026,
+     "period_end": "2026-01-31",
+     "as_of": "2026-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 83334,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2026, we had 83,334 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2026,
+    "headcount": 83334
+   },
+   "latest": {
+    "fiscal_year": 2026,
+    "headcount": 83334
+   },
+   "change_from_peak_pct": 0.0
+  },
+  {
+   "ticker": "INTC",
+   "name": "INTEL CORP",
+   "cik": 50863,
+   "definition": "Global workforce, people (fiscal year ends last Saturday of December); FY2025 sentence carries a footnote marker after the number",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-28",
+     "as_of": "2019-12-28",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 110800,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "Our global workforce of 110,800 is highly educated, with approximately 90% of our people working in technical roles.",
+     "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086320000011/a12282019q4-10kdocument.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-26",
+     "as_of": "2020-12-26",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 110600,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We invest in our highly-skilled global workforce of 110,600 people by seeking to create a diverse, inclusive, and safe work environment where our employees can learn, innovate, and deliver their workplace best every day.",
+     "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086321000010/intc-20201226.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-25",
+     "as_of": "2021-12-25",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 121100,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We invest in our highly skilled workforce of 121,100 people through creating practices, programs and benefits that support the evolving world of work and our employees' needs.",
+     "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000007/intc-20211225.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 131900,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We invest in our highly skilled workforce of 131,900 people by creating practices, programs, and benefits that support the evolving world of work and our employees' needs.",
+     "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086323000006/intc-20221231.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-30",
+     "as_of": "2023-12-30",
+     "as_of_source": "stated in filing",
+     "headcount": 124800,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We invest in our highly skilled workforce of 124,800 people (as of December 30, 2023) by creating practices, programs, and benefits that support the evolving world of work and our employees' needs.",
+     "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086324000010/intc-20231230.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-28",
+     "as_of": "2024-12-28",
+     "as_of_source": "stated in filing",
+     "headcount": 108900,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We invest in our highly skilled workforce, which was comprised of 108,900 people as of December 28, 2024, by creating practices, programs, and benefits that support the evolving world of work and our employees' needs.",
+     "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000009/intc-20241228.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-27",
+     "as_of": "2025-12-27",
+     "as_of_source": "stated in filing",
+     "headcount": 85100,
+     "qualifier": "exact",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "We invest in our highly skilled workforce, which was comprised of 85,100 1 people as of December 27, 2025, by creating practices, programs and benefits that support the rapidly changing world of work and our employees' needs.",
+     "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2022,
+    "headcount": 131900
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 85100
+   },
+   "change_from_peak_pct": -35.5
+  },
+  {
+   "ticker": "IBM",
+   "name": "INTERNATIONAL BUSINESS MACHINES CORP",
+   "cik": 51143,
+   "definition": "Not stated in 10-K text",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": null,
+     "qualifier": null,
+     "scope": null,
+     "evidence": null,
+     "url": "https://www.sec.gov/Archives/edgar/data/51143/000155837020001334/ibm-20191231x10k2af531.htm",
+     "note": "No headcount in the 10-K filing text: Human Capital is incorporated by reference from the Annual Report (Exhibit 13 for FY2019-FY2022, read, contains no total employee count; no Exhibit 13 filed for FY2023-FY2025). Not estimated."
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": null,
+     "qualifier": null,
+     "scope": null,
+     "evidence": null,
+     "url": "https://www.sec.gov/Archives/edgar/data/51143/000155837021001489/ibm-20201231x10k.htm",
+     "note": "No headcount in the 10-K filing text: Human Capital is incorporated by reference from the Annual Report (Exhibit 13 for FY2019-FY2022, read, contains no total employee count; no Exhibit 13 filed for FY2023-FY2025). Not estimated."
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": null,
+     "qualifier": null,
+     "scope": null,
+     "evidence": null,
+     "url": "https://www.sec.gov/Archives/edgar/data/51143/000155837022001584/ibm-20211231x10k.htm",
+     "note": "No headcount in the 10-K filing text: Human Capital is incorporated by reference from the Annual Report (Exhibit 13 for FY2019-FY2022, read, contains no total employee count; no Exhibit 13 filed for FY2023-FY2025). Not estimated."
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": null,
+     "qualifier": null,
+     "scope": null,
+     "evidence": null,
+     "url": "https://www.sec.gov/Archives/edgar/data/51143/000155837023002376/ibm-20221231x10k.htm",
+     "note": "No headcount in the 10-K filing text: Human Capital is incorporated by reference from the Annual Report (Exhibit 13 for FY2019-FY2022, read, contains no total employee count; no Exhibit 13 filed for FY2023-FY2025). Not estimated."
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": null,
+     "qualifier": null,
+     "scope": null,
+     "evidence": null,
+     "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114324000012/ibm-20231231.htm",
+     "note": "No headcount in the 10-K filing text: Human Capital is incorporated by reference from the Annual Report (Exhibit 13 for FY2019-FY2022, read, contains no total employee count; no Exhibit 13 filed for FY2023-FY2025). Not estimated."
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": null,
+     "qualifier": null,
+     "scope": null,
+     "evidence": null,
+     "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114325000015/ibm-20241231.htm",
+     "note": "No headcount in the 10-K filing text: Human Capital is incorporated by reference from the Annual Report (Exhibit 13 for FY2019-FY2022, read, contains no total employee count; no Exhibit 13 filed for FY2023-FY2025). Not estimated."
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": null,
+     "qualifier": null,
+     "scope": null,
+     "evidence": null,
+     "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000010/ibm-20251231.htm",
+     "note": "No headcount in the 10-K filing text: Human Capital is incorporated by reference from the Annual Report (Exhibit 13 for FY2019-FY2022, read, contains no total employee count; no Exhibit 13 filed for FY2023-FY2025). Not estimated."
+    }
+   ],
+   "peak": null,
+   "latest": null,
+   "change_from_peak_pct": null,
+   "note": "No total headcount appears in the 10-K filing text (see per-year notes)."
+  },
+  {
+   "ticker": "CSCO",
+   "name": "CISCO SYSTEMS, INC.",
+   "cik": 858877,
+   "definition": "Employees (fiscal year ends late July). FY2019 and FY2020 from the Employees table total; FY2021 and FY2022 'full-time employees'; FY2023 onward 'employees'",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-07-27",
+     "as_of": "2019-07-27",
+     "as_of_source": "stated in filing",
+     "headcount": 75900,
+     "qualifier": "approximately",
+     "scope": "total employees (table total, approximate)",
+     "evidence": "Employees are summarized as follows (approximate numbers): July 27, 2019 Employees by geography: United States 39,000 Rest of world 36,900 Total 75,900",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887719000012/csco-2019727x10k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-07-25",
+     "as_of": "2020-07-25",
+     "as_of_source": "stated in filing",
+     "headcount": 77500,
+     "qualifier": "approximately",
+     "scope": "total employees (table total, approximate)",
+     "evidence": "Employees are summarized as follows (approximate numbers): July 25, 2020 Employees by geography: United States 38,900 Rest of world 38,600 Total 77,500",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887720000010/csco-2020725x10k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-07-31",
+     "as_of": "2021-07-31",
+     "as_of_source": "stated in filing",
+     "headcount": 79500,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of July 31, 2021, we had approximately 79,500 full-time employees and they are categorized as follows: We have a responsibility to support our employees through times of change and enable them to be their best.",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887721000013/csco-20210731.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-07-30",
+     "as_of": "2022-07-30",
+     "as_of_source": "stated in filing",
+     "headcount": 83300,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of July 30, 2022, we had approximately 83,300 full-time employees and they are categorized as follows: We support our employees through times of change and enable them to be their best.",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887722000013/csco-20220730.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-07-29",
+     "as_of": "2023-07-29",
+     "as_of_source": "stated in filing",
+     "headcount": 84900,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of July 29, 2023, we had approximately 84,900 employees and they are categorized as follows: We support our employees through times of change and enable them to be their best.",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887723000023/csco-20230729.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-07-27",
+     "as_of": "2024-07-27",
+     "as_of_source": "stated in filing",
+     "headcount": 90400,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of July 27, 2024, we had approximately 90,400 employees and they are categorized as follows: We support our employees through times of change and enable them to be their best.",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887724000017/csco-20240727.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-07-26",
+     "as_of": "2025-07-26",
+     "as_of_source": "stated in filing",
+     "headcount": 86200,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of July 26, 2025, we had approximately 86,200 employees and they are categorized as follows: Compensation and Benefits Our total compensation philosophy is designed to attract, reward, and retain talent.",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887725000111/csco-20250726.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2026,
+     "period_end": "2026-07-25",
+     "as_of": "2026-07-25",
+     "as_of_source": "stated in filing",
+     "headcount": 82400,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of July 25, 2026, we had approximately 82,400 employees and they are categorized as follows: Compensation and Benefits Our total compensation philosophy is designed to attract, reward, and retain talent.",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2024,
+    "headcount": 90400
+   },
+   "latest": {
+    "fiscal_year": 2026,
+    "headcount": 82400
+   },
+   "change_from_peak_pct": -8.8
+  },
+  {
+   "ticker": "ORCL",
+   "name": "ORACLE CORP",
+   "cik": 1341439,
+   "definition": "Full-time employees (fiscal year ends May 31)",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-05-31",
+     "as_of": "2019-05-31",
+     "as_of_source": "stated in filing",
+     "headcount": 136000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of May 31, 2019, we employed approximately 136,000 full-time employees, including approximately 39,000 in sales and marketing, approximately 18,000 in our cloud services and license support operations, approximately 4,000 in hardware, approximately 24,000 in services, approximately 38,000 in r...",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000156459019023119/orcl-10k_20190531.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-05-31",
+     "as_of": "2020-05-31",
+     "as_of_source": "stated in filing",
+     "headcount": 135000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of May 31, 2020, we employed approximately 135,000 full-time employees, including approximately 36,000 in sales and marketing, approximately 19,000 in our cloud services and license support operations, approximately 3,000 in hardware, approximately 25,000 in services, approximately 39,000 in r...",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000156459020030125/orcl-10k_20200531.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-05-31",
+     "as_of": "2021-05-31",
+     "as_of_source": "stated in filing",
+     "headcount": 132000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of May 31, 2021, we employed approximately 132,000 full-time employees, of which approximately 45,000 were employed in the U.S. and approximately 87,000 were employed internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000156459021033616/orcl-10k_20210531.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-05-31",
+     "as_of": "2022-05-31",
+     "as_of_source": "stated in filing",
+     "headcount": 143000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of May 31, 2022, we employed approximately 143,000 full-time employees, of which approximately 48,000 were employed in the U.S. and approximately 95,000 were employed internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000156459022023675/orcl-10k_20220531.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-05-31",
+     "as_of": "2023-05-31",
+     "as_of_source": "stated in filing",
+     "headcount": 164000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of May 31, 2023, we employed approximately 164,000 full-time employees, of which approximately 62,000 were employed in the U.S. and approximately 102,000 were employed internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017023028914/orcl-20230531.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-05-31",
+     "as_of": "2024-05-31",
+     "as_of_source": "stated in filing",
+     "headcount": 159000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of May 31, 2024, we employed approximately 159,000 full-time employees, of which approximately 58,000 were employed in the U.S. and approximately 101,000 were employed internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017024075605/orcl-20240531.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-05-31",
+     "as_of": "2025-05-31",
+     "as_of_source": "stated in filing",
+     "headcount": 162000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of May 31, 2025, we employed approximately 162,000 full-time employees, of which approximately 58,000 were employed in the U.S. and approximately 104,000 were employed internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2026,
+     "period_end": "2026-05-31",
+     "as_of": "2026-05-31",
+     "as_of_source": "stated in filing",
+     "headcount": 141000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "As of May 31, 2026, we employed approximately 141,000 full-time employees, of which approximately 49,000 were employed in the U.S. and approximately 92,000 were employed internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2023,
+    "headcount": 164000
+   },
+   "latest": {
+    "fiscal_year": 2026,
+    "headcount": 141000
+   },
+   "change_from_peak_pct": -14.0
+  },
+  {
+   "ticker": "DELL",
+   "name": "Dell Technologies Inc.",
+   "cik": 1571996,
+   "definition": "Total employees (fiscal year ends late Jan/early Feb; FY2019 = year ended Feb 1, 2019). FY2019-FY2021 stated as total full-time employees including VMware; later 'employees'",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-02-01",
+     "as_of": "2019-02-01",
+     "as_of_source": "stated in filing",
+     "headcount": 157000,
+     "qualifier": "approximately",
+     "scope": "total full-time (incl. VMware)",
+     "evidence": "As of February 1, 2019 , we had approximately 157,000 total full-time employees, approximately 24,000 of whom were employees of VMware, Inc.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199619000008/delltechnologiesfy1910k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-01-31",
+     "as_of": "2020-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 165000,
+     "qualifier": "approximately",
+     "scope": "total full-time (incl. VMware)",
+     "evidence": "As of January 31, 2020 , we had approximately 165,000 total full-time employees, approximately 31,000 of whom were employees of VMware, Inc.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199620000017/delltechnologiesfy2010k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-01-29",
+     "as_of": "2021-01-29",
+     "as_of_source": "stated in filing",
+     "headcount": 158000,
+     "qualifier": "approximately",
+     "scope": "total full-time (incl. VMware)",
+     "evidence": "As of January 29, 2021, we had approximately 158,000 total full-time employees, approximately 34,000 of whom were employees of VMware, Inc.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199621000007/dell-20210129.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-01-28",
+     "as_of": "2022-01-28",
+     "as_of_source": "stated in filing",
+     "headcount": 133000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 28, 2022, we had approximately 133,000 employees, approximately 32% of whom were located in the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199622000009/dell-20220128.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-02-03",
+     "as_of": "2023-02-03",
+     "as_of_source": "stated in filing",
+     "headcount": 133000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of February 3, 2023, we had approximately 133,000 employees, approximately 32% of whom were located in the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199623000007/dell-20230203.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-02-02",
+     "as_of": "2024-02-02",
+     "as_of_source": "stated in filing",
+     "headcount": 120000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of February 2, 2024, we had approximately 120,000 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199624000036/dell-20240202.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-01-31",
+     "as_of": "2025-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 108000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2025, we had approximately 108,000 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199625000034/dell-20250131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2026,
+     "period_end": "2026-01-30",
+     "as_of": "2026-01-30",
+     "as_of_source": "stated in filing",
+     "headcount": 97000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 30, 2026, we had approximately 97,000 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000008/dell-20260130.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2020,
+    "headcount": 165000
+   },
+   "latest": {
+    "fiscal_year": 2026,
+    "headcount": 97000
+   },
+   "change_from_peak_pct": -41.2
+  },
+  {
+   "ticker": "HPQ",
+   "name": "HP INC",
+   "cik": 47217,
+   "definition": "Employees worldwide (fiscal year ends Oct 31). No explicit full/part-time split; most years carry no as-of date in the sentence",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-10-31",
+     "as_of": "2019-10-31",
+     "as_of_source": "stated in filing",
+     "headcount": 56000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "Employees We had approximately 56,000 employees worldwide as of October 31, 2019.",
+     "url": "https://www.sec.gov/Archives/edgar/data/47217/000004721719000071/hp-103119x10k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-10-31",
+     "as_of": "2020-10-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 53000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "Human Capital HP's approximately 53,000 employees worldwide power our innovation, contributing unique perspectives and a growth mindset to create breakthrough technologies and transformative solutions.",
+     "url": "https://www.sec.gov/Archives/edgar/data/47217/000004721720000045/hpq-20201031.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-10-31",
+     "as_of": "2021-10-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 51000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "Human Capital Approximately 51,000 employees worldwide power HP's innovation, contributing unique perspectives and a growth mindset to create breakthrough technologies and transformative solutions.",
+     "url": "https://www.sec.gov/Archives/edgar/data/47217/000004721721000060/hpq-20211031.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-10-31",
+     "as_of": "2022-10-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 58000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "Human Capital Approximately 58,000 employees worldwide (including employees from the recent Poly acquisition), power HP's innovation, contributing unique perspectives and a growth mindset to create breakthrough technologies and transformative solutions.",
+     "url": "https://www.sec.gov/Archives/edgar/data/47217/000004721722000068/hpq-20221031.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-10-31",
+     "as_of": "2023-10-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 58000,
+     "qualifier": "about",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "Human Capital HP employs about 58,000 employees in 59 countries.",
+     "url": "https://www.sec.gov/Archives/edgar/data/47217/000004721723000100/hpq-20231031.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-10-31",
+     "as_of": "2024-10-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 58000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "Human Capital HP employs approximately 58,000 employees in 59 countries.",
+     "url": "https://www.sec.gov/Archives/edgar/data/47217/000004721724000080/hpq-20241031.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-10-31",
+     "as_of": "2025-10-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 55000,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "Human Capital HP employs approximately 55,000 employees worldwide.",
+     "url": "https://www.sec.gov/Archives/edgar/data/47217/000004721725000071/hpq-20251031.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2022,
+    "headcount": 58000
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 55000
+   },
+   "change_from_peak_pct": -5.2
+  },
+  {
+   "ticker": "WDAY",
+   "name": "Workday, Inc.",
+   "cik": 1327811,
+   "definition": "Global workforce, employees (fiscal year ends Jan 31; FY2019 = year ended Jan 31, 2019)",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-01-31",
+     "as_of": "2019-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 10500,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2019 , we had approximately 10,500 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781119000038/wday-01312019x10k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-01-31",
+     "as_of": "2020-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 12200,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2020, we had approximately 12,200 employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781120000022/wday-20200131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-01-31",
+     "as_of": "2021-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 12500,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2021, our global workforce consisted of approximately 12,500 employees in 32 countries.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781121000020/wday-20210131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-01-31",
+     "as_of": "2022-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 15200,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2022, our global workforce consisted of approximately 15,200 employees in 32 countries.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781122000030/wday-20220131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-01-31",
+     "as_of": "2023-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 17700,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2023, our global workforce consisted of approximately 17,700 employees in 32 countries.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781123000024/wday-20230131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-01-31",
+     "as_of": "2024-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 18800,
+     "qualifier": "approximately",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2024, our global workforce consisted of approximately 18,800 employees in 32 countries, of which approximately 65% were located in the U.S. and 35% were located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781124000044/wday-20240131.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-01-31",
+     "as_of": "2025-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 20400,
+     "qualifier": "over",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2025, our global workforce consisted of over 20,400 employees in 34 countries, of which approximately 63% were located in the U.S. and 37% were located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781125000056/wday-20250131.htm",
+     "note": "Stated as a lower bound ('over')."
+    },
+    {
+     "fiscal_year": 2026,
+     "period_end": "2026-01-31",
+     "as_of": "2026-01-31",
+     "as_of_source": "stated in filing",
+     "headcount": 21000,
+     "qualifier": "over",
+     "scope": "employees (full/part-time not stated)",
+     "evidence": "As of January 31, 2026, our global workforce consisted of over 21,000 employees in 36 countries, of which approximately 58% were located in the U.S. and 42% were located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781126000014/wday-20260131.htm",
+     "note": "Stated as a lower bound ('over')."
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2026,
+    "headcount": 21000
+   },
+   "latest": {
+    "fiscal_year": 2026,
+    "headcount": 21000
+   },
+   "change_from_peak_pct": 0.0
+  },
+  {
+   "ticker": "UPS",
+   "name": "UNITED PARCEL SERVICE INC",
+   "cik": 1090727,
+   "definition": "Total employees excluding temporary seasonal employees; includes part-time (roughly half of hourly staff are part-time)",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 495000,
+     "qualifier": "more than",
+     "scope": "total employees excluding temporary seasonal (includes part-time)",
+     "evidence": "We have more than 495,000 employees (excluding temporary seasonal employees), of which 413,000 are in the U.S. and 82,000 are located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1090727/000109072720000005/ups-12312019x10k.htm",
+     "note": "Stated as a lower bound ('more than'). Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 543000,
+     "qualifier": "approximately",
+     "scope": "total employees excluding temporary seasonal (includes part-time)",
+     "evidence": "We have approximately 543,000 employees (excluding temporary seasonal employees), of which 458,000 are in the U.S. and 85,000 are located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1090727/000109072721000013/ups-20201231.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 534000,
+     "qualifier": "approximately",
+     "scope": "total employees excluding temporary seasonal (includes part-time)",
+     "evidence": "We have approximately 534,000 employees (excluding temporary seasonal employees), of which 444,000 are in the U.S. and 90,000 are located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1090727/000109072722000007/ups-20211231.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 536000,
+     "qualifier": "approximately",
+     "scope": "total employees excluding temporary seasonal (includes part-time)",
+     "evidence": "We have approximately 536,000 employees (excluding temporary seasonal employees), of which 443,000 are in the U.S. and 93,000 are located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1090727/000109072723000006/ups-20221231.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 500000,
+     "qualifier": "approximately",
+     "scope": "total employees excluding temporary seasonal (includes part-time)",
+     "evidence": "We have approximately 500,000 employees (excluding temporary seasonal employees), of which 414,000 are in the U.S. and 86,000 are located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1090727/000109072724000008/ups-20231231.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 490000,
+     "qualifier": "approximately",
+     "scope": "total employees excluding temporary seasonal (includes part-time)",
+     "evidence": "We have approximately 490,000 employees (excluding temporary seasonal employees), of which 406,000 are in the U.S. and 84,000 are located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1090727/000109072725000019/ups-20241231.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "fiscal year end (not stated in sentence)",
+     "headcount": 460000,
+     "qualifier": "approximately",
+     "scope": "total employees excluding temporary seasonal (includes part-time)",
+     "evidence": "We have approximately 460,000 employees (excluding temporary seasonal employees), of which 370,000 are in the U.S. and 90,000 are located internationally.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1090727/000162828026008432/ups-20251231.htm",
+     "note": "Sentence gives no as-of date; fiscal year end used."
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2020,
+    "headcount": 543000
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 460000
+   },
+   "change_from_peak_pct": -15.3
+  },
+  {
+   "ticker": "C",
+   "name": "CITIGROUP INC",
+   "cik": 831001,
+   "definition": "Full-time employees",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 200000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "At December 31, 2019 , Citi had approximately 200,000 full-time employees, compared to approximately 204,000 full-time employees at December 31, 2018 .",
+     "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100120000031/c-12312019x10k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 210000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "At December 31, 2020, Citi had approximately 210,000 full-time employees, compared to approximately 200,000 full-time employees at December 31, 2019.",
+     "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100121000042/c-20201231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 223400,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "At December 31, 2021, Citi had approximately 223,400 full-time employees, compared to approximately 210,000 full-time employees at December 31, 2020.",
+     "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100122000036/c-20211231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 240000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "At December 31, 2022, Citi had approximately 240,000 full-time employees, compared to approximately 223,400 full-time employees at December 31, 2021.",
+     "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100123000037/c-20221231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 239000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "At December 31, 2023, Citi had approximately 239,000 full-time employees, largely unchanged from December 31, 2022.",
+     "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100124000033/c-20231231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 229000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "At December 31, 2024, Citi had approximately 229,000 full-time employees, compared to approximately 239,000 at December 31, 2023.",
+     "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100125000067/c-20241231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 226000,
+     "qualifier": "approximately",
+     "scope": "full-time",
+     "evidence": "At December 31, 2025, Citi had approximately 226,000 full-time employees, compared to approximately 229,000 at December 31, 2024.",
+     "url": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000011/c-20251231.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2022,
+    "headcount": 240000
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 226000
+   },
+   "change_from_peak_pct": -5.8
+  },
+  {
+   "ticker": "WFC",
+   "name": "WELLS FARGO & COMPANY/MN",
+   "cik": 72971,
+   "definition": "FY2019: active full-time equivalent team members; FY2020 onward: active employees (headcount)",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 259800,
+     "qualifier": "exact",
+     "scope": "full-time equivalent team members",
+     "evidence": "At December 31, 2019 , we had 259,800 active, full-time equivalent team members.",
+     "url": "https://www.sec.gov/Archives/edgar/data/72971/000007297120000217/wfc-12312019x10k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 268531,
+     "qualifier": "exact",
+     "scope": "active employees (headcount)",
+     "evidence": "At December 31, 2020, we had an active employee headcount of 268,531, with approximately 88% of employees based in the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/72971/000007297121000197/wfc-20201231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 247848,
+     "qualifier": "exact",
+     "scope": "active employees (headcount)",
+     "evidence": "At December 31, 2021, we had 247,848 active employees, with approximately 84% of employees based in the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/72971/000007297122000096/wfc-20211231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 238000,
+     "qualifier": "approximately",
+     "scope": "active employees (headcount)",
+     "evidence": "At December 31, 2022, we had approximately 238,000 active employees, with approximately 81% of employees based in the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/72971/000007297123000071/wfc-20221231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 226000,
+     "qualifier": "approximately",
+     "scope": "active employees (headcount)",
+     "evidence": "At December 31, 2023, we had approximately 226,000 active employees, with approximately 79% of employees based in the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/72971/000007297124000064/wfc-20231231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 217000,
+     "qualifier": "approximately",
+     "scope": "active employees (headcount)",
+     "evidence": "At December 31, 2024, we had approximately 217,000 active employees, with approximately 77% of employees based in the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/72971/000007297125000066/wfc-20241231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 205000,
+     "qualifier": "approximately",
+     "scope": "active employees (headcount)",
+     "evidence": "At December 31, 2025, we had approximately 205,000 active employees, with approximately 76% based in the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000133/wfc-20251231_d2.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2020,
+    "headcount": 268531
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 205000
+   },
+   "change_from_peak_pct": -23.7
+  },
+  {
+   "ticker": "CHGG",
+   "name": "CHEGG, INC",
+   "cik": 1364954,
+   "definition": "FY2019: full-time employees only (as written). FY2020 onward: total employees (full + part time); the full-time count is in the note",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1401,
+     "qualifier": "exact",
+     "scope": "full-time only",
+     "evidence": "As of December 31, 2019 , we had 1,401 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1364954/000136495420000041/chegg2019-12x3110k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1941,
+     "qualifier": "exact",
+     "scope": "total employees (full-time + part-time)",
+     "evidence": "As of December 31, 2020, we had 1,941 employees, of which 1,616 were full-time and 325 were part-time.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1364954/000136495421000013/chgg-20201231.htm",
+     "note": "Full-time portion: 1,616"
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1736,
+     "qualifier": "exact",
+     "scope": "total employees (full-time + part-time)",
+     "evidence": "As of December 31, 2021, we had 1,736 employees, of which 1,613 were full-time and 123 were part-time.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1364954/000136495422000011/chgg-20211231.htm",
+     "note": "Full-time portion: 1,613"
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 2071,
+     "qualifier": "exact",
+     "scope": "total employees (full-time + part-time)",
+     "evidence": "As of December 31, 2022, we had 2,071 employees, of which 1,953 were full-time and 118 were part-time, with 1,120 located outside the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1364954/000136495423000013/chgg-20221231.htm",
+     "note": "Full-time portion: 1,953"
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1979,
+     "qualifier": "exact",
+     "scope": "total employees (full-time + part-time)",
+     "evidence": "As of December 31, 2023, we had 1,979 employees, of which 1,903 were full-time and 76 were part-time, with 1,140 located outside the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1364954/000136495424000009/chgg-20231231.htm",
+     "note": "Full-time portion: 1,903"
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 1271,
+     "qualifier": "exact",
+     "scope": "total employees (full-time + part-time)",
+     "evidence": "As of December 31, 2024, we had 1,271 employees, of which 1,241 were full-time and 30 were part-time, with 764 located outside the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1364954/000136495425000013/chgg-20241231.htm",
+     "note": "Full-time portion: 1,241"
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 595,
+     "qualifier": "exact",
+     "scope": "total employees (full-time + part-time)",
+     "evidence": "As of December 31, 2025, we had 595 employees, of which 564 were full-time and 31 were part-time, with 411 located outside the United States.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1364954/000136495426000021/chgg-20251231.htm",
+     "note": "Full-time portion: 564"
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2022,
+    "headcount": 2071
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 595
+   },
+   "change_from_peak_pct": -71.3
+  },
+  {
+   "ticker": "DBX",
+   "name": "DROPBOX, INC.",
+   "cik": 1467623,
+   "definition": "Full-time employees",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 2801,
+     "qualifier": "exact",
+     "scope": "full-time",
+     "evidence": "As of December 31, 2019 , we had 2,801 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762320000011/a12311910-k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 2760,
+     "qualifier": "exact",
+     "scope": "full-time",
+     "evidence": "As of December 31, 2020, we had 2,760 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762321000012/dbx-20201231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 2667,
+     "qualifier": "exact",
+     "scope": "full-time",
+     "evidence": "As of December 31, 2021, we had 2,667 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762322000015/dbx-20211231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 3118,
+     "qualifier": "exact",
+     "scope": "full-time",
+     "evidence": "As of December 31, 2022, we had 3,118 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762323000012/dbx-20221231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 2693,
+     "qualifier": "exact",
+     "scope": "full-time",
+     "evidence": "As of December 31, 2023, we had 2,693 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762324000008/dbx-20231231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 2204,
+     "qualifier": "exact",
+     "scope": "full-time",
+     "evidence": "As of December 31, 2024, we had 2,204 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762325000011/dbx-20241231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 2113,
+     "qualifier": "exact",
+     "scope": "full-time",
+     "evidence": "As of December 31, 2025, we had 2,113 full-time employees.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762326000008/dbx-20251231.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2022,
+    "headcount": 3118
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 2113
+   },
+   "change_from_peak_pct": -32.2
+  },
+  {
+   "ticker": "PYPL",
+   "name": "PayPal Holdings, Inc.",
+   "cik": 1633917,
+   "definition": "People employed globally; 'predominantly full-time' stated from FY2022",
+   "series": [
+    {
+     "fiscal_year": 2019,
+     "period_end": "2019-12-31",
+     "as_of": "2019-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 23200,
+     "qualifier": "approximately",
+     "scope": "people employed (predominantly full-time from FY2022)",
+     "evidence": "As of December 31, 2019 , we employed approximately 23,200 people globally, of whom approximately 11,200 were located in the U.S.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391720000028/pypl201910-k.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2020,
+     "period_end": "2020-12-31",
+     "as_of": "2020-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 26500,
+     "qualifier": "approximately",
+     "scope": "people employed (predominantly full-time from FY2022)",
+     "evidence": "As of December 31, 2020, we employed approximately 26,500 people globally, representing approximately 150 nationalities, located in more than 30 countries, including approximately 12,300 located in the U.S.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391721000018/pypl-20201231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2021,
+     "period_end": "2021-12-31",
+     "as_of": "2021-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 30900,
+     "qualifier": "approximately",
+     "scope": "people employed (predominantly full-time from FY2022)",
+     "evidence": "As of December 31, 2021, we employed approximately 30,900 people globally, representing approximately 150 nationalities, in approximately 30 countries, including approximately 13,100 located in the U.S. 13 Table of Contents Attracting, recruiting, developing, and retaining diverse talent enables ...",
+     "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391722000027/pypl-20211231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2022,
+     "period_end": "2022-12-31",
+     "as_of": "2022-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 29900,
+     "qualifier": "approximately",
+     "scope": "people employed (predominantly full-time from FY2022)",
+     "evidence": "As of December 31, 2022, we employed approximately 29,900 people globally, with 44% in the Americas, 43% in Asia-Pacific, and 13% in Europe and the Middle East.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391723000033/pypl-20221231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2023,
+     "period_end": "2023-12-31",
+     "as_of": "2023-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 27200,
+     "qualifier": "approximately",
+     "scope": "people employed (predominantly full-time from FY2022)",
+     "evidence": "As of December 31, 2023, we employed approximately 27,200 people globally, with 45% in the Americas, 42% in Asia-Pacific, and 13% in Europe and the Middle East.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391724000024/pypl-20231231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2024,
+     "period_end": "2024-12-31",
+     "as_of": "2024-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 24400,
+     "qualifier": "approximately",
+     "scope": "people employed (predominantly full-time from FY2022)",
+     "evidence": "As of December 31, 2024, we employed approximately 24,400 people globally, with 44% in the Americas, 44% in Asia-Pacific, and 12% in Europe and the Middle East.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391725000019/pypl-20241231.htm",
+     "note": null
+    },
+    {
+     "fiscal_year": 2025,
+     "period_end": "2025-12-31",
+     "as_of": "2025-12-31",
+     "as_of_source": "stated in filing",
+     "headcount": 23800,
+     "qualifier": "approximately",
+     "scope": "people employed (predominantly full-time from FY2022)",
+     "evidence": "As of December 31, 2025, we employed approximately 23,800 people globally, with 46% in the Americas, 42% in Asia-Pacific, and 12% in Europe and the Middle East.",
+     "url": "https://www.sec.gov/Archives/edgar/data/1633917/000163391726000024/pypl-20251231.htm",
+     "note": null
+    }
+   ],
+   "peak": {
+    "fiscal_year": 2021,
+    "headcount": 30900
+   },
+   "latest": {
+    "fiscal_year": 2025,
+    "headcount": 23800
+   },
+   "change_from_peak_pct": -23.0
+  }
+ ]
+}

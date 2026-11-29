@@ -568,5 +568,184 @@
     10
    ]
   ]
+ },
+ "headcounts": {
+  "source": "SEC EDGAR 10-K annual reports, headcount sentence in the text (Human Capital / Employees)",
+  "run_date": "2026-11-29",
+  "companies": [
+   {
+    "ticker": "CHGG",
+    "name": "Chegg",
+    "peak_fy": 2022,
+    "peak": 2071,
+    "latest_fy": 2025,
+    "latest": 595,
+    "change_pct": -71.3,
+    "fewer_than_peak": 1476
+   },
+   {
+    "ticker": "INTC",
+    "name": "Intel",
+    "peak_fy": 2022,
+    "peak": 131900,
+    "latest_fy": 2025,
+    "latest": 85100,
+    "change_pct": -35.5,
+    "fewer_than_peak": 46800
+   },
+   {
+    "ticker": "DBX",
+    "name": "Dropbox",
+    "peak_fy": 2022,
+    "peak": 3118,
+    "latest_fy": 2025,
+    "latest": 2113,
+    "change_pct": -32.2,
+    "fewer_than_peak": 1005
+   },
+   {
+    "ticker": "DELL",
+    "name": "Dell",
+    "peak_fy": 2022,
+    "peak": 133000,
+    "latest_fy": 2026,
+    "latest": 97000,
+    "change_pct": -27.1,
+    "fewer_than_peak": 36000
+   },
+   {
+    "ticker": "WFC",
+    "name": "Wells Fargo",
+    "peak_fy": 2020,
+    "peak": 268531,
+    "latest_fy": 2025,
+    "latest": 205000,
+    "change_pct": -23.7,
+    "fewer_than_peak": 63531
+   },
+   {
+    "ticker": "PYPL",
+    "name": "PayPal",
+    "peak_fy": 2021,
+    "peak": 30900,
+    "latest_fy": 2025,
+    "latest": 23800,
+    "change_pct": -23.0,
+    "fewer_than_peak": 7100
+   },
+   {
+    "ticker": "UPS",
+    "name": "UPS",
+    "peak_fy": 2020,
+    "peak": 543000,
+    "latest_fy": 2025,
+    "latest": 460000,
+    "change_pct": -15.3,
+    "fewer_than_peak": 83000
+   },
+   {
+    "ticker": "ORCL",
+    "name": "Oracle",
+    "peak_fy": 2023,
+    "peak": 164000,
+    "latest_fy": 2026,
+    "latest": 141000,
+    "change_pct": -14.0,
+    "fewer_than_peak": 23000
+   },
+   {
+    "ticker": "META",
+    "name": "Meta",
+    "peak_fy": 2022,
+    "peak": 86482,
+    "latest_fy": 2025,
+    "latest": 78865,
+    "change_pct": -8.8,
+    "fewer_than_peak": 7617
+   },
+   {
+    "ticker": "CSCO",
+    "name": "Cisco",
+    "peak_fy": 2024,
+    "peak": 90400,
+    "latest_fy": 2026,
+    "latest": 82400,
+    "change_pct": -8.8,
+    "fewer_than_peak": 8000
+   },
+   {
+    "ticker": "C",
+    "name": "Citigroup",
+    "peak_fy": 2022,
+    "peak": 240000,
+    "latest_fy": 2025,
+    "latest": 226000,
+    "change_pct": -5.8,
+    "fewer_than_peak": 14000
+   },
+   {
+    "ticker": "HPQ",
+    "name": "HP",
+    "peak_fy": 2022,
+    "peak": 58000,
+    "latest_fy": 2025,
+    "latest": 55000,
+    "change_pct": -5.2,
+    "fewer_than_peak": 3000
+   },
+   {
+    "ticker": "MSFT",
+    "name": "Microsoft",
+    "peak_fy": 2024,
+    "peak": 228000,
+    "latest_fy": 2026,
+    "latest": 223000,
+    "change_pct": -2.2,
+    "fewer_than_peak": 5000
+   },
+   {
+    "ticker": "AMZN",
+    "name": "Amazon",
+    "peak_fy": 2021,
+    "peak": 1608000,
+    "latest_fy": 2025,
+    "latest": 1576000,
+    "change_pct": -2.0,
+    "fewer_than_peak": 32000
+   },
+   {
+    "ticker": "GOOGL",
+    "name": "Alphabet (Google)",
+    "peak_fy": 2025,
+    "peak": 190820,
+    "latest_fy": 2025,
+    "latest": 190820,
+    "change_pct": 0.0,
+    "fewer_than_peak": 0
+   },
+   {
+    "ticker": "CRM",
+    "name": "Salesforce",
+    "peak_fy": 2026,
+    "peak": 83334,
+    "latest_fy": 2026,
+    "latest": 83334,
+    "change_pct": 0.0,
+    "fewer_than_peak": 0
+   },
+   {
+    "ticker": "WDAY",
+    "name": "Workday",
+    "peak_fy": 2026,
+    "peak": 21000,
+    "latest_fy": 2026,
+    "latest": 21000,
+    "change_pct": 0.0,
+    "fewer_than_peak": 0
+   }
+  ],
+  "total_fewer_than_peak": 331529,
+  "n_down_from_peak": 14,
+  "n": 17
  }
 }

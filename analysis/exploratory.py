@@ -382,3 +382,30 @@ def sec() -> Dict:
             "quasi_poisson_trend": {"growth_per_year_pct": _r(100 * (np.exp(trend.params[1]) - 1), 1), "p_value": _r(trend.pvalues[1], 6)},
             "rate_vs_all_ai_filings": {"rate_ratio_per_year": _r(np.exp(rel.params[1]), 3), "p_value": _r(rel.pvalues[1], 5)},
             "top_sics_reduction_in_force_2024_2025": d["tallies"]["A1"].get("top15_sics_from_paged_hits", [])[:8]}
+
+
+def headcounts() -> Dict:
+    """Year-end headcount read from each company's 10-K text (data/sources/sec/sec_headcounts_10k_text.json):
+    peak since FY2019 vs the latest filing. Dell is measured from FY2022, after the VMware spin-off,
+    so the VMware staff in earlier totals do not count as cuts."""
+    d = json.loads((SEC_DIR / "sec_headcounts_10k_text.json").read_text(encoding="utf-8"))
+    names = {"META": "Meta", "MSFT": "Microsoft", "GOOGL": "Alphabet (Google)", "AMZN": "Amazon", "CRM": "Salesforce",
+             "INTC": "Intel", "CSCO": "Cisco", "ORCL": "Oracle", "DELL": "Dell", "HPQ": "HP", "WDAY": "Workday",
+             "UPS": "UPS", "C": "Citigroup", "WFC": "Wells Fargo", "CHGG": "Chegg", "DBX": "Dropbox", "PYPL": "PayPal"}
+    out = []
+    for c in d["companies"]:
+        s = [x for x in c["series"] if x.get("headcount")]
+        if c["ticker"] == "DELL":
+            s = [x for x in s if x["fiscal_year"] >= 2022]
+        if len(s) < 2:
+            continue
+        pk = max(s, key=lambda x: x["headcount"]); la = max(s, key=lambda x: x["fiscal_year"])
+        out.append({"ticker": c["ticker"], "name": names.get(c["ticker"], c.get("name")), "peak_fy": pk["fiscal_year"],
+                    "peak": pk["headcount"], "latest_fy": la["fiscal_year"], "latest": la["headcount"],
+                    "change_pct": _r(100 * (la["headcount"] / pk["headcount"] - 1), 1),
+                    "fewer_than_peak": pk["headcount"] - la["headcount"]})
+    out.sort(key=lambda x: x["change_pct"])
+    return {"source": "SEC EDGAR 10-K annual reports, headcount sentence in the text (Human Capital / Employees)",
+            "run_date": d.get("run_date"), "companies": out,
+            "total_fewer_than_peak": int(sum(x["fewer_than_peak"] for x in out)),
+            "n_down_from_peak": sum(1 for x in out if x["change_pct"] < 0), "n": len(out)}
