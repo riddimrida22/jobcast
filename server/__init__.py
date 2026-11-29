@@ -1556,7 +1556,13 @@ def create_app() -> Flask:
                                sources=engine.snapshot.data.get("sources") or engine.sources.get("sources", []),
                                snapshot_id=engine.snapshot.snapshot_id,
                                calibration=getattr(engine, "calibration", None),
-                               licensed=engine.snapshot.licensed)
+                               licensed=engine.snapshot.licensed,
+                               signals=__import__("server.ticker", fromlist=["signals"]).signals())
+
+    @app.get("/play")
+    def play():
+        """Guess the Level, moved off the landing path (BB funnel, 29 Nov): linked small from it."""
+        return render_template("play.html", version=VERSION, licensed=engine.snapshot.licensed)
 
     # --- Customer support ---------------------------------------------------------------
     SUPPORT_TOPICS = {"refund": "Refund request", "cancel": "Cancel subscription",

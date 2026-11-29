@@ -1489,10 +1489,7 @@
     <span class="bb-txt"><b>{{ t('bb.q', 'Is your job safe from AI?') }}</b> {% if offer().active %}Intro offer: your full action plan for {{ offer().price }} until {{ offer().ends_label }}{% else %}{{ t('bb.txt', 'Get your full Job Extinction Risk &amp; action plan') }}{% endif %}</span>
     {% set _o = offer() %}{% if _o.active %}<span class="bb-cta"><s style="opacity:.7">{{ _o.regular }}</s> {{ _o.price }} &#8250;</span>{% else %}<span class="bb-cta">{{ t('bb.cta', '$4.99 &#8250;') }}</span>{% endif %}
   </a>
-  <a class="freebar" href="/students/free" aria-label="Students: unlock your full result free with a verified school email">
-    <span><b>{{ t('fb.b', 'Free for students.') }}</b> {{ t('fb.txt2', 'Unlock your full result free with your school (.edu) email.') }}</span>
-    <span class="fb-cta">{{ t('fb.cta2', 'Get it free &#8250;') }}</span>
-  </a>
+  {# Student "free" bar removed (BB funnel, 29 Nov): nothing free advertised site-wide; students keep a small link on the landing. #}
   {% endblock %}
   <script>
     // Lightweight funnel events (cookie-free); shows up in /admin/stats under /_ev/*.
