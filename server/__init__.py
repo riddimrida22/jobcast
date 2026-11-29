@@ -511,21 +511,15 @@ def create_app() -> Flask:
     # "Guess the Level" home-page game: attention-grabbing jobs (never boring ones), each scored
     # live by the engine. The label is the fun name; the official O*NET category is shown on reveal.
     _GAME_POOL = [
-        ("39-4031.00", "Morticians"), ("29-1218.00", "Gynecologists"), ("31-9011.00", "Massage therapists"),
-        ("21-2011.00", "Priests and pastors"), ("35-3011.00", "Bartenders"), ("27-2031.00", "Exotic dancers"),
-        ("29-1229.03", "Urologists"), ("27-2011.00", "Actors"), ("33-9092.00", "Lifeguards"),
-        ("11-1011.00", "CEOs"), ("23-1011.00", "Lawyers"), ("23-1023.00", "Judges"),
-        ("11-1031.00", "Politicians"), ("27-3043.00", "Writers"), ("13-2099.01", "Wall Street quants"),
-        ("43-9081.00", "Proofreaders"), ("41-9041.00", "Telemarketers"), ("15-1221.00", "AI researchers"),
-        ("15-1252.00", "Software developers"), ("41-9012.00", "Fashion models"), ("19-2011.00", "Astronomers"),
-        ("19-3011.00", "Economists"), ("13-2082.00", "Tax preparers"), ("39-3011.00", "Casino dealers"),
-        ("27-2021.00", "Pro athletes"), ("39-4011.00", "Embalmers"), ("39-5012.00", "Hairdressers"),
-        ("29-1021.00", "Dentists"), ("29-1131.00", "Veterinarians"), ("33-2011.00", "Firefighters"),
-        ("33-3051.00", "Police officers"), ("41-9022.00", "Real estate agents"), ("27-3091.00", "Interpreters"),
-        ("15-1255.01", "Video game designers"), ("27-1024.00", "Graphic designers"), ("51-3021.00", "Butchers"),
-        ("27-2023.00", "Referees"), ("19-3033.00", "Psychologists"), ("35-1011.00", "Chefs"),
-        ("39-9031.00", "Personal trainers"), ("53-2031.00", "Flight attendants"), ("29-1051.00", "Pharmacists"),
-        ("27-3092.00", "Court reporters"), ("27-1012.00", "Tattoo artists"),
+        ("39-3011.00", "Casino dealers"), ("33-3021.00", "Detectives"), ("27-2091.00", "DJs"),
+        ("23-1023.00", "Judges"), ("21-2011.00", "Priests and pastors"), ("33-3051.00", "Police officers"),
+        ("33-2011.00", "Firefighters"), ("35-1011.00", "Chefs"), ("53-2031.00", "Flight attendants"),
+        ("29-1218.00", "Gynecologists"), ("29-1229.03", "Urologists"), ("29-1021.00", "Dentists"),
+        ("11-1011.00", "CEOs"), ("23-1011.00", "Lawyers"), ("27-3043.00", "Writers"),
+        ("27-2011.00", "Actors"), ("11-1031.00", "Politicians"), ("27-3023.00", "Journalists"),
+        ("35-3031.00", "Waiters"), ("53-5021.00", "Ship captains"), ("43-5052.00", "Mail carriers"),
+        ("11-9013.00", "Farmers"), ("29-1141.00", "Nurses"), ("25-2021.00", "Teachers"),
+        ("47-2061.00", "Construction workers"), ("39-6012.00", "Concierges"),
     ]
     _game_cache = {"ts": 0.0, "data": None}
 
@@ -534,11 +528,11 @@ def create_app() -> Flask:
         if _game_cache["data"] is not None and _t.time() - _game_cache["ts"] < 300:
             return _game_cache["data"]
         out = []
-        anim_dir = Path(app.static_folder) / "lottie"
+        char_dir = Path(app.static_folder) / "chars"
         for soc, label in _GAME_POOL:
             occ = engine.snapshot.occupation(soc)
-            if occ is None or not (anim_dir / f"{soc}.json").exists():
-                continue   # only jobs with an animated figure play in the game
+            if occ is None or not (char_dir / f"{soc}.webp").exists():
+                continue   # only jobs with a 3D character play in the game
             out.append({"soc": soc, "label": label, "cat": occ["title"],
                         "level": engine.resilience_level(round(engine.display_exposure(occ)))})
         _game_cache.update(ts=_t.time(), data=out)
@@ -557,7 +551,7 @@ def create_app() -> Flask:
             label = "Dancers"   # someone battling as a ballet or stage dancer should not be relabelled
         return {"soc": occ["soc"], "title": occ["title"], "label": label, "base": base,
                 "level": engine.resilience_level(base), "safer_pct": max(0, min(100, 100 - base)),
-                "anim": (Path(app.static_folder) / "lottie" / f"{occ['soc']}.json").exists()}
+                "char": (Path(app.static_folder) / "chars" / f"{occ['soc']}.webp").exists()}
 
     @app.get("/battle")
     def battle():
@@ -566,9 +560,9 @@ def create_app() -> Flask:
         if a and b and a["soc"] == b["soc"]:
             b = None
         return render_template("battle.html", a=a, b=b, version=VERSION,
-                               matchups=[("11-1031.00", "35-3011.00"), ("11-1011.00", "27-2031.00"),
-                                         ("13-2099.01", "39-4031.00"), ("23-1011.00", "35-1011.00"),
-                                         ("15-1221.00", "21-2011.00"), ("15-1252.00", "33-3051.00")],
+                               matchups=[("11-1031.00", "39-3011.00"), ("11-1011.00", "27-2091.00"),
+                                         ("23-1011.00", "33-3021.00"), ("27-3043.00", "35-1011.00"),
+                                         ("23-1023.00", "21-2011.00"), ("27-3023.00", "33-2011.00")],
                                names={s: l for s, l in _GAME_POOL})
 
     @app.get("/")
