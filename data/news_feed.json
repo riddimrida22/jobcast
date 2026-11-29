@@ -1,0 +1,41 @@
+{
+  "_comment": "Weekly 'This week in AI and jobs' feed. Every item must be a real, dated report with a working source link, phrased without adding numbers the source does not state. Refresh weekly; update as_of. Read by server/ticker.py.",
+  "as_of": "2026-11-29",
+  "items": [
+    {
+      "kind": "LAYOFFS",
+      "date": "2026-11-26",
+      "text": "SAP is reportedly preparing to cut at least 10,000 jobs as it reshapes its business around AI. SAP says no decisions have been made.",
+      "source": "Bloomberg via CNBC",
+      "url": "https://www.cnbc.com/2026/11/27/sap-job-cuts-ai-restructuring.html"
+    },
+    {
+      "kind": "ENTRY LEVEL",
+      "date": "2026-11-23",
+      "text": "New report: white-collar industries have 1.5 million fewer jobs than pre-pandemic trends, and early-career openings in AI-heavy industries shrank 3-8%.",
+      "source": "RAISE US and Burning Glass Institute, via Semafor",
+      "url": "https://www.semafor.com/article/11/23/2026/ai-disrupting-entry-level-work-report-finds"
+    },
+    {
+      "kind": "MARKETS",
+      "date": "2026-11-19",
+      "text": "Anthropic went public at $83 a share and closed its first day worth just under $1.8 trillion, one of the biggest debuts on record.",
+      "source": "Fortune",
+      "url": "https://fortune.com/2026/11/19/anthropic-ipo-first-day-trading-nasdaq-record-valuation/"
+    },
+    {
+      "kind": "HIRING",
+      "date": "2026-07-30",
+      "text": "Google and Meta are funding programs to recruit and train electricians for AI data centers. Hands-on trades are suddenly in demand.",
+      "source": "eWeek",
+      "url": "https://www.eweek.com/news/ai-data-center-electrician-shortage-meta-google/"
+    }
+  ],
+  "evergreen": [
+    {
+      "kind": "YOUR DATA",
+      "text": "O*NET lists the real tasks in 1,000+ jobs. We score how many a machine can already do.",
+      "source": "O*NET · BLS"
+    }
+  ]
+}

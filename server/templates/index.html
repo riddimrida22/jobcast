@@ -66,6 +66,7 @@
   .hud-item .hk { font:700 10px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.08em; color:#06201f;
     background:#2fe0d4; border-radius:4px; padding:4px 6px; flex:none; }
   .hud-item .hs { color:#7f97ad; font-size:11px; }
+  a.hud-item { text-decoration:none; } a.hud-item:hover { color:#fff; }
   /* ---- Scanner framing on the job box ---- */
   .lp-eyebrow { width:min(92vw,520px); margin:0 auto 7px; text-align:center;
     font:700 11.5px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.1em; text-transform:uppercase; color:#9fe4ef; }
@@ -81,10 +82,10 @@
   {% include "_controls.html" %}
   {% if signals and signals['items'] %}
   <div class="hud" aria-label="Current AI signals">
-    <div class="hud-head"><span class="hud-dot" aria-hidden="true"></span>Right now<span class="hud-asof">curated &middot; updated {{ signals.as_of }}</span></div>
+    <div class="hud-head"><span class="hud-dot" aria-hidden="true"></span>Right now<span class="hud-asof">sourced &middot; updated {{ signals.as_of }}</span></div>
     <div class="hud-strip">
       <div class="hud-row">
-        {% for s in signals['items'] + signals['items'] %}<span class="hud-item"><span class="hk">{{ s.kind }}</span>{{ s.text }}<span class="hs">{{ s.source }}</span></span>{% endfor %}
+        {% for s in signals['items'] + signals['items'] %}{% if s.url %}<a class="hud-item" href="{{ s.url }}" target="_blank" rel="noopener nofollow"><span class="hk">{{ s.kind }}</span>{{ s.text }}<span class="hs">{{ s.source }} &#8599;</span></a>{% else %}<span class="hud-item"><span class="hk">{{ s.kind }}</span>{{ s.text }}<span class="hs">{{ s.source }}</span></span>{% endif %}{% endfor %}
       </div>
     </div>
   </div>
@@ -119,6 +120,7 @@
   </div>
   {% endif %}
   {% include "_guess_game.html" %}
+  {% include "_news_card.html" %}
   <div class="lp-or"><span>{{ t('lp.or', 'or') }}</span></div>
   {# "I'm an employee" removed: typing or picking a job above IS the employee path (no
      redundant button). Student is the one distinct track. See funnel-score-then-sale. #}
