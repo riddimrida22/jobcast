@@ -28,6 +28,14 @@
   .bt-actions button, .bt-actions a { margin:0; }
   .bt-cta { font-weight:900; color:#2a1708; background:linear-gradient(180deg,var(--accent),#e8863a); border:0; border-radius:12px; padding:12px 18px; text-decoration:none; display:inline-block; }
   .bt-note { font-size:12px; color:var(--muted); min-height:16px; }
+  .bt-offer { margin:16px auto 0; max-width:520px; border:2px solid var(--accent); border-radius:18px; padding:18px 18px 14px;
+              background:linear-gradient(180deg,rgba(243,163,95,.14),rgba(243,163,95,.03)); opacity:0; transform:translateY(10px);
+              transition:opacity .5s ease 1.4s, transform .5s ease 1.4s; }
+  .bt-offer.on { opacity:1; transform:none; }
+  .bt-offer-k { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0; }
+  .bt-offer-h { font-size:22px; font-weight:900; margin:2px 0 6px; }
+  .bt-offer-t { font-size:14.5px; line-height:1.5; margin:0 0 12px; color:var(--ink); }
+  .bt-offer-f { font-size:12px; color:var(--muted); margin:10px 0 0; }
   .bt-pick { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin:22px auto 0; text-align:left; }
   .bt-pick h2 { font-size:18px; margin:0 0 10px; text-align:center; }
   .bt-row { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; }
@@ -44,7 +52,7 @@
   @keyframes bt-pop { 0%{ transform:scale(.6); opacity:0 } 70%{ transform:scale(1.12); opacity:1 } 100%{ transform:scale(1) } }
   .bt-lv.pop { animation:bt-pop .45s ease-out; }
   @media (max-width:520px){ .bt-row { grid-template-columns:1fr; } .bt-row .bt-vs { font-size:16px; } .bt-name { font-size:15.5px; } .bt-lv { font-size:44px; } }
-  @media (prefers-reduced-motion: reduce){ .bt-lv.pop{ animation:none; } .bt-crown{ transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .bt-lv.pop{ animation:none; } .bt-crown, .bt-offer{ transition:none; } }
 </style>
 
 <div class="bt">
@@ -71,9 +79,15 @@
        data-text="{% if aw %}{{ a.label }} win! Level {{ a.level }} beats {{ b.level }}.{% elif bw %}{{ b.label }} win! Level {{ b.level }} beats {{ a.level }}.{% else %}It's a draw at Level {{ a.level }}.{% endif %}"></div>
   <div class="bt-actions">
     <button type="button" id="bt-share">Share this battle</button>
-    <a class="bt-cta" href="/" onclick="try{window.jbEv&&window.jbEv('battle_cta')}catch(e){}">Now check MY job &#8250;</a>
   </div>
   <div class="bt-note" id="bt-note"></div>
+  <div class="bt-offer" id="bt-offer">
+    <p class="bt-offer-k">Your turn</p>
+    <p class="bt-offer-h">Your job could be next.</p>
+    <p class="bt-offer-t">Check your own Level free. Then, if you want it, unlock which of your tasks AI takes first, your timeline and a step-by-step plan for <b>$4.99</b> one time.</p>
+    <a class="bt-cta" href="/" onclick="try{window.jbEv&&window.jbEv('battle_offer')}catch(e){}">Check my job free &#8250;</a>
+    <p class="bt-offer-f">The score is always free. You only pay if you want the plan.</p>
+  </div>
   <p class="bt-pct" style="margin-top:6px">Scored as O*NET &ldquo;{{ a.title }}&rdquo; and &ldquo;{{ b.title }}&rdquo;. Info only, not a job offer.</p>
   {% endif %}
 
@@ -111,6 +125,7 @@ window.addEventListener('DOMContentLoaded', function () {
     });
     var v = document.getElementById('bt-verdict');
     setTimeout(function () { v.textContent = v.getAttribute('data-text'); }, reduce ? 0 : 850);
+    var off = document.getElementById('bt-offer'); if (off) setTimeout(function () { off.classList.add('on'); }, 30);
     var sh = document.getElementById('bt-share'), note = document.getElementById('bt-note');
     sh.addEventListener('click', function () {
       ev('battle_share');
