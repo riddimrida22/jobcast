@@ -129,7 +129,11 @@
     </aside>
     <div class="up-buy">
       <h2 class="up-q">{{ t('up.pl.q') }}</h2>
-      <p class="up-sub">{{ t('up.pl.sub') }}</p>
+      <p class="up-sub">{% if offer().active and '$4.99' in t('up.pl.sub') %}{{ offer().price }} one time (normally {{ offer().regular }}) until {{ offer().ends_label }}. No subscription. Apple Pay, Google Pay, card or Link.{% else %}{{ t('up.pl.sub') }}{% endif %}</p>
+      {# Their own plan, previewed right on the price screen (cloned from #pk when the screen opens),
+         plus a one-line contents list for phones, where the side panel above is hidden. #}
+      <div id="up-peek"></div>
+      <p class="up-inside">Inside: every task scored, your AI and robotics timeline, your safer direction and a step-by-step plan.</p>
       {% if prior_unlocks %}
       {# Returning one-time buyer on a NEW job: say so plainly so the second charge never feels
          like a con, and point the obvious next step (a subscription) for someone checking many jobs. #}
@@ -182,14 +186,14 @@
     <span class="rl-ey">{{ t('rl.ey') }}</span>
     <div class="rl-score"><b id="rl-num">0</b><small>/ 10</small></div>
     <h2 class="rl-h">{{ t('rl.h') }}</h2>
-    <p class="rl-sub">{{ t('rl.sub') }}</p>
+    <p class="rl-sub">{% if offer().active %}{{ t('rl.sub') | replace('One-time $4.99', offer().price ~ ' one time (normally ' ~ offer().regular ~ ', until ' ~ offer().ends_label ~ ')') }}{% else %}{{ t('rl.sub') }}{% endif %}</p>
     <ul class="rl-list">
       <li>{{ t('rl.b1') }}</li>
       <li>{{ t('rl.b2') }}</li>
       <li>{{ t('rl.b3') }}</li>
       <li>{{ t('rl.b4') }}</li>
     </ul>
-    <button type="button" class="rl-go" id="rl-go">{{ t('rl.go') }}</button>
+    <button type="button" class="rl-go" id="rl-go">{% if offer().active %}{{ t('rl.go') | replace('$4.99', offer().price) }}{% else %}{{ t('rl.go') }}{% endif %}</button>
     <p class="rl-express-lab">{{ t('rl.express', 'Check out in one tap') }}</p>
     <div class="pay-badges express">
       <button type="button" class="pb" data-express aria-label="Checkout with Apple Pay">Apple Pay</button>
@@ -1697,6 +1701,22 @@
     .pk-glv { font-size:26px; font-weight:900; color:var(--green,#3fb27f); line-height:1; white-space:nowrap; }
     .pk-glv small { font-size:13px; color:var(--muted); font-weight:700; }
     .pk-gs { font-size:13px; color:var(--ink); line-height:1.4; }
+    .pk.in-up { --ink:#13263d; --muted:#5b6b7e; --line:#e3e8ef; --red:#d4512f; --green:#2f9e68; background:#fffaf7; cursor:default;
+                margin:0 0 14px; padding:12px 13px 10px; color:#13263d; }
+    .pk.in-up .pk-h { font-size:15px; margin-bottom:6px; }
+    .pk.in-up .pk-sub, .pk.in-up .pk-more, .pk.in-up .pk-foot, .pk.in-up .pk-row:nth-of-type(n+4) { display:none; }
+    .pk.in-up .pk-k { display:none; }
+    .pk.in-up .pk-row:not(.bl) .pk-n { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.5px; }
+    .pk.in-up .pk-row { padding:4px 0; font-size:12.5px; }
+    .pk.in-up .pk-green { margin-top:6px; padding:8px 10px; }
+    .pk.in-up .pk-glv { font-size:21px; }
+    .pk.in-up .pk-gs { font-size:12px; }
+    .up-inside { font-size:12.5px; color:#9db0c6; line-height:1.45; margin:-4px 0 12px; }
+    @media (min-width:880px) { .up-inside { display:none; } }
+    @media (max-width:879px) {
+      #upsell .up-code-note.ok { display:none; }   /* the subtitle already states the intro price */
+      #upsell .up-step[data-up="plans"] .up-cta { position:sticky; bottom:10px; z-index:2; box-shadow:0 -4px 22px rgba(8,16,28,.55); }
+    }
     .pk-foot { font-size:11.5px; color:var(--muted); margin:10px 0 0; text-align:center; }
   </style>
   <div class="pk" id="pk" role="button" tabindex="0" aria-label="Preview of your plan. Unlock to see it all."
@@ -1722,7 +1742,7 @@
     (function () {
       var el = document.getElementById('pk'); if (!el || !('IntersectionObserver' in window)) return;
       var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) { try { window.jbEv && window.jbEv('peek_view'); } catch (x) {} io.disconnect(); } });
+        es.forEach(function (e) { var u = document.getElementById('upsell'); if (e.isIntersecting && (!u || u.hidden)) { try { window.jbEv && window.jbEv('peek_view'); } catch (x) {} io.disconnect(); } });
       }, { threshold: 0.5 });
       io.observe(el);
     })();
@@ -2179,6 +2199,14 @@
     var up = document.getElementById('upsell'); if (!up) return;
     window.jbEv && window.jbEv('paywall');
     up._onComplete = onComplete || null;
+    var pkSrc = document.getElementById('pk'), pkDst = document.getElementById('up-peek');
+    if (pkSrc && pkDst && !pkDst.firstChild) {
+      var pkc = pkSrc.cloneNode(true);
+      pkc.removeAttribute('id'); pkc.removeAttribute('onclick'); pkc.removeAttribute('onkeydown');
+      pkc.removeAttribute('role'); pkc.removeAttribute('tabindex'); pkc.classList.add('in-up');
+      pkDst.appendChild(pkc);
+    }
+    if (pkDst && pkDst.firstChild) { try { window.jbEv && window.jbEv('peek_view_up'); } catch (e) {} }
     // Build and wire the paywall once; openUpsell can be called again from the lock gate.
     if (!_upInit) {
       _upInit = true;
