@@ -1132,7 +1132,7 @@ def create_app() -> Flask:
     def sitemap_xml():
         from flask import Response
         base = _canonical_base()
-        paths = ["/", "/students", "/jobs", "/methodology", "/privacy", "/terms"]
+        paths = ["/", "/how", "/students", "/jobs", "/methodology", "/privacy", "/terms"]
         paths += ["/jobs/" + o["soc"] for o in engine.snapshot.all_occupations()]
         items = "".join(
             "<url><loc>%s%s</loc><changefreq>monthly</changefreq></url>" % (base, p)
@@ -1558,6 +1558,12 @@ def create_app() -> Flask:
                                calibration=getattr(engine, "calibration", None),
                                licensed=engine.snapshot.licensed,
                                signals=__import__("server.ticker", fromlist=["signals"]).signals())
+
+    @app.get("/how")
+    def how():
+        """The flashy 'how we do it' page (BB, 29 Nov). Numbers come from the live calibration record."""
+        return render_template("how.html", version=VERSION, calibration=getattr(engine, "calibration", None),
+                               licensed=engine.snapshot.licensed)
 
     @app.get("/play")
     def play():

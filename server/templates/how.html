@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}How JobBreak calculates your Level: the data, the statistics, the machine learning | JobBreak{% endblock %}
+{% block description %}Government labor data, peer-reviewed research, regularized machine-learning regression and out-of-sample backtesting: how JobBreak turns 7,000+ scored tasks into your AI Resilience Level.{% endblock %}
+{% block body_class %}wide{% endblock %}
+{% block promobars %}{% endblock %}
+{% block content %}
+{# "How we do it" (BB, 29 Nov): the flashy version of /methodology. EVERY claim here is true of the
+   live engine or of the offline calibration (analysis/calibrate.py, CALIBRATION.md); exploratory
+   analyses are labelled as exploratory. Do not add a data source or method we do not actually use. #}
+{% set c = calibration or {} %}{% set dm = c.deployed_model or {} %}{% set cv = (c.convergent_validity or {}).aioe_soc or {} %}
+<div class="hw">
+<style>
+  .hw { --f1:#ff5a3c; --f2:#ffb347; --cy:#2fe0d4; color:#e9eef5; max-width:1100px; margin:8px auto 0; padding:10px 18px 40px; background:#0b1220; border-radius:26px; }
+  .hw h1, .hw h2, .hw h3 { color:#fff; }
+  .hw * { box-sizing:border-box; }
+  .hw-hero { position:relative; text-align:center; padding:54px 10px 40px; overflow:hidden; border-radius:24px; margin:10px 0 26px;
+             background:radial-gradient(120% 90% at 50% 0%, rgba(255,90,60,.28), rgba(10,16,28,0) 60%), linear-gradient(180deg,#121b2b,#0a101c); border:1px solid rgba(255,255,255,.08); }
+  .hw-grid { position:absolute; inset:0; opacity:.22; pointer-events:none;
+             background-image:linear-gradient(rgba(47,224,212,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(47,224,212,.35) 1px, transparent 1px);
+             background-size:38px 38px; mask-image:radial-gradient(70% 70% at 50% 40%, #000, transparent); animation:hw-pan 18s linear infinite; }
+  @keyframes hw-pan { to { background-position:38px 38px, 38px 38px; } }
+  .hw-ey { position:relative; font-size:12px; font-weight:900; letter-spacing:.22em; text-transform:uppercase; color:var(--cy); }
+  .hw-h1 { position:relative; font-size:clamp(32px,6vw,62px); line-height:1.02; font-weight:900; margin:12px 0 14px; letter-spacing:-.02em; }
+  .hw-h1 span { background:linear-gradient(90deg,var(--f2),var(--f1)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hw-lead { position:relative; max-width:720px; margin:0 auto; font-size:clamp(15px,2.2vw,19px); line-height:1.55; color:#c8d3e0; }
+  .hw-stats { position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:30px auto 0; max-width:900px; }
+  .hw-stat { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:16px 8px; }
+  .hw-stat b { display:block; font-size:clamp(26px,4.4vw,40px); font-weight:900; color:#fff; font-variant-numeric:tabular-nums; }
+  .hw-stat small { font-size:12px; color:#9db0c6; line-height:1.3; display:block; margin-top:4px; }
+  .hw-sec { margin:44px 0 0; }
+  .hw-k { font-size:12px; font-weight:900; letter-spacing:.2em; text-transform:uppercase; color:var(--f2); margin:0 0 6px; }
+  .hw-h2 { font-size:clamp(24px,4vw,38px); font-weight:900; line-height:1.1; margin:0 0 10px; letter-spacing:-.01em; }
+  .hw-p { color:#b9c6d6; line-height:1.6; max-width:760px; margin:0 0 18px; font-size:15.5px; }
+  .hw-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .hw-tile { position:relative; background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:16px; overflow:hidden; }
+  .hw-tile::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:linear-gradient(180deg,var(--f2),var(--f1)); }
+  .hw-tile .who { font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:var(--cy); }
+  .hw-tile h3 { font-size:16.5px; margin:6px 0 6px; line-height:1.25; color:#fff; }
+  .hw-tile p { margin:0; font-size:13.5px; line-height:1.5; color:#aebccd; }
+  .hw-pipe { counter-reset:st; display:grid; gap:12px; }
+  .hw-step { counter-increment:st; display:grid; grid-template-columns:54px 1fr; gap:14px; align-items:start; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:16px; }
+  .hw-step::before { content:counter(st, decimal-leading-zero); font-size:24px; font-weight:900; color:transparent; -webkit-text-stroke:1.5px var(--f2); line-height:1; padding-top:2px; }
+  .hw-step h3 { margin:0 0 4px; font-size:17px; color:#fff; }
+  .hw-step p { margin:0; font-size:14px; line-height:1.55; color:#b4c2d2; }
+  .hw-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .hw-tags span { font-size:11.5px; font-weight:800; color:#ffd2b0; background:rgba(255,90,60,.12); border:1px solid rgba(255,140,90,.35); border-radius:999px; padding:4px 10px; }
+  .hw-step.ex { border-style:dashed; }
+  .hw-ex { font-size:10.5px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; color:#0a101c; background:var(--cy); border-radius:6px; padding:2px 7px; margin-left:6px; vertical-align:2px; }
+  .hw-val { display:grid; grid-template-columns:1.25fr 1fr; gap:14px; align-items:stretch; }
+  .hw-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:18px; padding:18px; }
+  .hw-card h3 { margin:0 0 4px; font-size:16px; color:#fff; }
+  .hw-card .sub { font-size:12.5px; color:#9db0c6; margin:0 0 12px; line-height:1.45; }
+  .hw-bars { display:grid; gap:10px; }
+  .hw-bar { display:grid; grid-template-columns:170px 1fr 64px; gap:10px; align-items:center; font-size:13px; color:#c8d3e0; }
+  .hw-bar .t { position:relative; height:16px; background:rgba(255,255,255,.07); border-radius:8px; overflow:hidden; }
+  .hw-bar .t i { position:absolute; top:0; bottom:0; border-radius:8px; width:0; transition:width 1.2s cubic-bezier(.2,.9,.3,1); }
+  .hw-bar .t .mid { position:absolute; left:50%; top:-3px; bottom:-3px; width:1px; background:rgba(255,255,255,.35); }
+  .hw-bar b { text-align:right; font-variant-numeric:tabular-nums; }
+  .hw-gauges { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .hw-g { text-align:center; background:rgba(0,0,0,.18); border-radius:14px; padding:12px 6px; }
+  .hw-g b { display:block; font-size:28px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums; }
+  .hw-g small { font-size:11.5px; color:#9db0c6; line-height:1.3; display:block; }
+  .hw-ai { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .hw-end { text-align:center; margin:48px 0 0; padding:34px 16px; border-radius:22px; background:radial-gradient(100% 120% at 50% 100%, rgba(255,90,60,.25), transparent 60%), #0e1624; border:1px solid rgba(255,255,255,.08); }
+  .hw-cta { display:inline-block; margin-top:14px; font-weight:900; font-size:18px; color:#fff; text-decoration:none; border-radius:999px; padding:15px 34px;
+            background:linear-gradient(90deg,var(--f2),var(--f1)); box-shadow:0 10px 30px rgba(255,90,60,.35); text-shadow:0 1px 2px rgba(0,0,0,.3); }
+  .hw-geek { display:block; margin-top:14px; color:#c9d6e4; font-size:13.5px; }
+  .hw-fine { font-size:12px; color:#8597ad; line-height:1.5; max-width:760px; margin:14px auto 0; }
+  .hwr { opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.9,.3,1); }
+  .hwr.on { opacity:1; transform:none; }
+  @media (max-width:820px) { .hw-tiles, .hw-ai { grid-template-columns:1fr 1fr; } .hw-val { grid-template-columns:1fr; } }
+  @media (max-width:560px) { .hw-tiles, .hw-ai { grid-template-columns:1fr; } .hw-stats { grid-template-columns:1fr 1fr; } .hw-bar { grid-template-columns:110px 1fr 54px; } }
+  @media (prefers-reduced-motion: reduce) { .hwr { opacity:1; transform:none; transition:none; } .hw-grid { animation:none; } .hw-bar .t i { transition:none; } }
+</style>
+
+<section class="hw-hero">
+  <div class="hw-grid" aria-hidden="true"></div>
+  <div class="hw-ey">How we do it</div>
+  <h1 class="hw-h1">Government data.<br>Peer-reviewed science.<br><span>Machine learning.</span></h1>
+  <p class="hw-lead">Your Level is not a guess and not a chatbot's opinion. It comes from a multi-factor exposure model built on official labor statistics, scored task by task, fitted with cross-validated regularized regression, and backtested against what actually happened to American jobs.</p>
+  <div class="hw-stats">
+    <div class="hw-stat"><b data-count="1000" data-suf="+">0</b><small>occupations modeled</small></div>
+    <div class="hw-stat"><b data-count="7000" data-suf="+">0</b><small>individual job tasks scored</small></div>
+    <div class="hw-stat"><b data-count="{{ c.n_occupations or 702 }}">0</b><small>occupations in the out-of-sample backtest</small></div>
+    <div class="hw-stat"><b data-count="5" data-suf="-fold">0</b><small>cross-validation</small></div>
+  </div>
+</section>
+
+<section class="hw-sec hwr">
+  <p class="hw-k">01 &middot; Data ingestion</p>
+  <h2 class="hw-h2">We start with the official numbers</h2>
+  <p class="hw-p">Federal and national statistical agencies, plus the most-cited academic research on automation. Different occupational taxonomies are harmonized through published crosswalks so every source lines up on the same job.</p>
+  <div class="hw-tiles">
+    <div class="hw-tile"><div class="who">US Department of Labor</div><h3>O*NET 29.1 occupational database</h3><p>Task statements, work activities, work context and job zones for every US occupation: the job broken into what people actually do.</p></div>
+    <div class="hw-tile"><div class="who">US Bureau of Labor Statistics</div><h3>Occupational Employment and Wage Statistics</h3><p>How many people hold each job and what it pays, May 2025 release. Our people counts come straight from here.</p></div>
+    <div class="hw-tile"><div class="who">US Bureau of Labor Statistics</div><h3>Employment Projections to 2035</h3><p>The government's own forecast of which occupations grow and which shrink over the next decade.</p></div>
+    <div class="hw-tile"><div class="who">US Bureau of Labor Statistics</div><h3>Consumer Price Index (CPI-U)</h3><p>Inflation-deflates five-year wage histories into real-wage trajectories, a market signal of falling demand.</p></div>
+    <div class="hw-tile"><div class="who">OpenAI and University of Pennsylvania</div><h3>Eloundou et al., "GPTs are GPTs"</h3><p>Task-level exposure to large language models, rated by human experts and GPT-4 (published in Science, 2024).</p></div>
+    <div class="hw-tile"><div class="who">University of Oxford</div><h3>Frey and Osborne, computerisation research</h3><p>The engineering-bottleneck theory: routine, structured work automates first; social and creative work resists.</p></div>
+    <div class="hw-tile"><div class="who">Princeton, Penn and NYU researchers</div><h3>Felten, Raj and Seamans AI Occupational Exposure index</h3><p>An independent index we never fit on, held back purely to test our scores against.</p></div>
+    <div class="hw-tile"><div class="who">UK Office for National Statistics and Government of Canada</div><h3>ASHE earnings survey and Job Bank wages</h3><p>National pay data for the UK and Canada, mapped onto US occupations through SOC 2020 and NOC 2021 crosswalks.</p></div>
+    <div class="hw-tile"><div class="who">Corporate and market reporting</div><h3>Live labor-market signals</h3><p>Sourced reports on AI-driven layoffs, hiring freezes and entry-level cuts (Bloomberg, Fortune, Burning Glass Institute), tracked weekly and shown on the site. Context, not an input to your score.</p></div>
+  </div>
+</section>
+
+<section class="hw-sec hwr">
+  <p class="hw-k">02 &middot; The analytics pipeline</p>
+  <h2 class="hw-h2">Then we crunch it</h2>
+  <p class="hw-p">Statistics and machine learning do the scoring. Every step is interpretable: no black box, and no language model ever invents your number.</p>
+  <div class="hw-pipe">
+    <div class="hw-step"><div><h3>Task-level exposure decomposition</h3><p>Each occupation is decomposed into its individual task statements, and every task is scored on two orthogonal axes: generative-AI exposure and robotic, physical-automation exposure.</p><div class="hw-tags"><span>Task decomposition</span><span>Dual-axis scoring</span><span>O*NET-SOC mapping</span></div></div></div>
+    <div class="hw-step"><div><h3>Feature engineering</h3><p>We construct structural predictors from O*NET work activities and work context: interpersonal intensity, routine and structured work, plus log median wage and log employment as statistical controls.</p><div class="hw-tags"><span>Feature construction</span><span>Log transforms</span><span>Covariate controls</span></div></div></div>
+    <div class="hw-step"><div><h3>Multivariate regression on real outcomes</h3><p>Standardized ordinary least squares regresses each occupation's realized five-year employment change on every candidate factor, with standard errors, t-statistics and p-values for each coefficient.</p><div class="hw-tags"><span>Standardized OLS</span><span>Hypothesis testing</span><span>Effect sizes</span></div></div></div>
+    <div class="hw-step"><div><h3>Machine learning: regularized regression</h3><p>L2-regularized ridge regression trained with 5-fold out-of-fold cross-validation on randomized permutations, so every occupation is scored by a model that never saw it.</p><div class="hw-tags"><span>Ridge (L2) regularization</span><span>K-fold cross-validation</span><span>Out-of-sample prediction</span></div></div></div>
+    <div class="hw-step"><div><h3>Parsimonious model selection</h3><p>A factor earns its place only if it is statistically significant and correctly signed. The survivors set the data-validated weights of the deployed model.</p><div class="hw-tags"><span>Variable selection</span><span>Significance thresholds</span><span>Parsimony</span></div></div></div>
+    <div class="hw-step"><div><h3>Ensemble blending</h3><p>The research priors for the AI and robotics axes are blended with the data-validated structural factors into one composite displacement index.</p><div class="hw-tags"><span>Composite index</span><span>Prior and data fusion</span></div></div></div>
+    <div class="hw-step"><div><h3>Percentile calibration to your Level</h3><p>The composite index is rescaled by percentile rank across all occupations into the 1 to 10 Resilience Level, and timeline bands are cut at the 40th and 80th percentiles.</p><div class="hw-tags"><span>Percentile-rank transform</span><span>Quantile banding</span></div></div></div>
+    <div class="hw-step ex"><div><h3>Exploratory analyses <span class="hw-ex">Exploratory</span></h3><p>Run to sharpen the answer and stress-test it, not to set your score directly: an expanded every-candidate specification, an AI-only specification, a post-2022 temporal holdout away from the COVID shock, convergent-validity rank correlation against an independent index, and a review of patent-based exposure measures.</p><div class="hw-tags"><span>Specification search</span><span>Temporal holdout</span><span>Convergent validity</span><span>Robustness checks</span></div></div></div>
+  </div>
+</section>
+
+<section class="hw-sec hwr">
+  <p class="hw-k">03 &middot; Validation</p>
+  <h2 class="hw-h2">Then we check it against reality</h2>
+  <p class="hw-p">A backtest across {{ c.n_occupations or 702 }} occupations, {{ c.horizon or '2020 to 2025' }}: did the jobs we rank as most exposed actually shrink?</p>
+  <div class="hw-val">
+    <div class="hw-card">
+      <h3>Real employment change by our risk ranking</h3>
+      <p class="sub">Average five-year change in the number of jobs (BLS). Highest-risk tenth of occupations vs lowest-risk tenth, then by timeline band.</p>
+      <div class="hw-bars" id="hw-bars">
+        {% set ns = namespace(rows=[('Highest-risk 10%', dm.decile_top_risk_mean_change or -8.0), ('Lowest-risk 10%', dm.decile_bottom_risk_mean_change or 17.4)]) %}
+        {% for b in c.band_backtest or [] %}{% set ns.rows = ns.rows + [('Band: ' ~ b.band, b.mean_emp_change_pct)] %}{% endfor %}
+        {% for lab, v in ns.rows %}
+        <div class="hw-bar"><span>{{ lab }}</span><span class="t"><span class="mid"></span><i data-v="{{ v }}" style="{{ 'right:50%' if v < 0 else 'left:50%' }};background:{{ '#ff5a3c' if v < 0 else '#3fb27f' }}"></i></span><b style="color:{{ '#ff8a6b' if v < 0 else '#6fe0a8' }}">{{ '%+.1f' % v }}%</b></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="hw-card">
+      <h3>The scorecard</h3>
+      <p class="sub">Rank-quality metrics, measured out of sample.</p>
+      <div class="hw-gauges">
+        <div class="hw-g"><b>{{ '%.2f' % (dm.auc_decline or 0.686) }}</b><small>AUC: picks the shrinking job over the growing one {{ ((dm.auc_decline or 0.686) * 100) | round | int }}% of the time (a coin flip is 0.50)</small></div>
+        <div class="hw-g"><b>{{ '%.2f' % (dm.spearman or 0.321) }}</b><small>Spearman rank correlation with real job change</small></div>
+        <div class="hw-g"><b>{{ '%.2f' % (cv.spearman_vs_ai_subscore or 0.862) }}</b><small>agreement with the independent AI exposure index (n = {{ cv.n or 657 }})</small></div>
+        {# post-2022 window: CALIBRATION.md "Post-2022 window" (AUC 0.666, n = 738); update with the calibration rerun #}
+        <div class="hw-g"><b>0.67</b><small>AUC on the 2022 to 2025 holdout window, away from COVID (n = 738)</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hw-sec hwr">
+  <p class="hw-k">04 &middot; Where AI comes in</p>
+  <h2 class="hw-h2">AI at every layer, never inventing your number</h2>
+  <div class="hw-ai">
+    <div class="hw-tile"><div class="who">Measure</div><h3>Language-model task labels</h3><p>The generative-AI axis uses task exposure ratings produced with GPT-4 and human annotators in peer-reviewed research.</p></div>
+    <div class="hw-tile"><div class="who">Score</div><h3>Machine learning on outcomes</h3><p>Cross-validated ridge regression weighs the factors that actually predicted job losses, not the ones that sound good.</p></div>
+    <div class="hw-tile"><div class="who">Explain</div><h3>Your personalized plan</h3><p>A frontier large language model (Anthropic's Claude) turns your scored tasks and safer direction into a step-by-step plan. It explains the numbers; it never sets them.</p></div>
+  </div>
+</section>
+
+<section class="hw-end hwr">
+  <h2 class="hw-h2">Now run it on your job</h2>
+  <p class="hw-p" style="margin:0 auto">7,000+ tasks, a decade of projections and a backtested model, in about ten seconds.</p>
+  <a class="hw-cta" href="/">Check my job &#8250;</a>
+  <a class="hw-geek" href="/methodology">Read the full technical note: coefficients, caveats and sources &#8250;</a>
+  <p class="hw-fine">Results are ranges, not verdicts: the backtest shows the ranking works across occupations, while any single job's future stays uncertain. The 2020 base year includes the COVID shock, which is why we also test a post-2022 window.</p>
+</section>
+</div>
+<script>
+(function () {
+  try { window.jbEv && window.jbEv('how_view'); } catch (e) {}
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function count(el) {
+    var to = +el.getAttribute('data-count'), suf = el.getAttribute('data-suf') || '', t0 = null, dur = 1400;
+    if (reduce) { el.textContent = to.toLocaleString() + suf; return; }
+    function step(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(to * e).toLocaleString() + suf; if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  document.querySelectorAll('[data-count]').forEach(count);
+  var max = 0; document.querySelectorAll('#hw-bars i').forEach(function (i) { max = Math.max(max, Math.abs(+i.getAttribute('data-v'))); });
+  function bars() { document.querySelectorAll('#hw-bars i').forEach(function (i) { i.style.width = (50 * Math.abs(+i.getAttribute('data-v')) / (max || 1)) + '%'; }); }
+  var els = document.querySelectorAll('.hw .hwr');
+  if (!('IntersectionObserver' in window) || reduce) { els.forEach(function (e) { e.classList.add('on'); }); bars(); return; }
+  var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('on'); if (x.target.querySelector('#hw-bars')) bars(); io.unobserve(x.target); } }); }, { threshold: .15 });
+  els.forEach(function (e) { io.observe(e); });
+})();
+</script>
+{% endblock %}

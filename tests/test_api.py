@@ -489,3 +489,13 @@ def test_simple_funnel(client, monkeypatch):
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     free = client.get("/jobs/" + soc).data.decode("utf-8")
     assert "Your safest task" not in free and 'class="ubi-row"' in free
+
+
+def test_how_page(client):
+    # The flashy "how we do it" page renders, cites only sources the engine really uses, and links
+    # to the full technical note. Census and quarterly-report claims must not appear until used.
+    html = client.get("/how").data.decode("utf-8")
+    assert "Machine learning" in html and "cross-validation" in html and 'href="/methodology"' in html
+    assert "O*NET" in html and "Bureau of Labor Statistics" in html
+    low = html.lower()
+    assert "census bureau" not in low and "10-q" not in low and "quarterly report" not in low
