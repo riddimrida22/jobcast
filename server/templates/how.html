@@ -60,6 +60,25 @@
   .hw-g { text-align:center; background:rgba(0,0,0,.18); border-radius:14px; padding:12px 6px; }
   .hw-g b { display:block; font-size:28px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums; }
   .hw-g small { font-size:11.5px; color:#9db0c6; line-height:1.3; display:block; }
+  .hw-lb { display:grid; gap:7px; }
+  .hw-lbr { display:grid; grid-template-columns:190px 1fr 50px; gap:10px; align-items:center; font-size:13px; color:#c8d3e0; }
+  .hw-lbr .t { height:14px; background:rgba(255,255,255,.07); border-radius:7px; overflow:hidden; }
+  .hw-lbr .t i { display:block; height:100%; width:0; border-radius:7px; background:linear-gradient(90deg,#2fe0d4,#4f8cff); transition:width 1.2s cubic-bezier(.2,.9,.3,1); }
+  .hw-lbr.live { color:#fff; font-weight:800; } .hw-lbr.live .t i { background:linear-gradient(90deg,var(--f2),var(--f1)); }
+  .hw-lbr b { text-align:right; font-variant-numeric:tabular-nums; }
+  @media (max-width:560px) { .hw-lbr { grid-template-columns:120px 1fr 44px; font-size:12px; } }
+  .hw-demo { display:grid; gap:9px; }
+  .hw-dr { display:grid; grid-template-columns:170px 1fr 92px; gap:10px; align-items:center; font-size:13px; color:#c8d3e0; }
+  .hw-dr .t2 { display:grid; gap:3px; }
+  .hw-dr .t2 i { display:block; height:8px; width:0; border-radius:5px; transition:width 1.2s cubic-bezier(.2,.9,.3,1); }
+  .hw-dr .t2 i.a { background:rgba(255,255,255,.28); } .hw-dr .t2 i.b { background:linear-gradient(90deg,var(--f2),var(--f1)); }
+  .hw-dr b { text-align:right; font-variant-numeric:tabular-nums; font-size:12.5px; } .hw-dr b em { font-style:normal; color:#ffb38f; }
+  .hw-col { display:flex; align-items:flex-end; gap:8px; height:190px; padding-top:18px; }
+  .hw-col .c { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:12px; color:#9db0c6; }
+  .hw-col .c b { color:#fff; font-size:12.5px; margin-bottom:4px; }
+  .hw-col .c i { display:block; width:100%; max-width:46px; height:0; border-radius:8px 8px 3px 3px; background:linear-gradient(180deg,var(--f1),var(--f2)); transition:height 1.2s cubic-bezier(.2,.9,.3,1); }
+  .hw-col .c span { margin-top:6px; }
+  @media (max-width:560px) { .hw-dr { grid-template-columns:110px 1fr 80px; font-size:12px; } }
   .hw-ai { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
   .hw-end { text-align:center; margin:48px 0 0; padding:34px 16px; border-radius:22px; background:radial-gradient(100% 120% at 50% 100%, rgba(255,90,60,.25), transparent 60%), #0e1624; border:1px solid rgba(255,255,255,.08); }
   .hw-cta { display:inline-block; margin-top:14px; font-weight:900; font-size:18px; color:#fff; text-decoration:none; border-radius:999px; padding:15px 34px;
@@ -77,7 +96,7 @@
   <div class="hw-grid" aria-hidden="true"></div>
   <div class="hw-ey">How we do it</div>
   <h1 class="hw-h1">Government data.<br>Peer-reviewed science.<br><span>Machine learning.</span></h1>
-  <p class="hw-lead">Your Level is not a guess and not a chatbot's opinion. It comes from a multi-factor exposure model built on official labor statistics, scored task by task, fitted with cross-validated regularized regression, and backtested against what actually happened to American jobs.</p>
+  <p class="hw-lead">Your Level is not a guess and not a chatbot's opinion. It comes from a multi-factor exposure model built on official labor statistics, Census Bureau survey data and SEC corporate filings, scored task by task, fitted with cross-validated regularized regression, and backtested against what actually happened to American jobs.</p>
   <div class="hw-stats">
     <div class="hw-stat"><b data-count="1000" data-suf="+">0</b><small>occupations modeled</small></div>
     <div class="hw-stat"><b data-count="7000" data-suf="+">0</b><small>individual job tasks scored</small></div>
@@ -99,6 +118,9 @@
     <div class="hw-tile"><div class="who">University of Oxford</div><h3>Frey and Osborne, computerisation research</h3><p>The engineering-bottleneck theory: routine, structured work automates first; social and creative work resists.</p></div>
     <div class="hw-tile"><div class="who">Princeton, Penn and NYU researchers</div><h3>Felten, Raj and Seamans AI Occupational Exposure index</h3><p>An independent index we never fit on, held back purely to test our scores against.</p></div>
     <div class="hw-tile"><div class="who">UK Office for National Statistics and Government of Canada</div><h3>ASHE earnings survey and Job Bank wages</h3><p>National pay data for the UK and Canada, mapped onto US occupations through SOC 2020 and NOC 2021 crosswalks.</p></div>
+    <div class="hw-tile"><div class="who">US Census Bureau, for BLS</div><h3>Current Population Survey, 2025</h3><p>Who actually does each job: age, sex, race and ethnicity for 590+ detailed occupations, joined to our scores.</p></div>
+    <div class="hw-tile"><div class="who">US Securities and Exchange Commission</div><h3>EDGAR corporate filings: 10-K, 10-Q, 8-K</h3><p>Every annual, quarterly and current report since 2019, searched for AI alongside reductions in force and headcount cuts.</p></div>
+    <div class="hw-tile"><div class="who">State WARN notices and Challenger, Gray and Christmas</div><h3>Layoff filings and job-cut reports</h3><p>Who big employers are actually letting go, by job title, and how many cuts employers attribute to AI.</p></div>
     <div class="hw-tile"><div class="who">Corporate and market reporting</div><h3>Live labor-market signals</h3><p>Sourced reports on AI-driven layoffs, hiring freezes and entry-level cuts (Bloomberg, Fortune, Burning Glass Institute), tracked weekly and shown on the site. Context, not an input to your score.</p></div>
   </div>
 </section>
@@ -149,8 +171,112 @@
   </div>
 </section>
 
+{% set ml = ex.machine_learning_cv or {} %}
+{% if ml %}
 <section class="hw-sec hwr">
-  <p class="hw-k">04 &middot; Where AI comes in</p>
+  <p class="hw-k">04 &middot; Exploratory deep-dive <span class="hw-ex">Exploratory</span></p>
+  <h2 class="hw-h2">We threw the whole toolkit at it</h2>
+  <p class="hw-p">Eight machine-learning challengers, resampling statistics, quantile and isotonic regression, dimensionality reduction and unsupervised clustering, all run on the same {{ ex.n_occupations }} occupations and scored out of sample. They stress-test the live model and tell us where to sharpen it. None of them sets your score.</p>
+  {% set names = {'gradient_boosting':'Gradient-boosted trees','random_forest':'Random forest (500 trees)','bayesian_ridge':'Bayesian ridge regression','ridge_cv':'Ridge regression (CV)','logistic_regression':'Logistic regression','elastic_net_cv':'Elastic net (CV)','lasso_cv':'LASSO (CV)','hist_gradient_boosting':'Histogram gradient boosting'} %}
+  {% set ns2 = namespace(rows=[]) %}
+  {% for k, lab in names.items() %}{% if ml[k] and ml[k].auc_decline %}{% set ns2.rows = ns2.rows + [(lab, ml[k].auc_decline, false)] %}{% endif %}{% endfor %}
+  {% set ns2.rows = (ns2.rows | sort(attribute='1', reverse=true) | list) + [('Live JobBreak model', dm.auc_decline or 0.686, true), ('Coin flip', 0.5, false)] %}
+  <div class="hw-val">
+    <div class="hw-card">
+      <h3>Model leaderboard: out-of-sample AUC</h3>
+      <p class="sub">How often each model ranks a shrinking occupation above a growing one, 5-fold cross-validated.</p>
+      <div class="hw-lb">
+        {% for lab, v, live in ns2.rows %}
+        <div class="hw-lbr{{ ' live' if live }}"><span>{{ lab }}</span><span class="t"><i data-w="{{ ((v - 0.45) / 0.35 * 100) | round(1) }}"></i></span><b>{{ '%.3f' % v }}</b></div>
+        {% endfor %}
+      </div>
+      <p class="sub" style="margin:10px 0 0">The challengers also use wage and employment-size controls. The live score uses task structure only, so it describes the job itself, and still lands within about five points of the best of them.</p>
+    </div>
+    <div class="hw-card">
+      <h3>Resampling and robustness</h3>
+      <p class="sub">Is the signal real, and how certain is it?</p>
+      <div class="hw-gauges">
+        {% set bs = ex.deployed_bootstrap or {} %}{% set pt = ex.deployed_permutation_test or {} %}
+        <div class="hw-g"><b>{{ '%.2f' % bs.auc_ci95[0] }}&ndash;{{ '%.2f' % bs.auc_ci95[1] }}</b><small>bootstrap 95% confidence interval for AUC ({{ '{:,}'.format(bs.n_resamples) }} resamples)</small></div>
+        <div class="hw-g"><b>p&nbsp;=&nbsp;{{ pt.p_value }}</b><small>permutation test, {{ '{:,}'.format(pt.n_permutations) }} shuffles: the ranking is not luck</small></div>
+        {% set qr = ex.quantile_regression or {} %}
+        <div class="hw-g"><b>{{ qr.q50.slope_per_sd }}</b><small>points of job change per 1 SD of exposure, median quantile regression (holds from the 10th to the 90th quantile)</small></div>
+        {% set iso = ex.isotonic_p_decline or [] %}
+        <div class="hw-g"><b>{{ (iso[0].p_decline * 100) | round | int }}% &rarr; {{ (iso[-1].p_decline * 100) | round | int }}%</b><small>chance a job shrank, least vs most exposed, isotonic calibration</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="hw-tiles" style="margin-top:12px">
+    {% set lasso = ml.lasso_cv or {} %}
+    <div class="hw-tile"><div class="who">Sparse regression</div><h3>LASSO and elastic net feature selection</h3><p>L1-penalized models independently kept {{ lasso.kept_features | length }} of 8 candidate signals, including interpersonal intensity and routine, structured work, the two factors the live model is built on.</p></div>
+    {% set pi = (ml.permutation_importance or {}).random_forest or [] %}
+    <div class="hw-tile"><div class="who">Explainable ML</div><h3>Permutation feature importance</h3><p>Shuffling each input inside the random forest shows what drives job loss. Top signal: <b>{{ (pi[0].feature if pi else 'interpersonal') | replace('_', ' ') }}</b> work, confirming our biggest protective factor.</p></div>
+    {% set pk = ex.pca_kmeans or {} %}
+    <div class="hw-tile"><div class="who">Unsupervised learning</div><h3>PCA and k-means clustering</h3><p>Principal component 1 captures {{ (pk.pca_variance_explained[0] * 100) | round | int }}% of task-structure variance. K-means (silhouette-optimized, k = {{ pk.kmeans_best_k }}) splits occupations into archetypes whose real job growth differs: {% for c in pk.clusters %}{{ '%+.1f' % c.mean_emp_change_pct }}%{{ ' vs ' if not loop.last }}{% endfor %} (Kruskal-Wallis p &lt; 0.001).</p></div>
+  </div>
+</section>
+{% endif %}
+
+{% set ce = ex.census or {} %}
+{% if ce.groups %}
+<section class="hw-sec hwr">
+  <p class="hw-k">05 &middot; Census Bureau survey data <span class="hw-ex">Exploratory</span></p>
+  <h2 class="hw-h2">Who does the most exposed jobs</h2>
+  <p class="hw-p">We joined the Census Bureau's Current Population Survey to our scores for {{ ce.n_matched_occupations }} occupations covering {{ (ce.share_of_all_employed * 100) | round | int }}% of US workers, then ran employment-weighted least squares and rank correlations. About <b>{{ '%.1f' % (ce.workers_in_level_1_3_k / 1000) }} million</b> of those workers are in Level 1 to 3 jobs.</p>
+  <div class="hw-card">
+    <h3>Share of all jobs vs share of the most exposed jobs (Level 1 to 3)</h3>
+    <p class="sub">Grey = share of all jobs. Flame = share of Level 1 to 3 jobs. A longer flame bar means the group is over-represented in the most exposed jobs.</p>
+    <div class="hw-demo">
+      {% set gl = {'hispanic':'Hispanic or Latino workers','black':'Black workers','asian':'Asian workers','women':'Women','age_55_plus':'Workers 55 and over','age_16_24':'Workers 16 to 24'} %}
+      {% for k, lab in gl.items() %}{% set g = ce.groups[k] %}
+      <div class="hw-dr"><span>{{ lab }}</span>
+        <span class="t2"><i class="a" data-w="{{ (g.share_of_all_jobs * 100) | round(1) }}"></i><i class="b" data-w="{{ (g.share_of_level_1_3_jobs * 100) | round(1) }}"></i></span>
+        <b>{{ (g.share_of_all_jobs * 100) | round | int }}% &rarr; <em>{{ (g.share_of_level_1_3_jobs * 100) | round | int }}%</em></b></div>
+      {% endfor %}
+    </div>
+    <p class="sub" style="margin:12px 0 0">Weighted least squares of the Level on workforce composition (R&sup2; {{ ce.wls_level_on_demographics.r2 }}): the Hispanic share is the strongest predictor of a lower Level (p &lt; 0.001); age is not significant. Source: CPS 2025 annual averages, tables 11 and 11b (the 2025 averages exclude October, when the shutdown halted collection).</p>
+  </div>
+</section>
+{% endif %}
+
+{% set se = ex.sec or {} %}
+{% if se.by_year %}
+<section class="hw-sec hwr">
+  <p class="hw-k">06 &middot; Corporate filings and layoffs <span class="hw-ex">Exploratory</span></p>
+  <h2 class="hw-h2">What corporations are telling regulators</h2>
+  <p class="hw-p">We searched every 10-K, 10-Q and 8-K on SEC EDGAR since 2019 for "artificial intelligence" alongside "reduction in force", "workforce reduction" or "headcount reduction", then fit a quasi-Poisson trend model with a 10-K-season control.</p>
+  <div class="hw-val">
+    <div class="hw-card">
+      <h3>Filings pairing AI with workforce cuts, per year</h3>
+      <p class="sub">Document-level hits on SEC EDGAR full-text search. {{ (se.by_year.keys() | list)[-1] }} covers January to September.</p>
+      {% set mx = namespace(v=1) %}{% for y, v in se.by_year.items() %}{% if v.ai_and_cuts > mx.v %}{% set mx.v = v.ai_and_cuts %}{% endif %}{% endfor %}
+      <div class="hw-col">
+        {% for y, v in se.by_year.items() %}
+        <div class="c"><b>{{ v.ai_and_cuts }}</b><i data-h="{{ (100 * v.ai_and_cuts / mx.v) | round(1) }}"></i><span>{{ y }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="hw-card">
+      <h3>The trend, tested</h3>
+      <p class="sub">Count models on quarterly filings, 2019 to 2025.</p>
+      <div class="hw-gauges">
+        <div class="hw-g"><b>{{ se.fold_change_2023_on }}&times;</b><small>more such filings per quarter since 2023 than in 2019 to 2022</small></div>
+        <div class="hw-g"><b>+{{ se.quasi_poisson_trend.growth_per_year_pct | round | int }}%</b><small>growth per year, quasi-Poisson trend (p &lt; 0.001)</small></div>
+        <div class="hw-g"><b>+{{ ((se.rate_vs_all_ai_filings.rate_ratio_per_year - 1) * 100) | round | int }}%/yr</b><small>faster than AI mentions overall (rate ratio, p &lt; 0.001)</small></div>
+        <div class="hw-g"><b>54,836</b><small>US job cuts employers attributed to AI in 2025 (Challenger, Gray and Christmas)</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="hw-tiles" style="margin-top:12px">
+    <div class="hw-tile"><div class="who">Microsoft, May 2025 WARN filing (Washington)</div><h3>41% were software engineers</h3><p>817 of 1,985 Washington layoffs were software engineers; product and program managers were the next largest groups. Under 17% had manager titles.</p></div>
+    <div class="hw-tile"><div class="who">Salesforce, September 2025</div><h3>About 4,000 support jobs, replaced by AI agents</h3><p>The CEO said customer support went from roughly 9,000 to 5,000 people as AI agents took over cases.</p></div>
+    <div class="hw-tile"><div class="who">Stanford Digital Economy Lab, 2025 to 2026</div><h3>Young workers hit first</h3><p>Employment of 22 to 25 year-olds in the most AI-exposed jobs fell 19% relative to less exposed jobs, mostly through fewer hires.</p></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="hw-sec hwr">
+  <p class="hw-k">07 &middot; Where AI comes in</p>
   <h2 class="hw-h2">AI at every layer, never inventing your number</h2>
   <div class="hw-ai">
     <div class="hw-tile"><div class="who">Measure</div><h3>Language-model task labels</h3><p>The generative-AI axis uses task exposure ratings produced with GPT-4 and human annotators in peer-reviewed research.</p></div>
@@ -181,9 +307,11 @@
   document.querySelectorAll('[data-count]').forEach(count);
   var max = 0; document.querySelectorAll('#hw-bars i').forEach(function (i) { max = Math.max(max, Math.abs(+i.getAttribute('data-v'))); });
   function bars() { document.querySelectorAll('#hw-bars i').forEach(function (i) { i.style.width = (50 * Math.abs(+i.getAttribute('data-v')) / (max || 1)) + '%'; }); }
+  function grow(el) { el.querySelectorAll('.hw-dr i').forEach(function (i) { i.style.width = Math.min(100, 2 * +i.getAttribute('data-w')) + '%'; }); el.querySelectorAll('.hw-col i').forEach(function (i) { i.style.height = Math.max(3, +i.getAttribute('data-h')) + '%'; }); }
+  function lb(el) { el.querySelectorAll('.hw-lbr i').forEach(function (i) { i.style.width = Math.max(2, Math.min(100, +i.getAttribute('data-w'))) + '%'; }); }
   var els = document.querySelectorAll('.hw .hwr');
-  if (!('IntersectionObserver' in window) || reduce) { els.forEach(function (e) { e.classList.add('on'); }); bars(); return; }
-  var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('on'); if (x.target.querySelector('#hw-bars')) bars(); io.unobserve(x.target); } }); }, { threshold: .15 });
+  if (!('IntersectionObserver' in window) || reduce) { els.forEach(function (e) { e.classList.add('on'); }); bars(); document.querySelectorAll('.hw-lb').forEach(lb); grow(document); return; }
+  var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('on'); if (x.target.querySelector('#hw-bars')) bars(); if (x.target.querySelector('.hw-lb')) lb(x.target); grow(x.target); io.unobserve(x.target); } }); }, { threshold: .15 });
   els.forEach(function (e) { io.observe(e); });
 })();
 </script>
