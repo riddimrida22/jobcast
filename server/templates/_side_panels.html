@@ -27,6 +27,8 @@
 </style>
 
 <aside class="rx-side rx-left" aria-label="Famous jobs and their AI Levels">
+  {# Tone rule: the paid plan reads expert, so the joke panels show to free visitors only. #}
+  {% if not paid %}
   {% if sp.safe %}<div class="sp-card">
     <p class="sp-kicker safe">Untouchable</p>
     <p class="sp-title">Jobs AI won't touch (literally)</p>
@@ -38,13 +40,19 @@
     {% for it in sp.menu %}{{ lvrow(it) }}{% endfor %}
     <p class="sp-foot">Level 1 to 10, 10 = safest. Tap any job to see why. Scored from the official O*NET job category.</p>
   </div>{% endif %}
+  {% endif %}
 </aside>
 
 <aside class="rx-side rx-right" aria-label="Share and trending jobs">
   <div class="sp-card" style="text-align:center">
+    {# Tone rule: never celebrate someone's bad news. Jobo dances only for a safe Level (7+). #}
+    {% if r.base_level >= 7 %}
     <video class="sp-jobo" src="{{ url_for('static', filename='video/jobo-dance.mp4') }}" poster="{{ url_for('static', filename='video/jobo-dance.jpg') }}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+    {% else %}
+    <img class="sp-jobo" src="{{ url_for('static', filename='video/jobo-dance.jpg') }}" alt="" aria-hidden="true" width="150" height="150">
+    {% endif %}
     <p class="sp-title" style="margin-bottom:2px">Your job is a Level {{ r.base_level }}.</p>
-    <p class="muted" style="font-size:13px;margin:0 0 6px">Think your friends can beat it?</p>
+    <p class="muted" style="font-size:13px;margin:0 0 6px">{{ "Think your friends can beat it?" if r.base_level >= 7 else "See where your friends land." }}</p>
     <button type="button" class="sp-btn" id="sp-share">Share my Level</button>
     <button type="button" class="secondary sp-btn" id="sp-challenge">Challenge a friend</button>
     <a class="secondary sp-btn" href="/battle?a={{ r.occupation.soc }}" style="text-decoration:none;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--ink)" onclick="try{window.jbEv&&window.jbEv('battle_entry_result')}catch(e){}">&#9876; Battle my job vs another</a>
