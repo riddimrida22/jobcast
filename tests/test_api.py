@@ -411,6 +411,7 @@ def test_paywall_preview_free_only(client, monkeypatch, engine):
     from server import payments as pay
     if pay.intro_active():                             # never "$4.99" alone above a $0.99 card
         assert "One-time $4.99, no subscription" not in html and "(normally $4.99)" in html
+        assert "Unlock everything for $4.99" not in html
     seg = html[html.index('id="pk"'):html.index("</div>\n  <script>", html.index('id="pk"'))]
     occ = engine.snapshot.occupation(soc)
     g = engine.green_option(Profile(title=occ["title"]), n=1)

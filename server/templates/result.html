@@ -186,14 +186,14 @@
     <span class="rl-ey">{{ t('rl.ey') }}</span>
     <div class="rl-score"><b id="rl-num">0</b><small>/ 10</small></div>
     <h2 class="rl-h">{{ t('rl.h') }}</h2>
-    <p class="rl-sub">{{ t('rl.sub') }}</p>
+    <p class="rl-sub">{% if offer().active %}{{ t('rl.sub') | replace('One-time $4.99', offer().price ~ ' one time (normally ' ~ offer().regular ~ ', until ' ~ offer().ends_label ~ ')') }}{% else %}{{ t('rl.sub') }}{% endif %}</p>
     <ul class="rl-list">
       <li>{{ t('rl.b1') }}</li>
       <li>{{ t('rl.b2') }}</li>
       <li>{{ t('rl.b3') }}</li>
       <li>{{ t('rl.b4') }}</li>
     </ul>
-    <button type="button" class="rl-go" id="rl-go">{{ t('rl.go') }}</button>
+    <button type="button" class="rl-go" id="rl-go">{% if offer().active %}{{ t('rl.go') | replace('$4.99', offer().price) }}{% else %}{{ t('rl.go') }}{% endif %}</button>
     <p class="rl-express-lab">{{ t('rl.express', 'Check out in one tap') }}</p>
     <div class="pay-badges express">
       <button type="button" class="pb" data-express aria-label="Checkout with Apple Pay">Apple Pay</button>
