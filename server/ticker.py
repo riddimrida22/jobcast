@@ -30,7 +30,7 @@ AS_OF = "2026-11-22"
 ITEMS: List[Dict[str, str]] = [
     {
         "kind": "MARKETS",
-        "text": "Anthropic's $1.8T IPO is the largest AI listing ever — the market is betting automation accelerates.",
+        "text": "Anthropic went public on Nov 19 and closed its first day worth just under $1.8 trillion.",
         "source": "public markets",
     },
     {
@@ -57,9 +57,21 @@ ITEMS: List[Dict[str, str]] = [
 
 
 def signals() -> Dict[str, object]:
-    """Return the curated ticker payload for the landing template.
+    """Return the ticker / weekly-feed payload for the landing template.
 
-    Shape: {"as_of": "YYYY-MM-DD", "items": [{kind, text, source}, ...]}.
+    Prefers data/news_feed.json (dated, sourced, linked items refreshed weekly) and falls back to
+    the built-in ITEMS. Shape: {"as_of", "items": [{kind, text, source, url?, date?}], "news": [...]}.
+    "news" holds only the dated, linked items (for the "This week in AI and jobs" card).
     Always returns a usable dict; never raises.
     """
-    return {"as_of": AS_OF, "items": list(ITEMS)}
+    try:
+        import json
+        from pathlib import Path
+        p = Path(__file__).resolve().parent.parent / "data" / "news_feed.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        news = [i for i in data.get("items", []) if i.get("text") and i.get("url") and i.get("source")]
+        if news:
+            return {"as_of": data.get("as_of", AS_OF), "items": news + list(data.get("evergreen", [])), "news": news}
+    except Exception:
+        pass
+    return {"as_of": AS_OF, "items": list(ITEMS), "news": []}

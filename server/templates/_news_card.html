@@ -1,0 +1,28 @@
+{# "This week in AI and jobs": dated, sourced headlines from data/news_feed.json (via signals()).
+   Every item links to its source; nothing here is presented as live or real-time. #}
+{% if signals and signals.news %}
+<style>
+  .nw { width:min(94vw,560px); margin:16px auto 0; box-sizing:border-box; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 18px 12px; text-align:left; }
+  .nw-k { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0; }
+  .nw-h { font-size:20px; font-weight:900; color:var(--ink); margin:2px 0 10px; }
+  .nw-it { display:block; text-decoration:none; color:var(--ink); padding:11px 0; border-top:1px solid var(--line); }
+  .nw-it:hover .nw-t { text-decoration:underline; }
+  .nw-meta { display:flex; gap:8px; align-items:center; font-size:11.5px; color:var(--muted); margin:0 0 4px; }
+  .nw-tag { font:800 10px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.06em; padding:4px 6px; border-radius:4px; background:rgba(243,163,95,.16); color:#c76f25; }
+  .nw-t { font-size:14.5px; font-weight:600; line-height:1.4; }
+  .nw-src { font-size:12px; color:var(--muted); margin-top:3px; }
+  .nw-foot { font-size:11.5px; color:var(--muted); margin:8px 0 0; }
+</style>
+<section class="nw" aria-label="The latest on AI and jobs">
+  <p class="nw-k">Updated {{ signals.as_of }}</p>
+  <p class="nw-h">The latest on AI and jobs</p>
+  {% for n in signals.news %}
+  <a class="nw-it" href="{{ n.url }}" target="_blank" rel="noopener nofollow" onclick="try{window.jbEv&&window.jbEv('news_click')}catch(e){}">
+    <div class="nw-meta"><span class="nw-tag">{{ n.kind }}</span>{% if n.date %}<span>{{ n.date }}</span>{% endif %}</div>
+    <div class="nw-t">{{ n.text }}</div>
+    <div class="nw-src">{{ n.source }} &#8599;</div>
+  </a>
+  {% endfor %}
+  <p class="nw-foot">Headlines from the linked reports, refreshed weekly. Want to know what it means for you? Check your job above.</p>
+</section>
+{% endif %}
