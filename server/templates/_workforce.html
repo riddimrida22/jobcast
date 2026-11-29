@@ -79,6 +79,9 @@
   .ubi-bar i { display:block; height:100%; border-radius:6px; }
   .ubi-bar i.now { background:linear-gradient(90deg,#8fd9bd,#3fb27f); } .ubi-bar i.ubi { background:var(--flame,#e0262b); }
   .ubi .wf-go { margin-top:12px; }
+  #first-in-line.wf-arm .wf-row { opacity:0; }
+  #first-in-line.wf-go-anim .wf-row { animation:wf-drop .5s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes wf-drop { 0%{ opacity:0; transform:translateY(-14px) scale(.97); background:rgba(224,38,43,.18) } 60%{ background:rgba(224,38,43,.12) } 100%{ opacity:1; transform:none; background:transparent } }
   .wf-blast { font-size:clamp(46px,13vw,72px); font-weight:900; line-height:.95; letter-spacing:-.02em; background:var(--flame,#e0262b); -webkit-background-clip:text; background-clip:text; color:transparent; margin:2px 0 4px; }
   .wf-q { font-size:clamp(22px,6vw,28px); font-weight:900; color:var(--ink); margin:6px 0 4px; }
   .wf-cta { font-size:15px; color:var(--ink); line-height:1.45; margin:14px 0 8px; text-align:center; }
@@ -98,16 +101,16 @@
     <div class="tdo-funnel">{% for i in range(9) %}<i style="--i:{{ i }}"></i>{% endfor %}</div>
     {% for j in wf.first[:7] %}<span class="tdo-job" style="--d:{{ loop.index0 }}">{{ j.title.split(',')[0] | truncate(20, true, '...', 0) }} <b>{{ j.emp | ppl(true) }}</b></span>{% endfor %}
   </div>
-  <div class="wf-blast">{{ wf.first_people | ppl }}</div>
+  <div class="wf-blast"><span class="wf-cnt" data-n="{{ wf.first_people | int }}" data-big="1">{{ wf.first_people | ppl }}</span></div>
   <h2 class="wf-h">Americans work in jobs that are highly exposed to AI and robots <i>and</i> already shrinking.</h2>
-  <p class="wf-sub">The US Bureau of Labor Statistics projects <b>{{ wf.first_change | ppl }} of these jobs will be gone by 2035</b>. </p>
+  <p class="wf-sub">The US Bureau of Labor Statistics projects <b><span class="wf-cnt" data-n="{{ (-wf.first_change) | int }}" data-full="1">{{ wf.first_change | ppl }}</span> of these jobs will be gone by 2035</b>. </p>
   <p class="wf-q">Are you one of them? Are you prepared?</p>
   <p class="wf-sub" style="margin-top:2px">The biggest of these jobs, and how many people do each one today:</p>
   <div class="wf-list">
     {% for j in wf.first[:limit] %}
     <a class="wf-row" href="/jobs/{{ j.soc }}" onclick="try{window.jbEv&&window.jbEv('fil_tap')}catch(e){}">
       <span class="wf-t">{{ j.title }}<small>{{ j.sector }}</small></span>
-      <span class="wf-ppl">{{ j.emp | ppl(true) }}<small>{{ '%.0f' % (-j.proj) if j.proj <= -1 else '%.1f' % (-j.proj) }}% gone by 2035</small></span>
+      <span class="wf-ppl"><span class="wf-cnt" data-n="{{ j.emp | int }}">{{ j.emp | ppl(true) }}</span><small>{{ '%.0f' % (-j.proj) if j.proj <= -1 else '%.1f' % (-j.proj) }}% gone by 2035</small></span>
       <span class="wf-lv" title="Level {{ j.level }} of 10">{{ j.level }}</span>
     </a>
     {% endfor %}
@@ -121,6 +124,34 @@
       {% for name, v in wf.sectors %}<li><i style="background:{{ SECTOR_COLORS[loop.index0 % 6] }}"></i><span>{{ name }}</span><b>{{ v | ppl(true) }}</b></li>{% endfor %}
     </ul>
   </div>
+  <script>
+  (function () {
+    var card = document.getElementById('first-in-line'); if (!card) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function fmt(n, el) {
+      if (el.hasAttribute('data-big')) return (n / 1e6).toFixed(1) + ' million';
+      if (el.hasAttribute('data-full')) return Math.round(n / 1000) * 1000 >= 1000 ? (Math.round(n / 1000) * 1000).toLocaleString('en-US') : String(Math.round(n));
+      return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : Math.round(n / 1000) + 'K';
+    }
+    function count(el, ms) {
+      var to = +el.getAttribute('data-n') || 0, t0 = null, final = el.textContent;
+      function tick(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / ms); var e = 1 - Math.pow(1 - p, 3);
+        el.textContent = p < 1 ? fmt(to * e, el) : final; if (p < 1) requestAnimationFrame(tick); }
+      requestAnimationFrame(tick);
+    }
+    if (reduce || !('IntersectionObserver' in window)) return;
+    card.classList.add('wf-arm');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return; io.disconnect();
+        card.classList.add('wf-go-anim');
+        card.querySelectorAll('.wf-row').forEach(function (r, k) { r.style.animationDelay = (0.25 + k * 0.18) + 's'; });
+        card.querySelectorAll('.wf-cnt').forEach(function (c) { count(c, c.hasAttribute('data-big') ? 1600 : 1300); });
+      });
+    }, { threshold: 0.2 });
+    io.observe(card);
+  })();
+  </script>
   <p class="wf-cta"><b>Is yours on the list?</b> Check it while you still have time to do something about it.</p>
   <button type="button" class="wf-go" onclick="try{window.jbEv&&window.jbEv('fil_cta')}catch(e){}; var f=document.getElementById('lp-q')||document.getElementById('title-search'); if(f){f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){try{f.focus();}catch(e){}},450);}">Find out free, before it&#39;s too late &#8250;</button>
   <p class="wf-foot">Sources: BLS Employment Projections (to 2035) and BLS employment counts (May 2025). Highly exposed = Level 1 to 3 on our scale.</p>
