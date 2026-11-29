@@ -41,6 +41,38 @@ PRICE_CENTS = {
     ("tier2", "yearly"): 1200,    # $12 / year  (~$1/mo)
 }
 
+# Time-limited intro offer on the one-time plan (BB, 29 Nov 2026): $0.99 instead of $4.99, shown
+# honestly as "Intro offer $0.99 (normally $4.99)" with an end date, never as "free". Promo codes
+# are paused while it runs so there are never two competing deals. Set "ends" to None to switch off.
+INTRO_OFFER = {"cents": 99, "ends": "2026-12-13"}   # last day the offer applies (inclusive, US Eastern)
+
+
+def intro_active(today=None):
+    """True while the intro offer runs (through its end date, US Eastern)."""
+    ends = INTRO_OFFER.get("ends")
+    if not ends:
+        return False
+    try:
+        import datetime as _dt
+        from zoneinfo import ZoneInfo
+        d = today or _dt.datetime.now(ZoneInfo("America/New_York")).date()
+        return d <= _dt.date.fromisoformat(ends)
+    except Exception:
+        return False
+
+
+def offer_info():
+    """Display info for templates: the live one-time price and, during the intro, the regular one."""
+    regular = PRICE_CENTS[("tier2", "once")]
+    active = intro_active()
+    cents = INTRO_OFFER["cents"] if active else regular
+    out = {"active": active, "price": "$%.2f" % (cents / 100.0), "regular": "$%.2f" % (regular / 100.0)}
+    if active:
+        import datetime as _dt
+        d = _dt.date.fromisoformat(INTRO_OFFER["ends"])
+        out["ends_label"] = d.strftime("%b ") + str(d.day)
+    return out
+
 
 def _secret():
     return os.environ.get("JOBCAST_STRIPE_SECRET_KEY")
@@ -110,6 +142,9 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
     cents = PRICE_CENTS.get((tier, period))
     if not cents:
         return None, "price_not_configured"
+    intro = (tier, period) == ("tier2", "once") and intro_active()
+    if intro:
+        cents = INTRO_OFFER["cents"]
     cur = (currency or "usd").strip().lower()
     if cur not in ("usd", "gbp", "cad"):
         cur = "usd"
@@ -129,7 +164,7 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
             customer_email=email or None,
             # soc ties a ONE-TIME purchase to the specific job it unlocks (per-job access, so a
             # new job is a new payment). Subscriptions carry it too but grant open access regardless.
-            metadata={"tier": tier, "period": period,
+            metadata={"tier": tier, "period": period, **({"intro": "1"} if intro else {}),
                       **({"soc": soc} if soc else {}),
                       **({"ref": ref} if ref else {})},
         )
@@ -140,11 +175,12 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
         else:
             kwargs["success_url"] = success_url
             kwargs["cancel_url"] = cancel_url
-        pid = promo_code_id(promo_code)
-        if pid:
-            kwargs["discounts"] = [{"promotion_code": pid}]
-        else:
-            kwargs["allow_promotion_codes"] = True
+        if not intro:   # promo codes are paused during the intro offer (one honest deal at a time)
+            pid = promo_code_id(promo_code)
+            if pid:
+                kwargs["discounts"] = [{"promotion_code": pid}]
+            else:
+                kwargs["allow_promotion_codes"] = True
         session = stripe.checkout.Session.create(**kwargs)
         return session, None
     except Exception as e:

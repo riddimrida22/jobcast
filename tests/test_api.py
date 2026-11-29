@@ -381,3 +381,15 @@ def test_battle_page(client):
     r2 = client.get("/battle?a=nope&b=nope")
     assert r2.status_code == 200
     assert b'class="bt-arena"' not in r2.data and b'id="bt-form"' in r2.data
+
+
+def test_intro_offer_window():
+    # The $0.99 intro runs through its end date (inclusive) and then switches itself off.
+    import datetime as dt
+    from server import payments as pay
+    end = dt.date.fromisoformat(pay.INTRO_OFFER["ends"])
+    assert pay.intro_active(end) is True
+    assert pay.intro_active(end + dt.timedelta(days=1)) is False
+    info = pay.offer_info()
+    assert info["regular"] == "$4.99"
+    assert info["price"] == ("$0.99" if info["active"] else "$4.99")

@@ -136,16 +136,16 @@
       <p class="up-returning" role="note" style="margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(25,211,224,.09);border:1px solid rgba(25,211,224,.28);font-size:13.5px;line-height:1.5;color:var(--ink)">&#10003; {{ t('up.pl.returning.a', 'You already unlocked') }} <b>{{ prior_unlocks }}</b> {{ t('up.pl.returning.job', 'job') if prior_unlocks == 1 else t('up.pl.returning.jobs', 'jobs') }}. {{ t('up.pl.returning.b', 'This is a different one. Unlock it below, or subscribe to see them all.') }}</p>
       {% endif %}
       <div class="up-plans">
-        <label class="up-plan feat"><input type="radio" name="up_plan" value="once" checked><span class="up-pn">{{ t('up.pl.once') }}</span><span class="up-price">$4.99</span><span class="up-save">{{ t('up.pl.once.sub') }}</span></label>
+        <label class="up-plan feat"><input type="radio" name="up_plan" value="once" checked><span class="up-pn">{{ t('up.pl.once') }}</span><span class="up-price">{% if offer().active %}<s>{{ offer().regular }}</s> {{ offer().price }}{% else %}$4.99{% endif %}</span><span class="up-save">{{ t('up.pl.once.sub') }}</span></label>
         <label class="up-plan up-plan-more"><input type="radio" name="up_plan" value="yearly"><span class="up-pn">{{ t('up.pl.yearly') }}</span><span class="up-price">$12<small>/yr</small></span><span class="up-save">{{ t('up.pl.yearly.save') }}</span></label>
         <label class="up-plan up-plan-more"><input type="radio" name="up_plan" value="monthly"><span class="up-pn">{{ t('up.pl.monthly') }}</span><span class="up-price">$1.99<small>/mo</small></span></label>
       </div>
       <button type="button" class="up-more-toggle" id="up-more-toggle">{{ t('up.pl.more', 'Other plans &#8250;') }}</button>
-      <div class="up-promo-row">
+      {% if not offer().active %}<div class="up-promo-row">
         <input type="text" id="up-code" class="up-code" placeholder="{{ t('up.pl.code.ph', 'Promo code') }}" autocomplete="off" autocapitalize="characters" aria-label="{{ t('up.pl.code.ph', 'Promo code') }}">
         <button type="button" class="up-code-apply" id="up-code-apply">{{ t('up.pl.code.apply', 'Apply') }}</button>
       </div>
-      <p class="up-code-note" id="up-code-note">{{ t('up.pl.code.note', 'Use code <b>JOBBREAK</b> for 40% off &mdash; $2.99') }}</p>
+      <p class="up-code-note" id="up-code-note">{{ t('up.pl.code.note', 'Use code <b>JOBBREAK</b> for 40% off &mdash; $2.99') }}</p>{% else %}<p class="up-code-note ok" id="up-code-note">Intro offer: {{ offer().price }} instead of {{ offer().regular }}, until {{ offer().ends_label }}. Promo codes are paused while it runs.</p>{% endif %}
       <button type="button" class="up-cta" data-up-next>{{ t('up.pl.cta2', 'Continue to payment') }} &rsaquo;</button>
     </div>
   </section>
@@ -244,7 +244,7 @@
 <aside class="rrail">
 {% if seo %}
 <div class="tour-localize">
-  <div class="tl-txt"><b>{{ t('seo.tl.pre', 'This is the national picture for') }} {{ disp_title }}.</b> {{ t('seo.tl.post', "Add your ZIP, age and experience to see your own version: the pay in your area, how many working years the change could touch, and how your experience lowers your exposure.") }}</div>
+  <div class="tl-txt"><b>{{ t('seo.tl.pre', 'This is the national picture for') }} {{ disp_title }}.</b> {{ t('seo.tl.post', "Add your ZIP, age and experience to see your own version: tailored to your area, how many working years the change could touch, and how your experience lowers your exposure.") }}</div>
   <a class="tl-go" href="/?flow=1&amp;title={{ r.occupation.title | urlencode }}">{{ t('seo.realnum', 'See my real number &#8250;') }}</a>
 </div>
 {% endif %}
@@ -412,7 +412,7 @@
         <span class="sh-tile-ic" aria-hidden="true">&#128205;</span>
         <div class="sh-tile-body">
           <div class="sh-tile-h">Add your location</div>
-          <div class="sh-tile-what">Swaps national averages for the pay in your area. Local hiring trends can move your timeline sooner or later.</div>
+          <div class="sh-tile-what">Tailors your result to your area. Local demand for this kind of work can move your timeline sooner or later.</div>
         </div>
         <button type="button" class="sh-add" data-open>Add</button>
       </div>
@@ -1661,7 +1661,7 @@
 <div class="free-offer card" style="text-align:center;padding:30px 22px;max-width:580px;margin:16px auto 0">
   <div style="font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:8px">{{ t('fo.eyebrow', 'Your full breakdown is ready') }}</div>
   <h2 style="margin:0 0 8px;font-size:23px;line-height:1.15">{{ t('fo.h', 'See what to do about it') }}</h2>
-  <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown and your safer direction - the lower-exposure career type your skills point to, with the timeline and the step-by-step plan.') }} {{ t('fo.price', 'One-time $4.99.') }}</p>
+  <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown and your safer direction - the lower-exposure career type your skills point to, with the timeline and the step-by-step plan.') }} {% if offer().active %}Intro offer: {{ offer().price }} one time (normally {{ offer().regular }}), until {{ offer().ends_label }}.{% else %}{{ t('fo.price', 'One-time $4.99.') }}{% endif %}</p>
   <button type="button" class="fo-cta" onclick="if(window.jbOpenPaywall){window.jbOpenPaywall();}" style="background:var(--accent);color:#2a1708;border:none;border-radius:999px;padding:15px 34px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 24px rgba(243,163,95,.32)">{{ t('fo.cta', 'See what to do') }} &rsaquo;</button>
   <div style="margin-top:14px"><a href="#" onclick="event.preventDefault(); var u=location.href; if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u); this.textContent='Link copied';}" style="color:var(--muted);font-size:13px;text-decoration:none">{{ t('fo.share', 'Share my result') }}</a></div>
 </div>
@@ -2152,7 +2152,7 @@
         up.scrollTop = 0;
         if (steps[ui].getAttribute('data-up') === 'order') {
           var y = up.querySelector('input[name=up_plan]:checked'), pl = document.getElementById('up-ord-plan');
-          if (pl) { var v = y && y.value; pl.textContent = v === 'yearly' ? '$12 / year' : (v === 'once' ? '$4.99 one-time' : '$1.99 / month'); }
+          if (pl) { var v = y && y.value; pl.textContent = v === 'yearly' ? '$12 / year' : (v === 'once' ? '{{ offer().price }} one-time' : '$1.99 / month'); }
         }
       }
       // Embedded Stripe Checkout mounted on OUR page (no redirect). Reads the selected plan +

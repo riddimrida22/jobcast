@@ -502,6 +502,12 @@ def create_app() -> Flask:
 
     app.jinja_env.globals["side_panels"] = side_panels
 
+    def offer():
+        from . import payments as _pay
+        return _pay.offer_info()
+
+    app.jinja_env.globals["offer"] = offer
+
     # "Guess the Level" home-page game: attention-grabbing jobs (never boring ones), each scored
     # live by the engine. The label is the fun name; the official O*NET category is shown on reveal.
     _GAME_POOL = [
