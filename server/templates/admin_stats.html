@@ -98,6 +98,12 @@
       <tr><td>Reached the offer on the job page (offer_seen)</td><td class="num">{{ uv(['offer_seen'], 'visitors_24h') }}</td><td class="num">{{ uv(['offer_seen']) }}</td></tr>
       <tr><td>Opened the price screen (paywall)</td><td class="num">{{ uv(['paywall'], 'visitors_24h') }}</td><td class="num">{{ uv(['paywall']) }}</td></tr>
       <tr><td>Started checkout (checkout)</td><td class="num">{{ uv(['checkout'], 'visitors_24h') }}</td><td class="num">{{ uv(['checkout']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Payment form loaded (pay_form_ready)</td><td class="num">{{ uv(['pay_form_ready'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_ready']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Payment form FAILED to load (pay_form_fail)</td><td class="num">{{ uv(['pay_form_fail'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Payment form slow, over 12 seconds (pay_form_slow)</td><td class="num">{{ uv(['pay_form_slow'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_slow']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Closed the payment form without paying (pay_form_close)</td><td class="num">{{ uv(['pay_form_close'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_close']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form loaded (pay_form_ready_iab)</td><td class="num">{{ uv(['pay_form_ready_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_ready_iab']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form failed (pay_form_fail_iab)</td><td class="num">{{ uv(['pay_form_fail_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail_iab']) }}</td></tr>
     </table>
     <h3 style="margin:22px 0 6px">Split test 1: shock intro on vs off (ended 29 Nov about 20:50 UTC; the intro now plays for everyone)</h3>
     {% macro ab(g, names) -%}{% set ns = namespace(t=0) %}{% for n in names %}{% set k = 'ab1_' ~ g ~ '_' ~ n %}{% if ev.get(k) %}{% set ns.t = ns.t + ev[k]['visitors'] %}{% endif %}{% endfor %}{{ ns.t }}{%- endmacro %}
