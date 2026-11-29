@@ -152,7 +152,11 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
     price_data = {
         "currency": cur,
         "unit_amount": cents,
-        "product_data": {"name": "JobBreak full plan" if onetime else "JobBreak Monitor"},
+        "product_data": {"name": "JobBreak full plan" if onetime else "JobBreak Monitor",
+                         # Said on Stripe's own pay box, right under the price, so nobody wonders
+                         # whether a $0.99 tap signs them up for something that renews (BB, 29 Nov).
+                         "description": ("One-time payment. No subscription, nothing renews." if onetime else
+                                         "Renews every %s. Cancel anytime." % ("year" if period == "yearly" else "month"))},
     }
     if not onetime:
         price_data["recurring"] = {"interval": "year" if period == "yearly" else "month"}
@@ -181,7 +185,19 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
                 kwargs["discounts"] = [{"promotion_code": pid}]
             else:
                 kwargs["allow_promotion_codes"] = True
-        session = stripe.checkout.Session.create(**kwargs)
+        kwargs["custom_text"] = {"submit": {"message": (
+            "One-time payment. No subscription, nothing renews." if onetime else
+            "Renews every %s until you cancel. Cancel anytime from your plan page." % ("year" if period == "yearly" else "month"))}}
+        try:
+            session = stripe.checkout.Session.create(**kwargs)
+        except Exception as e:
+            # Never lose a sale over the reassurance text: retry once without it.
+            print(f"[payments] checkout create with custom_text failed, retrying plain: {type(e).__name__}: {e}",
+                  file=sys.stderr, flush=True)
+            kwargs.pop("custom_text", None)
+            for li in kwargs["line_items"]:
+                li["price_data"]["product_data"].pop("description", None)
+            session = stripe.checkout.Session.create(**kwargs)
         return session, None
     except Exception as e:
         print(f"[payments] checkout create failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
