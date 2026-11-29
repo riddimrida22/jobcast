@@ -393,3 +393,22 @@ def test_intro_offer_window():
     info = pay.offer_info()
     assert info["regular"] == "$4.99"
     assert info["price"] == ("$0.99" if info["active"] else "$4.99")
+
+
+def test_paywall_preview_free_only(client, monkeypatch, engine):
+    # Free visitors see a blurred preview of their own plan above the offer; paid (or no-Stripe)
+    # views never render it, and the safer job's NAME never appears in it (only counts and Levels).
+    from riskcore import Profile
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    paid_view = client.get("/jobs/" + soc)
+    assert b'id="pk"' not in paid_view.data          # no Stripe configured -> treated as entitled
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    r = client.get("/jobs/" + soc)
+    assert r.status_code == 200
+    html = r.data.decode("utf-8")
+    assert 'id="pk"' in html and "Hidden task in your plan" in html
+    seg = html[html.index('id="pk"'):html.index("</div>\n  <script>", html.index('id="pk"'))]
+    occ = engine.snapshot.occupation(soc)
+    g = engine.green_option(Profile(title=occ["title"]), n=1)
+    for t in g.get("targets") or []:
+        assert t["title"] not in seg

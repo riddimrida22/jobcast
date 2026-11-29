@@ -508,6 +508,35 @@ def create_app() -> Flask:
 
     app.jinja_env.globals["offer"] = offer
 
+    # Paywall preview: the real shape of what the paid plan holds for this job, so the free page
+    # can show it blurred (their own tasks, their year, their safer direction) without revealing
+    # the paid detail. Only counts and Levels leave here; the safer job's NAME never does.
+    _peek_cache = {}
+
+    def plan_peek(soc):
+        if not soc:
+            return None
+        if soc in _peek_cache:
+            return _peek_cache[soc]
+        out = None
+        try:
+            occ = engine.snapshot.occupation(soc)
+            if occ is not None:
+                gopt = engine.green_option(Profile(title=occ["title"]), n=1)
+                tgt = (gopt.get("targets") or [None])[0]
+                out = {"safer_than_pct": gopt.get("safer_than_pct")}
+                if gopt.get("has_green") and tgt and not tgt.get("soft"):
+                    out.update(green=True, level=tgt.get("max_level"),
+                               k=tgt.get("qualified_k"), m=tgt.get("qualified_m"))
+        except Exception:
+            out = None
+        if len(_peek_cache) > 3000:
+            _peek_cache.clear()
+        _peek_cache[soc] = out
+        return out
+
+    app.jinja_env.globals["plan_peek"] = plan_peek
+
     # "Guess the Level" home-page game: attention-grabbing jobs (never boring ones), each scored
     # live by the engine. The label is the fun name; the official O*NET category is shown on reveal.
     _GAME_POOL = [

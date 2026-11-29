@@ -1657,10 +1657,77 @@
 </div>
 {% else %}
 {# FREE OFFER: the score is the hook (hero above); this is the single clear path to the paid
-   research. One button -> the pay sequence. No research is shown. #}
+   research. One button -> the pay sequence. A blurred preview of their own plan sits above it. #}
 <div class="free-offer card" style="text-align:center;padding:30px 22px;max-width:580px;margin:16px auto 0">
   <div style="font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:8px">{{ t('fo.eyebrow', 'Your full breakdown is ready') }}</div>
   <h2 style="margin:0 0 8px;font-size:23px;line-height:1.15">{{ t('fo.h', 'See what to do about it') }}</h2>
+  {# PAYWALL PREVIEW: their own plan, partly in view. The damage is visible (real exposed-task count,
+     real bars), the detail is blurred or masked: like slowing down at a wreck, the eye wants the rest.
+     Honest: every count, bar and Level here is the engine's own; the safer job's name is masked,
+     never invented. #}
+  {% set pk = plan_peek(r.occupation.soc) %}
+  {% set pk_tasks = r.tasks | sort(attribute='max', reverse=true) %}
+  {% set pk_exp = (r.tasks | selectattr('exposed') | list | length) %}
+  {% if pk_tasks %}
+  <style>
+    .pk { position:relative; text-align:left; border:1px solid var(--line); border-radius:16px; padding:16px 16px 14px; margin:4px auto 18px; max-width:500px; cursor:pointer;
+          background:linear-gradient(180deg,rgba(224,97,63,.07),rgba(224,97,63,.02)); }
+    .pk:hover { border-color:var(--accent); }
+    .pk-k { font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; }
+    .pk-k svg { width:14px; height:14px; }
+    .pk-h { font-size:17px; font-weight:900; color:var(--ink); line-height:1.25; margin:0 0 10px; }
+    .pk-h b { color:var(--red,#e0613f); }
+    .pk-sub { font-size:12.5px; color:var(--muted); line-height:1.45; margin:-4px 0 8px; }
+    .pk-row { display:grid; grid-template-columns:1fr 92px 26px; gap:8px; align-items:center; padding:6px 0; border-top:1px solid var(--line); font-size:13.5px; }
+    .pk-row .pk-n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
+    .pk-row.bl .pk-n, .pk-row.bl .pk-v { filter:blur(4.5px); user-select:none; }
+    .pk-row:not(.bl) { grid-template-columns:1fr 26px; row-gap:6px; }
+    .pk-row:not(.bl) .pk-n { grid-column:1 / -1; white-space:normal; line-height:1.35; font-weight:700; }
+    .pk-bar { height:8px; border-radius:5px; background:rgba(127,127,127,.18); overflow:hidden; }
+    .pk-bar i { display:block; height:100%; border-radius:5px; }
+    .pk-bar i.x { background:linear-gradient(90deg,#f08a5d,#e0613f); } .pk-bar i.s { background:linear-gradient(90deg,#8fd9bd,#3fb27f); }
+    .pk-v { font-weight:800; text-align:right; font-variant-numeric:tabular-nums; }
+    .pk-v.x { color:var(--red,#e0613f); } .pk-v.s { color:var(--green,#3fb27f); }
+    .pk-more { font-size:12.5px; color:var(--muted); padding:6px 0 0; border-top:1px solid var(--line); }
+    .pk-mask { font-weight:900; letter-spacing:.02em; color:var(--ink); filter:blur(3.5px); user-select:none; white-space:nowrap; }
+    .pk-green { margin-top:10px; padding:12px 12px 10px; border-radius:12px; background:rgba(63,178,127,.10); border:1px solid rgba(63,178,127,.28); }
+    .pk-gk { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--green,#2f9e68); }
+    .pk-gr { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0 4px; }
+    .pk-gr .pk-mask { font-size:16px; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:clip; }
+    .pk-glv { font-size:26px; font-weight:900; color:var(--green,#3fb27f); line-height:1; white-space:nowrap; }
+    .pk-glv small { font-size:13px; color:var(--muted); font-weight:700; }
+    .pk-gs { font-size:13px; color:var(--ink); line-height:1.4; }
+    .pk-foot { font-size:11.5px; color:var(--muted); margin:10px 0 0; text-align:center; }
+  </style>
+  <div class="pk" id="pk" role="button" tabindex="0" aria-label="Preview of your plan. Unlock to see it all."
+       onclick="try{window.jbEv&&window.jbEv('peek_tap')}catch(e){}; if(window.jbOpenPaywall){window.jbOpenPaywall();}"
+       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+    <div class="pk-k"><span>Your plan, preview</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <p class="pk-h">{% if pk_exp %}<b>{{ pk_exp }} of {{ pk_tasks|length }}</b> of your tasks are exposed to AI or robots{% else %}All <b>{{ pk_tasks|length }}</b> of your tasks, scored for AI and robots{% endif %}</p>
+    {% if pk_exp %}<p class="pk-sub">Exposed means AI or robots can already do much of that task.{% if r.base_level >= 6 %} So why are you still Level {{ r.base_level }}? The answer is in your plan.{% endif %}</p>{% endif %}
+    {% for t in pk_tasks[:4] %}{% set mx = t.max|round|int %}
+    <div class="pk-row{{ ' bl' if not loop.first }}"><span class="pk-n">{{ (t.name.split(',')[0] | trim) if loop.first else 'Hidden task in your plan' }}</span><span class="pk-bar"><i class="{{ 'x' if t.exposed else 's' }}" style="width:{{ [mx, 4]|max }}%"></i></span><span class="pk-v {{ 'x' if t.exposed else 's' }}">{{ mx }}</span></div>
+    {% endfor %}
+    {% if pk_tasks|length > 4 %}<div class="pk-more">+ {{ pk_tasks|length - 4 }} more tasks, each scored</div>{% endif %}
+    {% if pk and pk.green %}
+    <div class="pk-green">
+      <div class="pk-gk">A safer direction your skills point to</div>
+      <div class="pk-gr"><span class="pk-mask">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span><span class="pk-glv">Level {{ pk.level }}<small>/10</small></span></div>
+      <div class="pk-gs">{% if pk.level > r.base_level %}From your Level {{ r.base_level }} to Level {{ pk.level }}. {% endif %}You already have {{ pk.k }} of its {{ pk.m }} core skills.</div>
+    </div>
+    {% endif %}
+    <p class="pk-foot">Every number here is real and from your job's data. Tap to unlock the rest.</p>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById('pk'); if (!el || !('IntersectionObserver' in window)) return;
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { try { window.jbEv && window.jbEv('peek_view'); } catch (x) {} io.disconnect(); } });
+      }, { threshold: 0.5 });
+      io.observe(el);
+    })();
+  </script>
+  {% endif %}
   <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown and your safer direction - the lower-exposure career type your skills point to, with the timeline and the step-by-step plan.') }} {% if offer().active %}Intro offer: {{ offer().price }} one time (normally {{ offer().regular }}), until {{ offer().ends_label }}.{% else %}{{ t('fo.price', 'One-time $4.99.') }}{% endif %}</p>
   <button type="button" class="fo-cta" onclick="if(window.jbOpenPaywall){window.jbOpenPaywall();}" style="background:var(--accent);color:#2a1708;border:none;border-radius:999px;padding:15px 34px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 24px rgba(243,163,95,.32)">{{ t('fo.cta', 'See what to do') }} &rsaquo;</button>
   <div style="margin-top:14px"><a href="#" onclick="event.preventDefault(); var u=location.href; if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u); this.textContent='Link copied';}" style="color:var(--muted);font-size:13px;text-decoration:none">{{ t('fo.share', 'Share my result') }}</a></div>
