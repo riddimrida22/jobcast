@@ -17,8 +17,15 @@
             justify-content:center; transition:transform .15s; }
   .gg-opt:hover:not([disabled]) { transform:translateY(-2px); border-color:var(--accent); }
   .gg-opt[disabled] { cursor:default; }
-  .gg-fig { display:block; width:100%; max-width:150px; aspect-ratio:1/1; margin:0 auto; pointer-events:none; }
-  .gg-fig svg { width:100% !important; height:100% !important; }
+  .gg-fig { display:block; width:100%; max-width:150px; aspect-ratio:1/1; margin:0 auto; pointer-events:none; object-fit:contain;
+            filter:drop-shadow(0 10px 14px rgba(10,25,45,.25)); animation:gg-bob 2.6s ease-in-out infinite; transform-origin:50% 90%; }
+  #gg-b .gg-fig { animation-delay:-1.3s; }
+  @keyframes gg-bob { 0%,100%{ transform:translateY(0) rotate(-1.5deg) } 50%{ transform:translateY(-7px) rotate(1.5deg) } }
+  .gg-fig.in { animation:gg-in .5s cubic-bezier(.2,1.4,.4,1) both, gg-bob 2.6s ease-in-out .5s infinite; }
+  @keyframes gg-in { 0%{ transform:scale(.4) translateY(20px); opacity:0 } 100%{ transform:scale(1) translateY(0); opacity:1 } }
+  .gg-opt.win .gg-fig { animation:gg-win .7s cubic-bezier(.3,1.6,.5,1) both, gg-bob 2.6s ease-in-out .7s infinite; }
+  @keyframes gg-win { 0%{ transform:scale(1) } 40%{ transform:scale(1.18) translateY(-12px) rotate(-6deg) } 70%{ transform:scale(.96) rotate(4deg) } 100%{ transform:scale(1.06) } }
+  .gg-opt.lose .gg-fig { animation:none; transform:rotate(-8deg) translateY(4px); filter:grayscale(.55) drop-shadow(0 6px 8px rgba(10,25,45,.2)); transition:transform .4s, filter .4s; }
   .gg-name { font-size:17px; font-weight:800; line-height:1.2; }
   .gg-lv { font-size:44px; font-weight:900; line-height:1; min-height:44px; }
   .gg-lv small { font-size:15px; font-weight:700; color:var(--muted); }
@@ -33,15 +40,15 @@
   .gg-note { font-size:11.5px; color:var(--muted); margin:10px 0 0; }
   @keyframes gg-pop { 0%{ transform:scale(.6); opacity:0 } 70%{ transform:scale(1.12); opacity:1 } 100%{ transform:scale(1) } }
   .gg-lv.pop { animation:gg-pop .45s ease-out; }
-  @media (prefers-reduced-motion: reduce) { .gg-lv.pop { animation:none; } .gg-opt:hover:not([disabled]) { transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .gg-fig, .gg-fig.in, .gg-opt.win .gg-fig { animation:none !important; } .gg-lv.pop { animation:none; } .gg-opt:hover:not([disabled]) { transform:none; } }
 </style>
 <section class="gg" id="gg" aria-label="Guess the Level game">
   <div class="gg-top"><span class="gg-k">Guess the Level</span><span class="gg-streak">Streak <b id="gg-streak">0</b></span></div>
   <p class="gg-q">Who's safer from AI?</p>
   <div class="gg-pair">
-    <button type="button" class="gg-opt" id="gg-a"><span class="gg-fig" aria-hidden="true"></span><span class="gg-name"></span><span class="gg-lv"></span><span class="gg-cat"></span></button>
+    <button type="button" class="gg-opt" id="gg-a"><img class="gg-fig" alt="" aria-hidden="true" width="150" height="150"><span class="gg-name"></span><span class="gg-lv"></span><span class="gg-cat"></span></button>
     <span class="gg-vs" aria-hidden="true">VS</span>
-    <button type="button" class="gg-opt" id="gg-b"><span class="gg-fig" aria-hidden="true"></span><span class="gg-name"></span><span class="gg-lv"></span><span class="gg-cat"></span></button>
+    <button type="button" class="gg-opt" id="gg-b"><img class="gg-fig" alt="" aria-hidden="true" width="150" height="150"><span class="gg-name"></span><span class="gg-lv"></span><span class="gg-cat"></span></button>
   </div>
   <div class="gg-msg" id="gg-msg" aria-live="polite"></div>
   <div class="gg-actions">
@@ -49,9 +56,8 @@
     <button type="button" class="gg-cta" id="gg-cta" hidden>Now check MY job &#8250;</button>
   </div>
   <p style="margin:12px 0 0"><a href="/battle" style="font-weight:800;color:var(--accent);text-decoration:none" onclick="try{window.jbEv&&window.jbEv('battle_entry_home')}catch(e){}">&#9876; Job battle: pit any two jobs head to head &#8250;</a></p>
-  <p class="gg-note">Real Levels from US labor data. 10 = safest, 1 = most exposed. Tap a job to guess. Animations: LottieFiles community creators.</p>
+  <p class="gg-note">Real Levels from US labor data. 10 = safest, 1 = most exposed. Tap a job to guess. 3D characters: Platypus Projects on IconScout.</p>
 </section>
-<script src="{{ url_for('static', filename='js/lottie_svg.min.js') }}" defer></script>
 <script>
 window.addEventListener('DOMContentLoaded', function () {
   var pool = {{ gp | tojson }};
@@ -72,15 +78,11 @@ window.addEventListener('DOMContentLoaded', function () {
     }
     return [pool[0], pool[pool.length - 1]];
   }
-  var anims = {};
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function figure(btn, job) {
-    var box = btn.querySelector('.gg-fig');
-    if (anims[btn.id]) { try { anims[btn.id].destroy(); } catch (e) {} anims[btn.id] = null; }
-    box.innerHTML = '';
-    if (!window.lottie) return;
-    anims[btn.id] = window.lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: !reduce,
-      path: '/static/lottie/' + job.soc + '.json', rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+    var img = btn.querySelector('.gg-fig');
+    img.classList.remove('in'); void img.offsetWidth;
+    img.src = '/static/chars/' + job.soc + '.webp';
+    img.classList.add('in');
   }
   function paint(btn, job) {
     figure(btn, job);
@@ -119,6 +121,7 @@ window.addEventListener('DOMContentLoaded', function () {
     var f = document.getElementById('lp-q') || document.getElementById('title-search');
     if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { f.focus(); } catch (e) {} }, 450); }
   });
+  pool.slice(0, 8).forEach(function (j) { var i = new Image(); i.src = '/static/chars/' + j.soc + '.webp'; });
   round();
 });
 </script>
