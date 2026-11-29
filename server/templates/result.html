@@ -117,6 +117,7 @@
   </section>
   <section class="up-step" data-up="plans">
     <aside class="up-info" aria-hidden="true">
+      <p class="up-vp">Know what AI will do to your job, and your safest move, before it happens.</p>
       <h3 class="up-info-h">{{ t('up.info.h', 'What you unlock') }}</h3>
       <ul class="up-benefits">
         <li>{{ t('up.info.1', 'A lower-exposure career direction matched to the skills you already have') }}</li>
@@ -145,13 +146,13 @@
         <label class="up-plan up-plan-more"><input type="radio" name="up_plan" value="yearly"><span class="up-pn">{{ t('up.pl.yearly') }}</span><span class="up-price">$12<small>/yr</small></span><span class="up-save">{{ t('up.pl.yearly.save') }}</span></label>
         <label class="up-plan up-plan-more"><input type="radio" name="up_plan" value="monthly"><span class="up-pn">{{ t('up.pl.monthly') }}</span><span class="up-price">$1.99<small>/mo</small></span></label>
       </div>
+      <button type="button" class="up-cta" data-up-next id="up-go">{% if offer().active %}Get my full plan for {{ offer().price }}{% else %}Get my full plan for $4.99{% endif %} &rsaquo;</button>
       <button type="button" class="up-more-toggle" id="up-more-toggle">{{ t('up.pl.more', 'Other plans &#8250;') }}</button>
       {% if not offer().active %}<div class="up-promo-row">
         <input type="text" id="up-code" class="up-code" placeholder="{{ t('up.pl.code.ph', 'Promo code') }}" autocomplete="off" autocapitalize="characters" aria-label="{{ t('up.pl.code.ph', 'Promo code') }}">
         <button type="button" class="up-code-apply" id="up-code-apply">{{ t('up.pl.code.apply', 'Apply') }}</button>
       </div>
       <p class="up-code-note" id="up-code-note">{{ t('up.pl.code.note', 'Use code <b>JOBBREAK</b> for 40% off &mdash; $2.99') }}</p>{% else %}<p class="up-code-note ok" id="up-code-note">Intro offer: {{ offer().price }} instead of {{ offer().regular }}, until {{ offer().ends_label }}. Promo codes are paused while it runs.</p>{% endif %}
-      <button type="button" class="up-cta" data-up-next>{{ t('up.pl.cta2', 'Continue to payment') }} &rsaquo;</button>
     </div>
   </section>
   <!-- Embedded pay screen: Stripe's secure checkout mounts right here, on our own page (no
@@ -1779,6 +1780,10 @@
     .pk-k svg { width:14px; height:14px; }
     .pk-h { font-size:17px; font-weight:900; color:var(--ink); line-height:1.25; margin:0 0 10px; }
     .pk-h b { color:var(--red,#e0613f); }
+    .pk-row.pk-safe { grid-template-columns:1fr 26px; row-gap:6px; }
+    .pk-row.pk-safe .pk-n { grid-column:1 / -1; white-space:normal; line-height:1.35; font-weight:700; }
+    .pk-row.pk-safe .pk-n small { display:block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--green,#2f9e68); }
+    .pk.in-up .pk-safe { display:none; }
     .pk-sub { font-size:12.5px; color:var(--muted); line-height:1.45; margin:-4px 0 8px; }
     .pk-row { display:grid; grid-template-columns:1fr 92px 26px; gap:8px; align-items:center; padding:6px 0; border-top:1px solid var(--line); font-size:13.5px; }
     .pk-row .pk-n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
@@ -1811,23 +1816,28 @@
     .pk.in-up .pk-gs { font-size:12px; }
     .up-inside { font-size:12.5px; color:#9db0c6; line-height:1.45; margin:-4px 0 12px; }
     @media (min-width:880px) { .up-inside { display:none; } }
+    #upsell .up-code-note.ok { display:none; }
+    #upsell .up-step[data-up="plans"] .up-cta { position:static !important; width:100%; margin:12px 0 6px; font-size:18px; box-shadow:0 8px 24px rgba(224,38,43,.3); }
+    #upsell .up-plan.feat .up-save { background:none; color:#9db0c6; padding:0; font-weight:700; font-size:12px; text-transform:none; letter-spacing:0; }
+    #upsell .up-vp { font-size:22px; font-weight:900; line-height:1.25; color:#fff; margin:0 0 16px; }
     @media (max-width:879px) {
       #upsell .up-code-note.ok { display:none; }   /* the subtitle already states the intro price */
-      #upsell .up-step[data-up="plans"] .up-cta { position:sticky; bottom:10px; z-index:2; box-shadow:0 -4px 22px rgba(8,16,28,.55); }
     }
     .free-offer .fo-cta { background:var(--flame) !important; color:#fff !important; text-shadow:0 1px 2px rgba(0,0,0,.3); box-shadow:0 8px 26px rgba(224,38,43,.35) !important; }
     .pk-foot { font-size:11.5px; color:var(--muted); margin:10px 0 0; text-align:center; }
   </style>
-  <div class="pk" id="pk" role="button" tabindex="0" aria-label="Preview of your plan. Unlock to see it all."
+  <div class="pk" id="pk" role="button" tabindex="0" aria-label="Your free breakdown. Unlock the full plan."
        onclick="try{window.jbEv&&window.jbEv('peek_tap')}catch(e){}; if(window.jbOpenPaywall){window.jbOpenPaywall();}"
        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
-    <div class="pk-k"><span>Your plan, preview</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <div class="pk-k"><span>Your free breakdown</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
     <p class="pk-h">{% if pk_exp %}<b>{{ pk_exp }} of {{ pk_tasks|length }}</b> of your tasks are exposed to AI or robots{% else %}All <b>{{ pk_tasks|length }}</b> of your tasks, scored for AI and robots{% endif %}</p>
     {% if pk_exp %}<p class="pk-sub">Exposed means AI or robots can already do much of that task.{% if r.base_level >= 6 %} So why are you still Level {{ r.base_level }}? The answer is in your plan.{% endif %}</p>{% endif %}
     {% for t in pk_tasks[:4] %}{% set mx = t.max|round|int %}
     <div class="pk-row{{ ' bl' if not loop.first }}"><span class="pk-n">{{ (t.name.split(',')[0] | trim) if loop.first else 'Hidden task in your plan' }}</span><span class="pk-bar"><i class="{{ 'x' if t.exposed else 's' }}" style="width:{{ [mx, 4]|max }}%"></i></span><span class="pk-v {{ 'x' if t.exposed else 's' }}">{{ mx }}</span></div>
     {% endfor %}
-    {% if pk_tasks|length > 4 %}<div class="pk-more">+ {{ pk_tasks|length - 4 }} more tasks, each scored</div>{% endif %}
+    {% if pk_tasks|length > 4 %}{% set safe_t = pk_tasks[-1] %}{% set smx = safe_t.max|round|int %}
+    <div class="pk-row pk-safe"><span class="pk-n"><small>Your safest task</small>{{ safe_t.name.split(',')[0] | trim }}</span><span class="pk-bar"><i class="s" style="width:{{ [smx, 4]|max }}%"></i></span><span class="pk-v s">{{ smx }}</span></div>
+    {% if pk_tasks|length > 5 %}<div class="pk-more">+ {{ pk_tasks|length - 5 }} more tasks, each scored, in your plan</div>{% endif %}{% endif %}
     {% if pk and pk.green %}
     <div class="pk-green">
       <div class="pk-gk">A safer direction your skills point to</div>
@@ -2432,6 +2442,17 @@
       // "Other plans" toggle: the recommended one-time $4.99 plan leads; the yearly and
       // monthly subscriptions stay tucked away until asked for, so the first decision is
       // just yes/no on one low price.
+      var upGo = document.getElementById('up-go');
+      var GO_LABEL = { once: {{ ('Get my full plan for ' ~ (offer().price if offer().active else '$4.99')) | tojson }},
+                       yearly: 'Start Monitor for $12 a year', monthly: 'Start Monitor for $1.99 a month' };
+      if (plansStep && upGo) plansStep.querySelectorAll('.up-plan').forEach(function (lab) {
+        var inp = lab.querySelector('input');
+        lab.addEventListener('click', function (e) {
+          if (inp && inp.checked && e.target === lab.querySelector('input') ) return;
+          if (inp && inp.checked) { e.preventDefault(); upGo.click(); return; }   // second tap = go
+        });
+        if (inp) inp.addEventListener('change', function () { upGo.innerHTML = (GO_LABEL[inp.value] || 'Continue') + ' &rsaquo;'; });
+      });
       var moreToggle = document.getElementById('up-more-toggle');
       if (moreToggle && plansStep) moreToggle.addEventListener('click', function () {
         var pw = plansStep.querySelector('.up-plans'); if (!pw) return;
@@ -2574,7 +2595,13 @@
     // a tour/slide over the research the server gated - that was the broken dim-"0" bug.
     if (ENT && ENT !== 'free' && ENT !== 'student') { startResultTour(); }
     else if (stu) { /* dismissed above; the clean score + student offer is rendered below */ }
-    else { if (window.jbOpenPaywall) window.jbOpenPaywall(); }
+    else {
+      // Free visitors see their free breakdown first, then the offer (Ailsa, 29 Nov).
+      try { window.jbEv && window.jbEv('rv_to_breakdown'); } catch (e) {}
+      var fo = document.querySelector('.free-offer');
+      if (fo) { setTimeout(function () { fo.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
+      else if (window.jbOpenPaywall) window.jbOpenPaywall();
+    }
   });
   // Expose the $4.99-first paywall so other controls (e.g. "Personalise this plan with AI")
   // open the same offer (one-time lead + one-tap wallets) instead of a subscription-only block.

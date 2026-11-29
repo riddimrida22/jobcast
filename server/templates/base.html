@@ -505,7 +505,7 @@
     .rv, #upsell, #rlock, .welcome, .scoring, .gate { justify-content:safe center; }
     .rv { overflow-y:auto; overflow-x:hidden; }
     /* Pin the paywall CTA to the bottom so it is always visible, even when the pitch scrolls. */
-    #upsell .up-cta { position:sticky; bottom:12px; z-index:3; box-shadow:0 8px 24px rgba(8,16,28,.45); }
+    #upsell .up-cta { position:static; box-shadow:0 8px 24px rgba(8,16,28,.45); }
     /* On phones the stacked plans are tall; a sticky CTA floats over the last card. Let it
        sit in normal flow below the plans instead, so nothing overlaps. */
     @media (max-width:560px){ #upsell .up-cta { position:static; margin-top:14px; } }
