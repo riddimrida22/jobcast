@@ -384,12 +384,12 @@
   </div>
   <div id="wz-quick-wrap" style="display:none;margin-top:18px">
     <button type="button" id="wz-quick" style="width:100%;font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:14px;cursor:pointer;color:#2a1708;background:linear-gradient(180deg,var(--accent),#e8863a);box-shadow:0 8px 22px rgba(243,163,95,.4)">Skip to my result &#8250;</button>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:9px 0 0">That's all we need. The next questions are optional &mdash; and you can add them later to sharpen your result.</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:9px 0 0">That's all we need for your score. The next questions are optional: each one tailors a part of your result, like your timeline, the pay in your area, or your plan.</p>
   </div>
 
   </section>
   <section class="wz-step" data-step="loc">
-    <span class="wz-n">Step 2</span><h2 class="wz-q">Where do you work?</h2><p class="wz-sub">For local pay and demand. Optional.</p>
+    <span class="wz-n">Step 2</span><h2 class="wz-q">Where do you work?</h2><p class="wz-sub">Your ZIP swaps national averages for the pay in your area, and local hiring trends can move your timeline sooner or later. Optional.</p>
   <div>
     <label for="zip">ZIP, or city and state</label>
     <input id="zip" name="zip" type="text" maxlength="40"
@@ -397,7 +397,7 @@
   </div>
   </section>
   <section class="wz-step" data-step="you">
-    <span class="wz-n">Step 3</span><h2 class="wz-q">A bit about you</h2><p class="wz-sub">This sharpens your timeline. Optional.</p>
+    <span class="wz-n">Step 3</span><h2 class="wz-q">A bit about you</h2><p class="wz-sub">Age shows how many working years you have left before the change lands. Experience can lower your exposure by up to 15%, because senior work leans on judgment and oversight. Optional.</p>
   <div>
     <label for="age">Age</label>
     <select id="age" name="age"><option value="">Prefer not to say</option>{% for a in range(18, 71) %}<option value="{{ a }}">{{ a }}</option>{% endfor %}</select>
@@ -416,7 +416,7 @@
   </div>
   </section>
   <section class="wz-step" data-step="edu">
-    <span class="wz-n">Step 4</span><h2 class="wz-q">Your education</h2><p class="wz-sub">Optional.</p>
+    <span class="wz-n">Step 4</span><h2 class="wz-q">Your education</h2><p class="wz-sub">Tailors your plan and the safer direction we suggest. It does not change your Level. Optional.</p>
   <div>
     <label for="education">Degree level</label>
     <select id="education" name="education">
@@ -457,7 +457,7 @@
 
   </section>
   <section class="wz-step" data-step="work">
-    <span class="wz-n">Step 5</span><h2 class="wz-q">Your work</h2><p class="wz-sub">Union coverage and employer type can shift the timeline. Optional.</p>
+    <span class="wz-n">Step 5</span><h2 class="wz-q">Your work</h2><p class="wz-sub">Union coverage moves your timeline later, because negotiated protection slows layoffs. Employer type tailors your plan. Optional.</p>
   <div>
     <label for="union_status">Union status</label>
     <select id="union_status" name="union_status">
@@ -479,7 +479,7 @@
   </div>
   </section>
   <section class="wz-step" data-step="pay">
-    <span class="wz-n">Step 6</span><h2 class="wz-q">Your pay</h2><p class="wz-sub">Read only as a banded trajectory, never stored. Optional.</p>
+    <span class="wz-n">Step 6</span><h2 class="wz-q">Your pay</h2><p class="wz-sub">We compare your pay with the typical pay for your job in your area, and show your real raise after inflation. Read only as a banded trajectory, never stored. Optional.</p>
   <div>
     <label for="pay_current">Current annual gross pay</label>
     <select id="pay_current" name="pay_current">
@@ -507,7 +507,7 @@
   </div>
   </section>
   <section class="wz-step" data-step="skills">
-    <span class="wz-n">Step 7</span><h2 class="wz-q">Your skills</h2><p class="wz-sub">Optional. Type a skill and press Enter.</p>
+    <span class="wz-n">Step 7</span><h2 class="wz-q">Your skills</h2><p class="wz-sub">Matches a lower-exposure direction to what you can already do. Optional. Type a skill and press Enter.</p>
   <div class="full">
     <label for="skill-input">Skills <span class="muted" style="text-transform:none;font-weight:400;letter-spacing:0">(optional, type a skill and press Enter)</span></label>
     <div class="skill-box" id="skill-box">
