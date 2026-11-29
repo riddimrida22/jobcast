@@ -62,7 +62,7 @@
   <div class="wf-blast">{{ wf.first_people | ppl }}</div>
   <h2 class="wf-h">Americans work in jobs that are highly exposed to AI and robots <i>and</i> already shrinking.</h2>
   <p class="wf-sub">The US Bureau of Labor Statistics projects <b>{{ wf.first_change | ppl }} of these jobs will be gone by 2035</b>. </p>
-  <p class="wf-q">Are you one of them?</p>
+  <p class="wf-q">Are you one of them? Find out before it&#39;s too late.</p>
   <p class="wf-sub" style="margin-top:2px">The biggest of these jobs, and how many people do each one today:</p>
   <div class="wf-list">
     {% for j in wf.first[:limit] %}
@@ -83,7 +83,7 @@
     </ul>
   </div>
   <p class="wf-cta"><b>Is yours on the list?</b> Check it while you still have time to do something about it.</p>
-  <button type="button" class="wf-go" onclick="try{window.jbEv&&window.jbEv('fil_cta')}catch(e){}; var f=document.getElementById('lp-q')||document.getElementById('title-search'); if(f){f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){try{f.focus();}catch(e){}},450);}">Check my job free &#8250;</button>
+  <button type="button" class="wf-go" onclick="try{window.jbEv&&window.jbEv('fil_cta')}catch(e){}; var f=document.getElementById('lp-q')||document.getElementById('title-search'); if(f){f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){try{f.focus();}catch(e){}},450);}">Find out free, before it&#39;s too late &#8250;</button>
   <p class="wf-foot">Sources: BLS Employment Projections (to 2035) and BLS employment counts (May 2025). Highly exposed = Level 1 to 3 on our scale.</p>
 </section>
 {% endif %}
