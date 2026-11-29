@@ -169,6 +169,20 @@ def summary(days: int = 30) -> Dict[str, Any]:
                     (cutoff,),
                 ).fetchall()
             ]
+            # Every funnel event (/_ev/<name>), with no row limit, over the window and the last 24h,
+            # so rare steps (checkout, intro skips) never drop off the dashboard.
+            ev1 = {r["path"]: (r["v"], r["u"]) for r in conn.execute(
+                "SELECT path, COUNT(*) v, COUNT(DISTINCT vid) u FROM pageviews "
+                "WHERE ts>=? AND path LIKE '/_ev/%' GROUP BY path", (cutoff1,)).fetchall()}
+            events = [
+                {"name": r["path"][5:], "views": r["v"], "visitors": r["u"],
+                 "views_24h": ev1.get(r["path"], (0, 0))[0], "visitors_24h": ev1.get(r["path"], (0, 0))[1]}
+                for r in conn.execute(
+                    "SELECT path, COUNT(*) v, COUNT(DISTINCT vid) u FROM pageviews "
+                    "WHERE ts>=? AND path LIKE '/_ev/%' GROUP BY path ORDER BY v DESC",
+                    (cutoff,),
+                ).fetchall()
+            ]
             top_refs = [
                 {"ref": r["ref"], "views": r["v"]}
                 for r in conn.execute(
@@ -180,10 +194,10 @@ def summary(days: int = 30) -> Dict[str, Any]:
         return {
             "days": days,
             "today": win1, "last7": win7, "window": win, "all_time": all_time,
-            "by_day": by_day, "top_paths": top_paths, "top_refs": top_refs,
+            "by_day": by_day, "top_paths": top_paths, "top_refs": top_refs, "events": events,
         }
     except Exception as e:
         print(f"[analytics] summary failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
         z = {"views": 0, "visitors": 0}
         return {"days": days, "today": z, "last7": z, "window": z, "all_time": z,
-                "by_day": [], "top_paths": [], "top_refs": []}
+                "by_day": [], "top_paths": [], "top_refs": [], "events": []}

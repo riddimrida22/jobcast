@@ -429,3 +429,12 @@ def test_field_drilldown(client):
     d = client.get("/v1/field/" + codes[0]).get_json()
     assert d["ok"] and d["jobs"] and all("soc" in j and "title" in j for j in d["jobs"])
     assert client.get("/v1/field/zz").status_code == 404
+
+
+def test_admin_stats_funnel(client, monkeypatch):
+    # The stats page lists every funnel event (no top-20 cut-off) and a funnel summary.
+    monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
+    client.post("/v1/ev", json={"e": "shock_view"})
+    r = client.get("/admin/stats?key=test-admin-key&days=7")
+    assert r.status_code == 200
+    assert b"Funnel (unique visitors)" in r.data and b"All funnel events" in r.data
