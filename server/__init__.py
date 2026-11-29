@@ -502,6 +502,44 @@ def create_app() -> Flask:
 
     app.jinja_env.globals["side_panels"] = side_panels
 
+    # "Guess the Level" home-page game: attention-grabbing jobs (never boring ones), each scored
+    # live by the engine. The label is the fun name; the official O*NET category is shown on reveal.
+    _GAME_POOL = [
+        ("39-4031.00", "Morticians"), ("29-1218.00", "Gynecologists"), ("31-9011.00", "Massage therapists"),
+        ("21-2011.00", "Priests and pastors"), ("35-3011.00", "Bartenders"), ("27-2031.00", "Exotic dancers"),
+        ("29-1229.03", "Urologists"), ("27-2011.00", "Actors"), ("33-9092.00", "Lifeguards"),
+        ("11-1011.00", "CEOs"), ("23-1011.00", "Lawyers"), ("23-1023.00", "Judges"),
+        ("11-1031.00", "Politicians"), ("27-3043.00", "Writers"), ("13-2099.01", "Wall Street quants"),
+        ("43-9081.00", "Proofreaders"), ("41-9041.00", "Telemarketers"), ("15-1221.00", "AI researchers"),
+        ("15-1252.00", "Software developers"), ("41-9012.00", "Fashion models"), ("19-2011.00", "Astronomers"),
+        ("19-3011.00", "Economists"), ("13-2082.00", "Tax preparers"), ("39-3011.00", "Casino dealers"),
+        ("27-2021.00", "Pro athletes"), ("39-4011.00", "Embalmers"), ("39-5012.00", "Hairdressers"),
+        ("29-1021.00", "Dentists"), ("29-1131.00", "Veterinarians"), ("33-2011.00", "Firefighters"),
+        ("33-3051.00", "Police officers"), ("41-9022.00", "Real estate agents"), ("27-3091.00", "Interpreters"),
+        ("15-1255.01", "Video game designers"), ("27-1024.00", "Graphic designers"), ("51-3021.00", "Butchers"),
+        ("27-2023.00", "Referees"), ("19-3033.00", "Psychologists"), ("35-1011.00", "Chefs"),
+        ("39-9031.00", "Personal trainers"), ("53-2031.00", "Flight attendants"), ("29-1051.00", "Pharmacists"),
+        ("27-3092.00", "Court reporters"), ("27-1012.00", "Tattoo artists"),
+    ]
+    _game_cache = {"ts": 0.0, "data": None}
+
+    def game_pool():
+        import time as _t
+        if _game_cache["data"] is not None and _t.time() - _game_cache["ts"] < 300:
+            return _game_cache["data"]
+        out = []
+        anim_dir = Path(app.static_folder) / "lottie"
+        for soc, label in _GAME_POOL:
+            occ = engine.snapshot.occupation(soc)
+            if occ is None or not (anim_dir / f"{soc}.json").exists():
+                continue   # only jobs with an animated figure play in the game
+            out.append({"soc": soc, "label": label, "cat": occ["title"],
+                        "level": engine.resilience_level(round(engine.display_exposure(occ)))})
+        _game_cache.update(ts=_t.time(), data=out)
+        return out
+
+    app.jinja_env.globals["game_pool"] = game_pool
+
     @app.get("/")
     def index():
         most, least = _rankings()

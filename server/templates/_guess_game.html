@@ -1,0 +1,124 @@
+{# "Guess the Level" mini-game on the home page. Pairs two attention-grabbing jobs; the visitor
+   guesses which is safer from AI; both real engine Levels are revealed. Ends one tap from their
+   own check. Every Level comes from game_pool() (engine-scored); nothing is invented. #}
+{% set gp = game_pool() %}
+{% if gp|length >= 4 %}
+<style>
+  .gg { width:min(94vw,560px); margin-left:auto; margin-right:auto; box-sizing:border-box; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 18px 16px; margin:16px 0 0; text-align:center; }
+  .gg-top { display:flex; align-items:center; justify-content:space-between; margin:0 0 6px; }
+  .gg-k { font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
+  .gg-streak { font-size:12.5px; font-weight:800; color:var(--muted); }
+  .gg-streak b { color:var(--ink); }
+  .gg-q { font-size:clamp(19px,4.6vw,24px); font-weight:900; color:var(--ink); margin:2px 0 14px; line-height:1.2; }
+  .gg-pair { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:stretch; }
+  .gg-vs { align-self:center; font-weight:900; font-size:14px; color:var(--muted); }
+  .gg-opt { font:inherit; cursor:pointer; border:2px solid var(--line); background:transparent; color:var(--ink); border-radius:14px;
+            padding:16px 10px 14px; display:flex; flex-direction:column; align-items:center; gap:6px; min-height:118px; padding-top:8px;
+            justify-content:center; transition:transform .15s; }
+  .gg-opt:hover:not([disabled]) { transform:translateY(-2px); border-color:var(--accent); }
+  .gg-opt[disabled] { cursor:default; }
+  .gg-fig { display:block; width:100%; max-width:150px; aspect-ratio:1/1; margin:0 auto; pointer-events:none; }
+  .gg-fig svg { width:100% !important; height:100% !important; }
+  .gg-name { font-size:17px; font-weight:800; line-height:1.2; }
+  .gg-lv { font-size:44px; font-weight:900; line-height:1; min-height:44px; }
+  .gg-lv small { font-size:15px; font-weight:700; color:var(--muted); }
+  .gg-cat { font-size:11px; color:var(--muted); line-height:1.3; min-height:14px; }
+  .gg-opt.win { border-color:#4fb58a; background:rgba(79,181,138,.12); }
+  .gg-opt.lose { border-color:#e0613f; background:rgba(224,97,63,.08); }
+  .gg-msg { font-size:15.5px; font-weight:800; min-height:22px; margin:12px 0 4px; }
+  .gg-msg.ok { color:var(--green); } .gg-msg.no { color:var(--red); }
+  .gg-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+  .gg-actions button { margin:0; }
+  .gg-cta { font-weight:900; color:#2a1708; background:linear-gradient(180deg,var(--accent),#e8863a); border:0; }
+  .gg-note { font-size:11.5px; color:var(--muted); margin:10px 0 0; }
+  @keyframes gg-pop { 0%{ transform:scale(.6); opacity:0 } 70%{ transform:scale(1.12); opacity:1 } 100%{ transform:scale(1) } }
+  .gg-lv.pop { animation:gg-pop .45s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .gg-lv.pop { animation:none; } .gg-opt:hover:not([disabled]) { transform:none; } }
+</style>
+<section class="gg" id="gg" aria-label="Guess the Level game">
+  <div class="gg-top"><span class="gg-k">Guess the Level</span><span class="gg-streak">Streak <b id="gg-streak">0</b></span></div>
+  <p class="gg-q">Who's safer from AI?</p>
+  <div class="gg-pair">
+    <button type="button" class="gg-opt" id="gg-a"><span class="gg-fig" aria-hidden="true"></span><span class="gg-name"></span><span class="gg-lv"></span><span class="gg-cat"></span></button>
+    <span class="gg-vs" aria-hidden="true">VS</span>
+    <button type="button" class="gg-opt" id="gg-b"><span class="gg-fig" aria-hidden="true"></span><span class="gg-name"></span><span class="gg-lv"></span><span class="gg-cat"></span></button>
+  </div>
+  <div class="gg-msg" id="gg-msg" aria-live="polite"></div>
+  <div class="gg-actions">
+    <button type="button" class="secondary" id="gg-next" hidden>Next round &#8250;</button>
+    <button type="button" class="gg-cta" id="gg-cta" hidden>Now check MY job &#8250;</button>
+  </div>
+  <p class="gg-note">Real Levels from US labor data. 10 = safest, 1 = most exposed. Tap a job to guess. Animations: LottieFiles community creators.</p>
+</section>
+<script src="{{ url_for('static', filename='js/lottie_svg.min.js') }}" defer></script>
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+  var pool = {{ gp | tojson }};
+  var a = document.getElementById('gg-a'), b = document.getElementById('gg-b');
+  var msg = document.getElementById('gg-msg'), next = document.getElementById('gg-next'), cta = document.getElementById('gg-cta');
+  var streakEl = document.getElementById('gg-streak');
+  var streak = 0, rounds = 0, cur = null, seen = {};
+  var WIN = ['Nailed it!', 'Correct!', 'You know your stuff.', 'Right again!', 'On fire!'];
+  var LOSE = ['Nope! Surprised?', 'Plot twist.', 'Not quite.', 'Most people get that one wrong.'];
+  function ev(n) { try { if (window.jbEv) window.jbEv(n); } catch (e) {} }
+  function pick() {
+    for (var t = 0; t < 80; t++) {
+      var x = pool[Math.floor(Math.random() * pool.length)], y = pool[Math.floor(Math.random() * pool.length)];
+      if (x.soc === y.soc || Math.abs(x.level - y.level) < 2) continue;
+      var key = [x.soc, y.soc].sort().join('|');
+      if (seen[key] && t < 60) continue;
+      seen[key] = 1; return [x, y];
+    }
+    return [pool[0], pool[pool.length - 1]];
+  }
+  var anims = {};
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function figure(btn, job) {
+    var box = btn.querySelector('.gg-fig');
+    if (anims[btn.id]) { try { anims[btn.id].destroy(); } catch (e) {} anims[btn.id] = null; }
+    box.innerHTML = '';
+    if (!window.lottie) return;
+    anims[btn.id] = window.lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: !reduce,
+      path: '/static/lottie/' + job.soc + '.json', rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+  }
+  function paint(btn, job) {
+    figure(btn, job);
+    btn.querySelector('.gg-name').textContent = job.label;
+    var lv = btn.querySelector('.gg-lv'); lv.innerHTML = '?'; lv.classList.remove('pop'); lv.style.color = '';
+    btn.querySelector('.gg-cat').textContent = '';
+    btn.className = 'gg-opt'; btn.disabled = false;
+  }
+  function round() {
+    cur = pick(); paint(a, cur[0]); paint(b, cur[1]);
+    msg.textContent = ''; msg.className = 'gg-msg'; next.hidden = true;
+  }
+  function reveal(btn, job, win) {
+    var lv = btn.querySelector('.gg-lv');
+    lv.innerHTML = job.level + '<small>/10</small>'; void lv.offsetWidth; lv.classList.add('pop');
+    lv.style.color = job.level >= 8 ? '#4fb58a' : (job.level >= 5 ? '#d9a13a' : '#e0613f');
+    btn.querySelector('.gg-cat').textContent = job.cat;
+    btn.classList.add(win ? 'win' : 'lose'); btn.disabled = true;
+  }
+  function choose(i) {
+    if (!cur || a.disabled) return;
+    var safer = cur[0].level > cur[1].level ? 0 : 1, ok = (i === safer);
+    reveal(a, cur[0], safer === 0); reveal(b, cur[1], safer === 1);
+    rounds++; streak = ok ? streak + 1 : 0; streakEl.textContent = streak;
+    var w = cur[safer], l = cur[1 - safer];
+    msg.className = 'gg-msg ' + (ok ? 'ok' : 'no');
+    msg.textContent = (ok ? WIN : LOSE)[Math.floor(Math.random() * (ok ? WIN : LOSE).length)] + ' ' + w.label + ' (' + w.level + ') beat ' + l.label + ' (' + l.level + ').';
+    next.hidden = false; if (rounds >= 2) cta.hidden = false;
+    ev(ok ? 'game_right' : 'game_wrong');
+  }
+  a.addEventListener('click', function () { choose(0); });
+  b.addEventListener('click', function () { choose(1); });
+  next.addEventListener('click', function () { ev('game_next'); round(); });
+  cta.addEventListener('click', function () {
+    ev('game_cta');
+    var f = document.getElementById('lp-q') || document.getElementById('title-search');
+    if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { f.focus(); } catch (e) {} }, 450); }
+  });
+  round();
+});
+</script>
+{% endif %}
