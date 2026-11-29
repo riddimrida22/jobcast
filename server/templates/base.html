@@ -1499,23 +1499,47 @@
     // Owner preview (?intro=preview): always plays the intro, keeps this browser's split-test group,
     // and sends no events, so the preview never counts in the test or the funnel.
     window.jbPreview = /[?&]intro=preview(&|$)/.test(location.search);
+    // Traffic source (29 Nov): tt = TikTok, ig = Instagram, fb = Facebook, web = everything else.
+    // Decided on the visit's first page and kept for the browser session (so the payment return
+    // page keeps it). Key funnel steps are mirrored as src_<source>_<step> for the admin table.
+    (function () {
+      var v = null;
+      try { v = sessionStorage.getItem('jb_src'); } catch (e) {}
+      if (!v) {
+        var q = (location.search || '').toLowerCase(), r = (document.referrer || '').toLowerCase(), ua = navigator.userAgent || '';
+        var us = (q.match(/[?&]utm_source=([^&]+)/) || [])[1] || '';
+        if (/tiktok/.test(us) || /[?&]ttclid=/.test(q) || /tiktok\./.test(r) || /TikTok|musical_ly|Bytedance/i.test(ua)) v = 'tt';
+        else if (/instagram|(^|[^a-z])ig([^a-z]|$)/.test(us) || /instagram\./.test(r) || /Instagram/i.test(ua)) v = 'ig';
+        else if (/facebook|(^|[^a-z])fb([^a-z]|$)|meta/.test(us) || /[?&]fbclid=/.test(q) || /facebook\.|fb\.me/.test(r) || /FBAN|FBAV|FB_IAB/i.test(ua)) v = 'fb';
+        else v = 'web';
+        try { sessionStorage.setItem('jb_src', v); } catch (e) {}
+      }
+      window.jbSrc = v;
+    })();
+    var SRC_STEPS = { lp_view: 1, lp_field_tap: 1, lp_grid_tap: 1, reveal: 1, score_direct: 1, s3_view: 1, s3_pay: 1, checkout: 1, pay_form_ready: 1, pay_form_fail: 1, paid: 1 };
     var AB1_STEPS = { lp_view: 1, lp_view_ad: 1, lp_field_tap: 1, lp_grid_tap: 1, lp_fun_tap: 1, reveal: 1, score_direct: 1, offer_seen: 1, paywall: 1, checkout: 1, paid: 1 };
     window.jbEv = function (n) {
       if (window.jbPreview) return;
       if (AB1_STEPS[n] && window.jbAB1) { try { var b1 = JSON.stringify({ name: 'ab1_' + window.jbAB1 + '_' + n });
         if (navigator.sendBeacon) navigator.sendBeacon('/v1/ev', new Blob([b1], { type: 'application/json' }));
         else fetch('/v1/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b1, keepalive: true }); } catch (e) {} }
+      if (SRC_STEPS[n] && window.jbSrc) { try { var b2 = JSON.stringify({ name: 'src_' + window.jbSrc + '_' + n });
+        if (navigator.sendBeacon) navigator.sendBeacon('/v1/ev', new Blob([b2], { type: 'application/json' }));
+        else fetch('/v1/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b2, keepalive: true }); } catch (e) {} }
       try { var b = JSON.stringify({ name: n });
         if (navigator.sendBeacon) { navigator.sendBeacon('/v1/ev', new Blob([b], { type: 'application/json' })); }
         else { fetch('/v1/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b, keepalive: true }); }
       } catch (e) {}
       // Mirror the funnel step to the ad platforms, only when their tags are loaded.
       try {
-        var FB = { reveal: 'Lead', free_slide: 'ViewContent', example_open: 'ViewContent',
+        var FB = { reveal: 'Lead', score_direct: 'Lead', free_slide: 'ViewContent', example_open: 'ViewContent',
                    paywall: 'AddToCart', checkout: 'InitiateCheckout' };
         if (window.fbq && FB[n]) fbq('track', FB[n]);
         if (window.gtag && n === 'checkout') gtag('event', 'begin_checkout');
-        var TT = { reveal: 'SubmitForm', free_slide: 'ViewContent', example_open: 'ViewContent',
+        // TikTok pixel (29 Nov): every score seen is a SubmitForm (reveal or a direct score link), so a
+        // conversion campaign can optimise for people who reach a score; Pay taps are ClickButton.
+        var TT = { reveal: 'SubmitForm', score_direct: 'SubmitForm', free_slide: 'ViewContent', example_open: 'ViewContent',
+                   lp_field_tap: 'ViewContent', lp_grid_tap: 'ViewContent', s3_pay: 'ClickButton',
                    paywall: 'AddToCart', checkout: 'InitiateCheckout' };
         if (window.ttq && TT[n]) ttq.track(TT[n]);
       } catch (e) {}

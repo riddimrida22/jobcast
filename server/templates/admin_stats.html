@@ -105,6 +105,16 @@
       <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form loaded (pay_form_ready_iab)</td><td class="num">{{ uv(['pay_form_ready_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_ready_iab']) }}</td></tr>
       <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form failed (pay_form_fail_iab)</td><td class="num">{{ uv(['pay_form_fail_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail_iab']) }}</td></tr>
     </table>
+    <h3 style="margin:22px 0 6px">By traffic source (from 29 Nov, about 23:30 UTC)</h3>
+    {% macro bysrc(g, names) -%}{% set ns = namespace(t=0) %}{% for n in names %}{% set k = 'src_' ~ g ~ '_' ~ n %}{% if ev.get(k) %}{% set ns.t = ns.t + ev[k]['visitors'] %}{% endif %}{% endfor %}{{ ns.t }}{%- endmacro %}
+    <table>
+      <tr><th>Step (unique visitors, window)</th><th class="num">TikTok</th><th class="num">Instagram</th><th class="num">Facebook</th><th class="num">Other</th></tr>
+      {% for lab, names in [('Landed', ['lp_view']), ('Picked a field or job', ['lp_field_tap','lp_grid_tap']), ('Saw a score', ['reveal','score_direct']), ('Saw the score and pay screen', ['s3_view']), ('Tapped Pay', ['s3_pay']), ('Opened the payment form', ['checkout']), ('Payment form loaded', ['pay_form_ready']), ('Payment form failed', ['pay_form_fail']), ('Paid', ['paid'])] %}
+      {% set land = {'tt': bysrc('tt', ['lp_view'])|int, 'ig': bysrc('ig', ['lp_view'])|int, 'fb': bysrc('fb', ['lp_view'])|int, 'web': bysrc('web', ['lp_view'])|int} %}
+      <tr><td>{{ lab }}</td>{% for g in ['tt', 'ig', 'fb', 'web'] %}{% set c = bysrc(g, names)|int %}{% set l = land[g] %}<td class="num">{{ c }}{% if l and lab != 'Landed' %} <span class="muted">({{ '%.1f' % (100 * c / l) }}%)</span>{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}
+    </table>
+    <p class="muted" style="font-size:12px">Source is set on a visit's first page: TikTok or Instagram or Facebook from the link tag, the referring site or the in-app browser; everything else is Other. Percentages are of that source's landings.</p>
     <h3 style="margin:22px 0 6px">Split test 1: shock intro on vs off (ended 29 Nov about 20:50 UTC; the intro now plays for everyone)</h3>
     {% macro ab(g, names) -%}{% set ns = namespace(t=0) %}{% for n in names %}{% set k = 'ab1_' ~ g ~ '_' ~ n %}{% if ev.get(k) %}{% set ns.t = ns.t + ev[k]['visitors'] %}{% endif %}{% endfor %}{{ ns.t }}{%- endmacro %}
     {% set on0 = ab('on', ['lp_view']) | int %}{% set off0 = ab('off', ['lp_view']) | int %}
