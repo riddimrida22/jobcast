@@ -246,7 +246,7 @@
   </div>
 </div>
 <p class="verdict"><strong>{{ t('seo.short', 'The short version:') }}</strong> {{ t('seo.v.pre', 'this role is') }} {{ vlvl }} {{ t('seo.v.mid', 'to automation,') }} {{ vtim }}{{ t('seo.v.suf', '. It is a sourced range, not a verdict, and the detail is below.') }}</p>
-{% from "_workforce.html" import job_numbers, ubi_card %}{{ job_numbers(r) }}{{ ubi_card(r) }}
+{% from "_workforce.html" import job_numbers, ubi_card %}{{ job_numbers(r) }}{% if not paid %}{{ ubi_card(r) }}{% endif %}
 {# The promo rail (localize CTA, trust, share, refer-a-friend) only shows for PAID users. The
    FREE score page stays the clean hook - just the score + one "see what to do" offer (-> buy).
    Students get their generic block. (funnel-score-then-sale: score = the only free thing.) #}
@@ -722,7 +722,7 @@
    or entitled user, so a free visitor's page never contains it (no client-side leak via a
    direct /jobs link or a sample chip). Free users get the clean offer in the {% else %}. #}
 {% if paid %}
-<div class="tabs" role="tablist">
+<div class="tabs" role="tablist" id="rx-tabs"{% if r.strategies %} hidden{% endif %}>
   {# Lead with the payoff: "What To Do" (the plan + the safer move / green option) is the default
      tab, not the exposure dials. See funnel-score-then-sale (green option up top). #}
   {% if r.strategies %}<button class="tab active" data-panel="p-strategy">What To Do</button>{% endif %}
@@ -1741,6 +1741,33 @@
   <p class="muted" style="margin-top:10px">Snapshot {{ r.snapshot.id }}. Full method and backtest on <a href="/methodology">How it works</a>.</p>
 </div>
 
+{% if r.strategies %}
+{# Funnel step 5 (BB, 29 Nov): the plan is the whole first screen; the geek detail waits behind one button. #}
+<div class="more-detail" id="more-detail">
+  <button type="button" class="md-btn" id="md-btn">More detail for the curious &#8250;</button>
+  <p class="md-sub">Every task scored, what drives your Level, pay and place, safer paths, and the science.</p>
+</div>
+<style>
+  .more-detail { text-align:center; margin:22px auto 6px; }
+  .md-btn { font:inherit; font-weight:800; font-size:16px; color:var(--ink); background:transparent; border:2px solid var(--line); border-radius:999px; padding:12px 24px; cursor:pointer; }
+  .md-btn:hover { border-color:var(--accent); }
+  .md-sub { margin:8px auto 0; font-size:13px; color:var(--muted); max-width:440px; }
+  #rx-tabs[hidden] { display:none; }
+</style>
+<script>
+  (function () {
+    var b = document.getElementById('md-btn'), tabs = document.getElementById('rx-tabs'), box = document.getElementById('more-detail');
+    if (!b || !tabs) return;
+    b.addEventListener('click', function () {
+      try { window.jbEv && window.jbEv('more_detail'); } catch (e) {}
+      tabs.hidden = false; if (box) box.hidden = true;
+      var ov = tabs.querySelector('.tab[data-panel="p-overview"]'); if (ov) ov.click();
+      tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  })();
+</script>
+{% endif %}
+
 {# Referral push on the paid report: refer-5-who-buy = money back + a free year (funnel-score-then-sale). #}
 <div class="paid-refer-push card" style="text-align:center;padding:22px;max-width:620px;margin:18px auto 0;background:linear-gradient(180deg,rgba(94,201,140,.10),rgba(94,201,140,.02));border-color:rgba(94,201,140,.32)">
   <b style="font-size:18px">{{ t('prp.h', 'Got value from this? Get your money back.') }}</b>
@@ -1783,10 +1810,6 @@
     .pk-k svg { width:14px; height:14px; }
     .pk-h { font-size:17px; font-weight:900; color:var(--ink); line-height:1.25; margin:0 0 10px; }
     .pk-h b { color:var(--red,#e0613f); }
-    .pk-row.pk-safe { grid-template-columns:1fr 26px; row-gap:6px; }
-    .pk-row.pk-safe .pk-n { grid-column:1 / -1; white-space:normal; line-height:1.35; font-weight:700; }
-    .pk-row.pk-safe .pk-n small { display:block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--green,#2f9e68); }
-    .pk.in-up .pk-safe { display:none; }
     .pk-sub { font-size:12.5px; color:var(--muted); line-height:1.45; margin:-4px 0 8px; }
     .pk-row { display:grid; grid-template-columns:1fr 92px 26px; gap:8px; align-items:center; padding:6px 0; border-top:1px solid var(--line); font-size:13.5px; }
     .pk-row .pk-n { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); }
@@ -1845,9 +1868,8 @@
     {% for t in pk_tasks[:4] %}{% set mx = t.max|round|int %}
     <div class="pk-row{{ ' bl' if not loop.first }}"><span class="pk-n">{{ (t.name.split(',')[0] | trim) if loop.first else 'Hidden task in your plan' }}</span><span class="pk-bar"><i class="{{ 'x' if t.exposed else 's' }}" style="width:{{ [mx, 4]|max }}%"></i></span><span class="pk-v {{ 'x' if t.exposed else 's' }}">{{ mx }}</span></div>
     {% endfor %}
-    {% if pk_tasks|length > 4 %}{% set safe_t = pk_tasks[-1] %}{% set smx = safe_t.max|round|int %}
-    <div class="pk-row pk-safe"><span class="pk-n"><small>Your safest task</small>{{ safe_t.name.split(',')[0] | trim }}</span><span class="pk-bar"><i class="s" style="width:{{ [smx, 4]|max }}%"></i></span><span class="pk-v s">{{ smx }}</span></div>
-    {% if pk_tasks|length > 5 %}<div class="pk-more">+ {{ pk_tasks|length - 5 }} more tasks, each scored, in your plan</div>{% endif %}{% endif %}
+    {# Tease only (BB, 29 Nov): the worst task is readable, the rest is in the plan. #}
+    {% if pk_tasks|length > 4 %}<div class="pk-more">+ {{ pk_tasks|length - 4 }} more tasks, each scored, in your plan</div>{% endif %}
     {% if pk and pk.green %}
     <div class="pk-green">
       <div class="pk-gk">A safer direction your skills point to</div>

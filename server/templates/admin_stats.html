@@ -92,7 +92,7 @@
       <tr><th>Step</th><th class="num">Last 24h</th><th class="num">Window</th></tr>
       <tr><td>Landed (lp_view)</td><td class="num">{{ uv(['lp_view'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_view']) }}</td></tr>
       <tr><td>Saw the shock intro (shock_view)</td><td class="num">{{ uv(['shock_view'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_view']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;tapped explore / check my job / skip</td><td class="num">{{ uv(['shock_explore'], 'visitors_24h') }} / {{ uv(['shock_go'], 'visitors_24h') }} / {{ uv(['shock_skip'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_explore']) }} / {{ uv(['shock_go']) }} / {{ uv(['shock_skip']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;watched to the end / tapped check my job / skipped</td><td class="num">{{ uv(['shock_auto'], 'visitors_24h') }} / {{ uv(['shock_go'], 'visitors_24h') }} / {{ uv(['shock_skip'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_auto']) }} / {{ uv(['shock_go']) }} / {{ uv(['shock_skip']) }}</td></tr>
       <tr><td>Picked a field or job (lp_field_tap + lp_grid_tap + lp_fun_tap)</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap']) }}</td></tr>
       <tr><td>Saw a score (reveal + score_direct)</td><td class="num">{{ uv(['reveal','score_direct'], 'visitors_24h') }}</td><td class="num">{{ uv(['reveal','score_direct']) }}</td></tr>
       <tr><td>Opened the price screen (paywall)</td><td class="num">{{ uv(['paywall'], 'visitors_24h') }}</td><td class="num">{{ uv(['paywall']) }}</td></tr>

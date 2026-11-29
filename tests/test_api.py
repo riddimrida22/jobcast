@@ -81,8 +81,10 @@ def test_home_scores_consistent_with_engine(client):
     # Headline is the DISPLAY rescale (percentile), consistent with every other surface.
     assert jane["from_score"] == round(e.display_exposure(occ))      # one consistent number
     assert jane["to_score"] < jane["from_score"]                    # the move is genuinely safer
-    m = re.search(r"Level (\d+)/10", html)
-    assert m and int(m.group(1)) == jane["from_level"]              # the page shows that level (1-10, 10=safe)
+    # The Jane button left the landing (BB funnel, 29 Nov); any Level the page still shows for her
+    # (the demo card) must match the engine.
+    for m in re.finditer(r"Jane[^<]{0,40}Level (\d+)/10", html):
+        assert int(m.group(1)) == jane["from_level"]
 
 
 def test_jane_payoff_is_safer_and_not_poorer():
@@ -470,3 +472,20 @@ def test_one_time_only_price_screen(client, monkeypatch):
     assert 'value="once"' in plans and 'value="yearly"' not in plans and 'value="monthly"' not in plans
     assert 'id="up-more-toggle"' not in html and "subOpts.hidden = false" not in html
     assert "/month" not in client.get("/help").data.decode("utf-8")
+
+
+def test_simple_funnel(client, monkeypatch):
+    # BB funnel (29 Nov): scare -> FOMO -> pay -> plan -> geek detail. Landing keeps the scare and the
+    # job picker; game/news/Jane/free-student bar are off the path; the free preview teases only.
+    home = client.get("/").data.decode("utf-8")
+    assert 'id="jd-open"' not in home and 'class="freebar"' not in home and 'href="/play"' in home
+    assert "CEO of Anthropic" not in home and 'id="sk-go"' in home and "shock_auto" in home
+    assert client.get("/play").status_code == 200 and client.get("/methodology").status_code == 200
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    paid = client.get("/jobs/" + soc).data.decode("utf-8")           # no Stripe -> paid view
+    if 'data-panel="p-strategy"' in paid:                             # a plan exists -> detail waits behind a button
+        assert 'id="md-btn"' in paid and 'id="rx-tabs" hidden' in paid
+    assert 'class="ubi-row"' not in paid
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    free = client.get("/jobs/" + soc).data.decode("utf-8")
+    assert "Your safest task" not in free and 'class="ubi-row"' in free

@@ -31,6 +31,8 @@
   .lp-grid a { background:var(--flame); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.35); box-shadow:0 4px 16px rgba(224,38,43,.32); }
   .lp-grid a:hover { background:var(--flame); filter:brightness(1.08); transform:translateY(-1px); }
   .lp-grid a:active { transform:scale(.97); }
+  .lp-small { margin:18px auto 0; font-size:13px; color:#9db0c6; text-align:center; }
+  .lp-small a { color:#c9d6e4; text-decoration:underline; }
   .lpg-fields, .lpg-jl { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
   .lpg-f { font:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
            min-height:58px; padding:8px 6px; border-radius:12px; border:0; color:#fff; font-weight:800; font-size:14.5px; line-height:1.15;
@@ -220,33 +222,12 @@
     <a href="/jobs/35-3011.00">Bartender</a>
     <a href="/jobs/11-1011.00">CEO</a>
   </div>
-  {% if jane %}
-  <div class="jd-trigger jd-hero">
-    <button type="button" class="jd-open" id="jd-open">
-      <span class="jd-pulse" aria-hidden="true"></span>
-      <span class="jd-badge" aria-hidden="true"><b class="jd-b-from">{{ jane.from_level }}</b><span class="jd-b-arrow">&#8594;</span><b class="jd-b-safe">safe</b></span>
-      <span class="jd-txt">
-        <span class="jd-ey">&#9654; Watch a 30-second example</span>
-        <span class="jd-h">Jane's job is <b>Level {{ jane.from_level }}/10</b> &mdash; see the one skill that takes her to safe &#8250;</span>
-      </span>
-    </button>
-  </div>
-  {% endif %}
-  {% from "_workforce.html" import first_in_line, ubi_card %}{{ first_in_line() }}
-  {{ ubi_card() }}
-  {% include "_guess_game.html" %}
-  {% include "_news_card.html" %}
-  <div class="lp-or"><span>{{ t('lp.or', 'or') }}</span></div>
+  {# Funnel (BB, 29 Nov): scare -> FOMO -> pay -> plan -> geek detail. The landing keeps only the
+     scare, the rubbernecking list and the job picker; the game, news and Jane moved off the path. #}
+  {% from "_workforce.html" import first_in_line %}{{ first_in_line() }}
   {# "I'm an employee" removed: typing or picking a job above IS the employee path (no
      redundant button). Student is the one distinct track. See funnel-score-then-sale. #}
-  <div class="gate-paths">
-    <a class="gate-card" href="/students/free" id="aud-student">
-      <span class="gc-ey">{{ t('stu.ey', 'Free for students') }}</span>
-      <div class="gc-h">{{ t('stu.h', "I'm a student") }}</div>
-      <div class="gc-sub">{{ t('stu.sub', 'Verify your school (.edu) email and get your full result free.') }}</div>
-    </a>
-  </div>
-  <div class="gate-skip" style="margin-top:16px"><a href="#" class="js-intro-open">{{ t('intro.open', 'New to this? Watch the 30-second intro &#8250;') }}</a></div>
+  <p class="lp-small"><a href="/students/free" id="aud-student">{{ t('stu.h', "I'm a student") }}: {{ t('stu.ey', 'Free for students') }}</a> &middot; <a href="/play">Play: guess the Level</a> &middot; <a href="/methodology">How we score jobs</a></p>
 </div>
 <style>
   .jd-trigger { width:min(92vw,520px); margin:16px auto 0; }
