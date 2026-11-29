@@ -1,0 +1,3 @@
+tornado.mp4 / tornado.jpg: "Footage of tornado" by Coverr, Pexels video 853833
+https://www.pexels.com/video/footage-of-tornado-853833/  (Pexels License: free to use, attribution not required, modification allowed)
+Re-encoded to 960px H.264, no audio, for web.
