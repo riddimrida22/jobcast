@@ -2150,6 +2150,9 @@
   var ov = document.getElementById('reveal');
   if (!ov) return;
   var flag; try { flag = sessionStorage.getItem('jb_reveal'); } catch (e) {}
+  // Every score seen is counted: 'reveal' for the guided flow (below), 'score_direct' for a page
+  // opened straight from a link, search result or ad deep link (no reveal animation).
+  if (flag !== '1') { try { window.jbEv && window.jbEv('score_direct'); } catch (e) {} }
   var data = {}; try { data = JSON.parse(document.getElementById('reveal-data').textContent) || {}; } catch (e) {}
   var exp = Math.round(+data.exposure || 0);
   var lvl = Math.round(+data.level || 0);  // resilience LEVEL 1-10 (10 = safe, 1 = extinct); HIGH is GOOD

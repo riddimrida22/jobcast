@@ -83,6 +83,33 @@
     </table>
     {% else %}<div class="empty">No job searches recorded yet.</div>{% endif %}
 
+    {# Funnel: the key steps as unique visitors (a visitor id rotates daily, so these are
+       visitor-days), then every event with no row limit. #}
+    {% set ev = {} %}{% for e in s.events or [] %}{% set _ = ev.update({e.name: e}) %}{% endfor %}
+    {% macro uv(names, key='visitors') -%}{% set ns = namespace(t=0) %}{% for n in names %}{% if ev.get(n) %}{% set ns.t = ns.t + ev[n][key] %}{% endif %}{% endfor %}{{ ns.t }}{%- endmacro %}
+    <h2>Funnel (unique visitors)</h2>
+    <table>
+      <tr><th>Step</th><th class="num">Last 24h</th><th class="num">Window</th></tr>
+      <tr><td>Landed (lp_view)</td><td class="num">{{ uv(['lp_view'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_view']) }}</td></tr>
+      <tr><td>Saw the shock intro (shock_view)</td><td class="num">{{ uv(['shock_view'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_view']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;tapped explore / check my job / skip</td><td class="num">{{ uv(['shock_explore'], 'visitors_24h') }} / {{ uv(['shock_go'], 'visitors_24h') }} / {{ uv(['shock_skip'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_explore']) }} / {{ uv(['shock_go']) }} / {{ uv(['shock_skip']) }}</td></tr>
+      <tr><td>Picked a field or job (lp_field_tap + lp_grid_tap + lp_fun_tap)</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap']) }}</td></tr>
+      <tr><td>Saw a score (reveal + score_direct)</td><td class="num">{{ uv(['reveal','score_direct'], 'visitors_24h') }}</td><td class="num">{{ uv(['reveal','score_direct']) }}</td></tr>
+      <tr><td>Opened the price screen (paywall)</td><td class="num">{{ uv(['paywall'], 'visitors_24h') }}</td><td class="num">{{ uv(['paywall']) }}</td></tr>
+      <tr><td>Started checkout (checkout)</td><td class="num">{{ uv(['checkout'], 'visitors_24h') }}</td><td class="num">{{ uv(['checkout']) }}</td></tr>
+    </table>
+    <p class="muted" style="font-size:12px">Visitor ids rotate daily, so window figures are visitor-days. Paid orders: see /admin/checkouts.</p>
+
+    <h2>All funnel events</h2>
+    {% if s.events %}
+    <table>
+      <tr><th>Event</th><th class="num">Visitors 24h</th><th class="num">Visitors</th><th class="num">Count</th></tr>
+      {% for e in s.events %}
+      <tr><td>{{ e.name }}</td><td class="num">{{ e.visitors_24h }}</td><td class="num">{{ "{:,}".format(e.visitors) }}</td><td class="num">{{ "{:,}".format(e.views) }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty">No events recorded yet.</div>{% endif %}
+
     <h2>Top pages</h2>
     {% if s.top_paths %}
     <table>
