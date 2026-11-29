@@ -89,6 +89,7 @@
   .wf-q { font-size:clamp(22px,6vw,28px); font-weight:900; color:var(--ink); margin:6px 0 4px; }
   .wf-cta { font-size:15px; color:var(--ink); line-height:1.45; margin:14px 0 8px; text-align:center; }
   .wf-go { display:block; margin:0 auto; font-weight:900; color:#2a1708; background:linear-gradient(180deg,var(--accent),#e8863a); border:0; border-radius:999px; padding:13px 28px; font-size:16px; cursor:pointer; }
+  .wf-geek { color:var(--ink); font-weight:800; text-decoration:underline; white-space:nowrap; }
   .wf-foot { font-size:11.5px; color:var(--muted); line-height:1.45; margin:10px 0 0; }
   @media (max-width:420px) { .wf-split { flex-direction:column; align-items:stretch; } .wf-split .wf-donut { margin:0 auto; } }
 </style>
@@ -154,7 +155,7 @@
   </script>
   <p class="wf-cta"><b>Is your job on the list?</b> Check it while you still have time to do something about it.</p>
   <button type="button" class="wf-go" onclick="try{window.jbEv&&window.jbEv('fil_cta')}catch(e){}; var f=document.getElementById('lp-q')||document.getElementById('title-search'); if(f){f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){try{f.focus();}catch(e){}},450);}">Find out free, before it&#39;s too late &#8250;</button>
-  <p class="wf-foot">Sources: BLS Employment Projections (to 2035) and BLS employment counts (May 2025). Highly exposed = Level 1 to 3 on our scale. Footage: Coverr on Pexels.</p>
+  <p class="wf-foot">Sources: BLS Employment Projections (to 2035) and BLS employment counts (May 2025). Highly exposed = Level 1 to 3 on our scale. Footage: Coverr on Pexels. <a class="wf-geek" href="/methodology">How we calculate this &#8250;</a></p>
 </section>
 {% endif %}
 {%- endmacro %}
@@ -170,6 +171,7 @@
 {% set bandn = wf.bands.low if lvl <= 3 else (wf.bands.mid if lvl <= 6 else wf.bands.high) %}
 <section class="wf-card" style="width:100%;margin:14px 0 0" aria-label="How many people do this job">
   <p class="wf-k" style="color:var(--muted)">The people behind this score</p>
+  {% set cw = checks_this_week(r.occupation.soc) %}{% if cw >= 3 %}<p class="wf-sub" style="margin:0 0 6px"><b style="color:var(--alarm,#e0262b)">{{ cw }} people</b> checked this job on JobBreak in the last 7 days.</p>{% endif %}
   {% if jp %}
   <h2 class="wf-h"><b style="color:var(--ink)">{{ jp.emp | ppl }}</b> people {{ 'work in this BLS job group' if jp.shared else 'do this job' }} in the US: {{ '%.1f' % jp.share if jp.share >= 0.1 else '%.2f' % jp.share }}% of all US jobs.</h2>
   {% if jp.proj is not none %}
@@ -186,7 +188,7 @@
     </ul>
   </div>
   <p class="wf-sub" style="margin:0">This job is in the <b>{{ band }}</b> slice, with {{ bandn | ppl }} US workers.</p>
-  <p class="wf-foot">Sources: BLS employment counts (May 2025) and BLS Employment Projections (to 2035), across the {{ wf.total | ppl }} jobs in the occupations we score.</p>
+  <p class="wf-foot">Sources: BLS employment counts (May 2025) and BLS Employment Projections (to 2035), across the {{ wf.total | ppl }} jobs in the occupations we score. <a class="wf-geek" href="/methodology">How we calculate this &#8250;</a></p>
 </section>
 {% endif %}
 {%- endmacro %}
@@ -213,6 +215,6 @@
   <p class="wf-sub" style="margin:0">Could you pay your rent, car and groceries on that?</p>
   {% endif %}
   {% if not r %}<button type="button" class="wf-go" onclick="try{window.jbEv&&window.jbEv('ubi_cta')}catch(e){}; var f=document.getElementById('lp-q'); if(f){f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){try{f.focus();}catch(e){}},450);}">Check my job before it&#39;s too late &#8250;</button>{% endif %}
-  <p class="wf-foot">Sources: Fox Business and CNN on Musk at VivaTech (23 May 2024); NPR and Bloomberg on the OpenResearch study (July 2024); BLS median wage (May 2025).</p>
+  <p class="wf-foot">Sources: Fox Business and CNN on Musk at VivaTech (23 May 2024); NPR and Bloomberg on the OpenResearch study (July 2024); BLS median wage (May 2025). <a class="wf-geek" href="/methodology">How we calculate this &#8250;</a></p>
 </section>
 {%- endmacro %}

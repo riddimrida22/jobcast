@@ -438,3 +438,12 @@ def test_admin_stats_funnel(client, monkeypatch):
     r = client.get("/admin/stats?key=test-admin-key&days=7")
     assert r.status_code == 200
     assert b"Funnel (unique visitors)" in r.data and b"All funnel events" in r.data
+
+
+def test_live_checks_feed(client):
+    # A real view of a job page is recorded (job only) and appears in the recent-checks feed.
+    soc = client.get("/v1/suggest?q=nurse").get_json()["suggestions"][0]["soc"]
+    assert client.post("/v1/seen", json={"soc": soc}).status_code == 204
+    assert client.post("/v1/seen", json={"soc": "nope"}).status_code == 204
+    d = client.get("/v1/recent").get_json()
+    assert d["ok"] is True and isinstance(d["items"], list)

@@ -201,3 +201,29 @@ def summary(days: int = 30) -> Dict[str, Any]:
         z = {"views": 0, "visitors": 0}
         return {"days": days, "today": z, "last7": z, "window": z, "all_time": z,
                 "by_day": [], "top_paths": [], "top_refs": [], "events": []}
+
+
+def recent_checks(hours: int = 24, limit: int = 12) -> List[Dict[str, Any]]:
+    """The most recent distinct jobs people checked (job facts only, no personal data), newest
+    first, within the last `hours`. Feeds the honest 'someone just checked' ticker."""
+    try:
+        cutoff = int(time.time()) - hours * 3600
+        with _conn() as conn:
+            rows = conn.execute(
+                "SELECT soc, title, MAX(ts) ts FROM assessments WHERE ts>=? AND soc<>'' "
+                "GROUP BY soc ORDER BY ts DESC LIMIT ?", (cutoff, limit)).fetchall()
+        return [{"soc": r["soc"], "title": r["title"], "ts": r["ts"]} for r in rows]
+    except Exception as e:
+        print(f"[analytics] recent_checks failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+        return []
+
+
+def checks_for(soc: str, days: int = 7) -> int:
+    """How many times this job was checked in the last `days` days."""
+    try:
+        cutoff = int(time.time()) - days * 86400
+        with _conn() as conn:
+            row = conn.execute("SELECT COUNT(*) n FROM assessments WHERE ts>=? AND soc=?", (cutoff, soc)).fetchone()
+        return int(row["n"] or 0)
+    except Exception:
+        return 0
