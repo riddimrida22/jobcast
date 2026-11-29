@@ -150,7 +150,8 @@
     </button>
   </div>
   {% endif %}
-  {% from "_workforce.html" import first_in_line %}{{ first_in_line() }}
+  {% from "_workforce.html" import first_in_line, ubi_card %}{{ first_in_line() }}
+  {{ ubi_card() }}
   {% include "_guess_game.html" %}
   {% include "_news_card.html" %}
   <div class="lp-or"><span>{{ t('lp.or', 'or') }}</span></div>

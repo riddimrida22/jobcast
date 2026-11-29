@@ -242,7 +242,7 @@
   </div>
 </div>
 <p class="verdict"><strong>{{ t('seo.short', 'The short version:') }}</strong> {{ t('seo.v.pre', 'this role is') }} {{ vlvl }} {{ t('seo.v.mid', 'to automation,') }} {{ vtim }}{{ t('seo.v.suf', '. It is a sourced range, not a verdict, and the detail is below.') }}</p>
-{% from "_workforce.html" import job_numbers %}{{ job_numbers(r) }}
+{% from "_workforce.html" import job_numbers, ubi_card %}{{ job_numbers(r) }}{{ ubi_card(r) }}
 {# The promo rail (localize CTA, trust, share, refer-a-friend) only shows for PAID users. The
    FREE score page stays the clean hook - just the score + one "see what to do" offer (-> buy).
    Students get their generic block. (funnel-score-then-sale: score = the only free thing.) #}
@@ -1848,6 +1848,7 @@
   </script>
   {% endif %}
   <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown, a 2-minute skills test that matches you to safer jobs near yours, your safer direction, the timeline and the step-by-step plan.') }} {% if offer().active %}Intro offer: {{ offer().price }} one time (normally {{ offer().regular }}), until {{ offer().ends_label }}.{% else %}{{ t('fo.price', 'One-time $4.99.') }}{% endif %}</p>
+  {% if offer().active %}<p class="fo-intro" style="margin:-8px auto 12px;max-width:470px;font-size:15.5px;font-weight:800;line-height:1.45;color:var(--ink)">Take advantage of the {{ offer().price }} intro price to get a start on future-proofing your livelihood, <span style="color:var(--alarm,#e0262b)">for you and your family</span>.</p>{% endif %}
   <p class="fo-fomo" style="margin:-6px auto 14px;font-size:14.5px;color:var(--ink)">Others are already checking their jobs. <b>Don&#39;t get left behind.</b></p>
   <button type="button" class="fo-cta" onclick="if(window.jbOpenPaywall){window.jbOpenPaywall();}" style="background:var(--accent);color:#2a1708;border:none;border-radius:999px;padding:15px 34px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 24px rgba(243,163,95,.32)">{{ t('fo.cta', 'See what to do') }} &rsaquo;</button>
   <div style="margin-top:14px"><a href="#" onclick="event.preventDefault(); var u=location.href; if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u); this.textContent='Link copied';}" style="color:var(--muted);font-size:13px;text-decoration:none">{{ t('fo.share', 'Share my result') }}</a></div>

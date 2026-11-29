@@ -69,6 +69,16 @@
     100%{ transform:translate(-50%,-186px) rotate(-430deg) scale(.15); opacity:0 } }
   @media (prefers-reduced-motion: reduce) { #first-in-line { animation:none; } .tdo-funnel i, .tdo-job { animation:none; }
     .tdo-job { opacity:1; position:static; display:inline-block; margin:3px; transform:none; } .tdo { height:auto; padding-top:190px; } }
+  .ubi { border:2px solid rgba(224,38,43,.4); }
+  .ubi .wf-k { color:var(--alarm,#e0262b); }
+  .ubi .wf-h b { background:var(--flame,#e0262b); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .ubi-q { font-size:15px; font-style:italic; color:var(--ink); line-height:1.45; margin:0 0 8px; padding-left:10px; border-left:3px solid var(--alarm,#e0262b); }
+  .ubi-bars { margin:6px 0 0; }
+  .ubi-row { display:grid; grid-template-columns:1fr 1.1fr auto; gap:8px; align-items:center; font-size:13px; padding:4px 0; color:var(--ink); }
+  .ubi-bar { height:12px; border-radius:6px; background:rgba(127,127,127,.15); overflow:hidden; }
+  .ubi-bar i { display:block; height:100%; border-radius:6px; }
+  .ubi-bar i.now { background:linear-gradient(90deg,#8fd9bd,#3fb27f); } .ubi-bar i.ubi { background:var(--flame,#e0262b); }
+  .ubi .wf-go { margin-top:12px; }
   .wf-blast { font-size:clamp(46px,13vw,72px); font-weight:900; line-height:.95; letter-spacing:-.02em; background:var(--flame,#e0262b); -webkit-background-clip:text; background-clip:text; color:transparent; margin:2px 0 4px; }
   .wf-q { font-size:clamp(22px,6vw,28px); font-weight:900; color:var(--ink); margin:6px 0 4px; }
   .wf-cta { font-size:15px; color:var(--ink); line-height:1.45; margin:14px 0 8px; text-align:center; }
@@ -148,4 +158,30 @@
   <p class="wf-foot">Sources: BLS employment counts (May 2025) and BLS Employment Projections (to 2035), across the {{ wf.total | ppl }} jobs in the occupations we score.</p>
 </section>
 {% endif %}
+{%- endmacro %}
+
+{% macro ubi_card(r=None) -%}
+{# "Could you live on UBI?" Quotes and figures are sourced: Elon Musk at VivaTech, 23 May 2024
+   (Fox Business, CNN); OpenResearch trial co-funded by Sam Altman, $1,000/month for 3 years
+   (NPR, Bloomberg, July 2024). With r: compares that to the job's real BLS median wage. #}
+{% set wage = (r.wages.occupation_median_wage if r and r.wages else None) %}
+{% set usd = (not r) or (r.currency and r.currency.symbol == '$') %}
+<section class="wf-card ubi" {% if r %}style="width:100%;margin:14px 0 0"{% endif %} aria-label="Could you live on universal basic income?">
+  <p class="wf-k">When the AI wave hits</p>
+  <h2 class="wf-h">Do you think <b>UBI</b> will be enough for you to live on?</h2>
+  <p class="ubi-q">&ldquo;Probably none of us will have a job.&rdquo; &mdash; Elon Musk, who says a &ldquo;universal high income&rdquo; will be needed (VivaTech, May 2024).</p>
+  <p class="wf-sub">The biggest US basic-income trial, co-funded by OpenAI&#39;s Sam Altman, paid <b>$1,000 a month</b>: $12,000 a year.</p>
+  {% if wage and usd %}
+  {% set mx = [wage, 12000] | max %}
+  <div class="ubi-bars">
+    <div class="ubi-row"><span>Your job today (BLS median)</span><div class="ubi-bar"><i class="now" style="width:{{ (100 * wage / mx) | round(1) }}%"></i></div><b>${{ '{:,.0f}'.format(wage) }}</b></div>
+    <div class="ubi-row"><span>Basic income trial</span><div class="ubi-bar"><i class="ubi" style="width:{{ (100 * 12000 / mx) | round(1) }}%"></i></div><b>$12,000</b></div>
+  </div>
+  {% if wage > 12000 %}<p class="wf-sub" style="margin:8px 0 0">That is a <b style="color:var(--alarm,#e0262b)">{{ (100 * (wage - 12000) / wage) | round | int }}% pay cut</b>. Could you live on it?</p>{% endif %}
+  {% else %}
+  <p class="wf-sub" style="margin:0">Could you pay your rent, car and groceries on that?</p>
+  {% endif %}
+  {% if not r %}<button type="button" class="wf-go" onclick="try{window.jbEv&&window.jbEv('ubi_cta')}catch(e){}; var f=document.getElementById('lp-q'); if(f){f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){try{f.focus();}catch(e){}},450);}">Check my job before it&#39;s too late &#8250;</button>{% endif %}
+  <p class="wf-foot">Sources: Fox Business and CNN on Musk at VivaTech (23 May 2024); NPR and Bloomberg on the OpenResearch study (July 2024); BLS median wage (May 2025).</p>
+</section>
 {%- endmacro %}
