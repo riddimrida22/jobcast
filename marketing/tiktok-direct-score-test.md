@@ -36,3 +36,18 @@ On /admin/stats, "By traffic source": TikTok landings, saw a score, saw the scor
 tapped Pay, payment form loaded, paid. In Ads Manager: cost per Submit form (= cost per score seen).
 Win: cost per score seen under about $0.25 and at least some Pay taps. If scores are cheap but
 nobody pays, the next step is the pay screen (refund guarantee, Bertrand's call).
+
+## As built (29 Nov 2026, about 23:55 UTC)
+- The current campaign could not go below $40 a day (TikTok minimum while it runs), so Bertrand chose to
+  add the new campaign at $20 a day on top: $60 a day in total for now.
+- This ad account has no TikTok pixel (the site's pixel belongs to the old, locked account), and making one
+  needs a phone verification only Bertrand can do. So the test runs as a Traffic campaign optimising
+  landing page views: "JobBreak - Direct score - Traffic v1". A Sales (conversion) draft is saved,
+  unpublished, for when a pixel exists.
+- Ad group "US 18+ - direct to score - 3 jobs": US, 18+, TikTok placement only, $20 a day, running
+  continuously. Three ads as in the table above, each with the Danielle, John and Olivia videos, CTA
+  "Learn more" only, TikTok's auto-added and auto-generated creatives off, translate/dub and music refresh
+  off.
+- TikTok auto-filled "selling points" (Limited Time Offer, Best Price Guarantee, 5-Star Reviews, Fast and
+  Free Shipping and others). None is true for JobBreak; all were removed before publishing. Check for this
+  on every new ad.
