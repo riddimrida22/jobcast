@@ -105,6 +105,65 @@
   @media (prefers-reduced-motion:reduce){ .hud-row{animation:none;} .hud-strip{overflow-x:auto;} .lp-search::after{animation:none;opacity:0;} }
 </style>
 {% include "_shock.html" %}
+{# Live feed of jobs people REALLY checked in the last 24h (from /v1/recent: job facts only, no
+   personal data). Rubbernecking + honest FOMO; one tap opens that job's score. #}
+<div class="lc" id="lc" hidden>
+  <button type="button" class="lc-x" id="lc-x" aria-label="Hide">&times;</button>
+  <a class="lc-body" id="lc-body" href="#"></a>
+</div>
+<style>
+  .lc { position:fixed; left:12px; bottom:14px; z-index:1500; max-width:min(92vw,360px); background:rgba(14,22,36,.96); color:#fff;
+        border:1px solid rgba(255,90,60,.55); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.45); padding:10px 34px 10px 12px;
+        font-size:13.5px; line-height:1.35; animation:lc-in .35s ease both; }
+  .lc[hidden] { display:none; }
+  .lc.swap { animation:lc-swap .4s ease both; }
+  @keyframes lc-in { from{ opacity:0; transform:translateY(16px) } to{ opacity:1; transform:none } }
+  @keyframes lc-swap { 0%{ opacity:0; transform:translateX(-10px) } 100%{ opacity:1; transform:none } }
+  .lc-body { color:#fff; text-decoration:none; display:block; }
+  .lc-body b { color:#ffd27a; }
+  .lc-lv { display:inline-block; min-width:22px; text-align:center; border-radius:6px; padding:0 5px; font-weight:900; margin:0 2px; }
+  .lc-t { display:block; font-size:11.5px; color:#9db0c6; margin-top:2px; }
+  .lc-x { position:absolute; top:4px; right:6px; background:none; border:0; color:#9db0c6; font-size:18px; cursor:pointer; line-height:1; padding:4px; }
+  @media (prefers-reduced-motion: reduce) { .lc, .lc.swap { animation:none; } }
+</style>
+<script>
+(function () {
+  var box = document.getElementById('lc'), body = document.getElementById('lc-body');
+  if (!box || !window.fetch) return;
+  var off; try { off = sessionStorage.getItem('jb_lc_off'); } catch (e) {}
+  if (off) return;
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ago(m) { return m < 60 ? m + ' min ago' : (m < 120 ? '1 hour ago' : Math.floor(m / 60) + ' hours ago'); }
+  function col(l) { return l <= 3 ? '#e0262b' : (l <= 6 ? '#d9a13a' : '#3fb27f'); }
+  var items = [], i = 0, timer = null;
+  function paint() {
+    var it = items[i % items.length]; i++;
+    body.setAttribute('href', '/jobs/' + it.soc); body.setAttribute('data-soc', it.soc);
+    body.innerHTML = (it.mins < 60 ? 'Someone just checked' : 'Someone checked') + ' <b>' + esc(it.title) + '</b>: <span class="lc-lv" style="background:' + col(it.level) + '">' + it.level + '</span> of 10'
+      + '<span class="lc-t">' + ago(it.mins) + ' &middot; tap to see why</span>';
+    box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
+  }
+  function start() {
+    var sh = document.getElementById('shock');
+    if (sh && !sh.hidden) { setTimeout(start, 1500); return; }   // never on top of the intro
+    box.hidden = false; paint();
+    if (items.length > 1) timer = setInterval(paint, 5000);
+    try { window.jbEv && window.jbEv('lc_view'); } catch (e) {}
+  }
+  body.addEventListener('click', function (e) {
+    e.preventDefault();
+    try { window.jbEv && window.jbEv('lc_tap'); sessionStorage.setItem('jb_reveal', '1'); sessionStorage.setItem('jb_aud', 'emp'); } catch (x) {}
+    location.href = body.getAttribute('href');
+  });
+  document.getElementById('lc-x').addEventListener('click', function () {
+    box.hidden = true; clearInterval(timer); try { sessionStorage.setItem('jb_lc_off', '1'); } catch (e) {}
+  });
+  fetch('/v1/recent').then(function (r) { return r.json(); }).then(function (d) {
+    items = (d && d.items) || [];
+    if (items.length) setTimeout(start, 3500);
+  }).catch(function () {});
+})();
+</script>
 <div class="gate" id="gate-aud" role="dialog" aria-label="Welcome to JobBreak">
   {% include "_controls.html" %}
   {% if signals and signals['items'] %}
