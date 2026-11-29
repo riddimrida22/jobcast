@@ -108,7 +108,7 @@
   {% set wfl = workforce() %}
   {% if wfl.first_people and 'Type your job' in gsub %}
   {# The rubbernecking hook: the real, sourced number of people in exposed AND shrinking jobs, then the question. #}
-  <p class="gate-sub gate-blast"><a href="#first-in-line" onclick="try{window.jbEv&&window.jbEv('blast_tap')}catch(e){}"><b>{{ wfl.first_people | ppl }}</b> Americans work in jobs that are highly exposed to AI and already shrinking (BLS).</a> <b class="gb-q">Are you one of them? Find out before it&#39;s too late.</b> Type your job for your Level, 1 to 10 (10 = safe).</p>
+  <p class="gate-sub gate-blast"><a href="#first-in-line" onclick="try{window.jbEv&&window.jbEv('blast_tap')}catch(e){}"><b>{{ wfl.first_people | ppl }}</b> Americans work in jobs that are highly exposed to AI and already shrinking (BLS).</a> <b class="gb-q">Is your job or career one of them? Find out before it&#39;s too late.</b> Type your job for your Level, 1 to 10 (10 = safe).</p>
   {% else %}
   <p class="gate-sub">{{ gsub }}</p>
   {% endif %}

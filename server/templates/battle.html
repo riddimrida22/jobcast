@@ -78,7 +78,7 @@
       <div class="bt-name">{{ f.label }}</div>
       <div class="bt-lv" style="color:{{ '#4fb58a' if f.level >= 8 else ('#d9a13a' if f.level >= 5 else '#e0613f') }}"><span class="bt-num">0</span><small>/10</small></div>
       <div class="bt-pct">Safer than {{ f.safer_pct }}% of jobs</div>
-      {% if f.people %}<div class="bt-pct"><b>{{ f.people.emp | ppl }}</b> people do this job{% if f.people.proj is not none and f.people.proj < 0 %}; BLS: {{ '%.0f' % (-f.people.proj) if f.people.proj <= -1 else '%.1f' % (-f.people.proj) }}% gone by 2035{% endif %}</div>{% endif %}
+      {% if f.people %}<div class="bt-pct"><b>{{ f.people.emp | ppl }}</b> people do this job{% if f.people.proj is not none and f.people.proj < 0 %}; BLS: {{ '%.0f' % (-f.people.proj) if f.people.proj <= -1 else '%.1f' % (-f.people.proj) }}% of these jobs gone by 2035{% endif %}</div>{% endif %}
       <a class="bt-why" href="/jobs/{{ f.soc }}">See why &#8250;</a>
     </div>
     {% endfor %}
