@@ -37,6 +37,7 @@
 </div>
 {% if ok %}
 <script>try { window.jbEv && window.jbEv('paid'); } catch (e) {}</script>
+<script>setTimeout(function () { location.href = '/plan'; }, 1800);   // screen 5: the reward comes next</script>
 <script>
 // Fire the purchase conversion to the ad platforms (only when their tags are loaded).
 (function () {
