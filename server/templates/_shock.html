@@ -19,6 +19,11 @@
     <div class="sk-txt">Americans work in jobs that are highly exposed to AI and already shrinking.</div>
   </div>
   {% endif %}
+  <div class="sk-frame" data-f="ai" data-ms="1800">
+    <div class="sk-src">Challenger, Gray and Christmas, 2025</div>
+    <div class="sk-big">54,836</div>
+    <div class="sk-txt">US job cuts in 2025 that employers blamed on AI.</div>
+  </div>
   {% for j in wfs.goners[:2] %}
   <div class="sk-frame sk-gone" data-f="g{{ loop.index }}" data-ms="1500">
     <div class="sk-src">Jobs and careers disappearing first</div>
@@ -34,7 +39,7 @@
     <button type="button" class="sk-go" id="sk-go">Check my job &#8250;</button>
   </div>
   <button type="button" class="sk-x" id="sk-skip" aria-label="Skip the intro">Skip &#8250;</button>
-  <p class="sk-foot">Footage: Coverr on Pexels. Sources: Frey and Osborne, Oxford (2013); BLS employment (May 2025) and projections to 2035. Level = our 1 to 10 scale. <a href="/methodology" onclick="event.stopPropagation()" style="color:#ffb199">How we calculate this &#8250;</a></p>
+  <p class="sk-foot">Footage: Coverr on Pexels. Sources: Frey and Osborne, Oxford (2013); Challenger, Gray and Christmas (2025); BLS employment (May 2025) and projections to 2035. Level = our 1 to 10 scale. <a href="/methodology" onclick="event.stopPropagation()" style="color:#ffb199">How we calculate this &#8250;</a></p>
 </div>
 <style>
   .shock { position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; text-align:center;
@@ -98,7 +103,7 @@
     clearTimeout(timer);
     var ms = +(frames[i].getAttribute('data-ms') || 1800);
     if (i < frames.length - 1) timer = setTimeout(function () { show(i + 1); }, ms);
-    else timer = setTimeout(function () { close('auto'); }, ms);   // about 6.7s in all, then the job picker
+    else timer = setTimeout(function () { close('auto'); }, ms);   // about 8.5s in all, then the job picker
   }
   function close(go) {
     if (done) return; done = true; clearTimeout(timer);

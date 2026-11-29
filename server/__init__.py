@@ -1570,6 +1570,60 @@ def create_app() -> Flask:
                 _ex_cache["v"] = {}
         return _ex_cache["v"]
 
+    def findings():
+        """Headline findings that flash on the landing and job pages (BB, 29 Nov). Each one is a
+        sourced fact: numbers come from analysis/exploratory.json (our own runs on SEC, Census and
+        10-K data) or from a named report. Never add one without a source and URL."""
+        ex = _exploratory()
+        out = [{"big": "54,836", "text": "US job cuts employers blamed on AI in 2025",
+                "src": "Challenger, Gray and Christmas, 2025 year-end report",
+                "url": "https://www.challengergray.com/blog/2025-year-end-challenger-report-highest-q4-layoffs-since-2008-lowest-ytd-hiring-since-2010/"}]
+        hc = (ex.get("headcounts") or {})
+        if hc.get("companies"):
+            out.append({"big": "{:,}".format(hc["total_fewer_than_peak"]),
+                        "text": "fewer jobs at {} big US employers since their peak".format(hc["n_down_from_peak"]),
+                        "src": "Company 10-K annual reports, SEC EDGAR", "url": "/how"})
+            intel = next((x for x in hc["companies"] if x["ticker"] == "INTC"), None)
+            if intel:
+                out.append({"big": "{:.0f}%".format(intel["change_pct"]),
+                            "text": "Intel's workforce: {:,} ({}) to {:,} ({})".format(intel["peak"], intel["peak_fy"], intel["latest"], intel["latest_fy"]),
+                            "src": "Intel 10-K annual reports, SEC EDGAR",
+                            "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm"})
+        out.append({"big": "41%", "text": "of Microsoft's May 2025 Washington layoffs were software engineers",
+                    "src": "Microsoft WARN filing, reported by GeekWire",
+                    "url": "https://www.geekwire.com/2025/microsoft-will-cut-nearly-2000-jobs-in-washington-state-as-part-of-broader-layoffs/"})
+        out.append({"big": "4,000", "text": "Salesforce customer-support jobs cut as AI agents took over",
+                    "src": "Salesforce CEO, via NBC News, Sept 2025",
+                    "url": "https://www.nbcnews.com/business/business-news/salesforce-ceo-confirms-4000-layoffs-need-less-heads-ai-rcna228703"})
+        se = ex.get("sec") or {}
+        if se.get("fold_change_2023_on"):
+            out.append({"big": "{}x".format(se["fold_change_2023_on"]), "text": "more SEC filings pairing AI with layoffs since 2023",
+                        "src": "SEC EDGAR full-text search of 10-K, 10-Q and 8-K filings", "url": "/how"})
+        out.append({"big": "-19%", "text": "employment for 22 to 25 year-olds in the most AI-exposed jobs",
+                    "src": "Stanford Digital Economy Lab, relative to less-exposed jobs",
+                    "url": "https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine/"})
+        ce = ex.get("census") or {}
+        if ce.get("workers_in_level_1_3_k"):
+            out.append({"big": "{:.1f}M".format(ce["workers_in_level_1_3_k"] / 1000.0), "text": "US workers are in jobs at Level 1 to 3",
+                        "src": "US Census Bureau Current Population Survey, scored by JobBreak", "url": "/how"})
+        return out
+
+    SITE_SOURCES = [
+        ("BLS Occupational Employment and Wage Statistics", "https://www.bls.gov/oes/"),
+        ("BLS Employment Projections", "https://www.bls.gov/emp/"),
+        ("US Census Bureau / BLS Current Population Survey", "https://www.bls.gov/cps/cpsaat11.htm"),
+        ("O*NET (US Department of Labor)", "https://www.onetonline.org/"),
+        ("SEC EDGAR filings", "https://www.sec.gov/edgar/search/"),
+        ("Eloundou et al., Science 2024", "https://github.com/openai/GPTs-are-GPTs"),
+        ("Frey and Osborne, Oxford", "https://doi.org/10.1016/j.techfore.2016.08.019"),
+        ("Felten, Raj and Seamans AIOE", "https://github.com/AIOE-Data/AIOE"),
+        ("Challenger, Gray and Christmas", "https://www.challengergray.com/"),
+        ("Stanford Digital Economy Lab", "https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine/"),
+        ("State WARN notices", "https://esd.wa.gov/about-employees/WARN"),
+    ]
+    app.jinja_env.globals["findings"] = findings
+    app.jinja_env.globals["site_sources"] = SITE_SOURCES
+
     @app.get("/how")
     def how():
         """The flashy 'how we do it' page (BB, 29 Nov). Numbers come from the live calibration record."""

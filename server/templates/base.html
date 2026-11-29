@@ -1618,9 +1618,11 @@
       });
     })();
     </script>
+    <style>.src-foot { font-size:11.5px; line-height:1.6; margin:0 0 10px; opacity:.9; } .src-foot a { color:inherit; }</style>
     <footer>
+      <div class="src-foot"><b>Sources:</b> {% for n, u in site_sources %}<a href="{{ u }}" rel="noopener" target="_blank">{{ n }}</a>{{ ' &middot; ' | safe if not loop.last }}{% endfor %}. <a href="/how">How we do it &#8250;</a></div>
       JobBreak {{ version }}. Results are probability ranges, not verdicts.
-      Sources on the <a href="/methodology">How it works</a> page.<br>
+      Method and every source on the <a href="/how">How we do it</a> and <a href="/methodology">technical</a> pages.<br>
       <a href="/help">Help</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; Informational career guidance only &mdash; not a job offer, recruitment, placement, or a guarantee of employment or results. Estimates only, not career, financial, legal, or professional advice. May be inaccurate; do not rely on it as the sole basis for a decision.
     </footer>
   </div>
