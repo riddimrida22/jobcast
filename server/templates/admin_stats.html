@@ -99,7 +99,7 @@
       <tr><td>Opened the price screen (paywall)</td><td class="num">{{ uv(['paywall'], 'visitors_24h') }}</td><td class="num">{{ uv(['paywall']) }}</td></tr>
       <tr><td>Started checkout (checkout)</td><td class="num">{{ uv(['checkout'], 'visitors_24h') }}</td><td class="num">{{ uv(['checkout']) }}</td></tr>
     </table>
-    <h3 style="margin:22px 0 6px">Split test 1: shock intro on vs off (each visitor keeps one version)</h3>
+    <h3 style="margin:22px 0 6px">Split test 1: shock intro on vs off (ended 29 Nov about 20:50 UTC; the intro now plays for everyone)</h3>
     {% macro ab(g, names) -%}{% set ns = namespace(t=0) %}{% for n in names %}{% set k = 'ab1_' ~ g ~ '_' ~ n %}{% if ev.get(k) %}{% set ns.t = ns.t + ev[k]['visitors'] %}{% endif %}{% endfor %}{{ ns.t }}{%- endmacro %}
     {% set on0 = ab('on', ['lp_view']) | int %}{% set off0 = ab('off', ['lp_view']) | int %}
     <table>

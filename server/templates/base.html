@@ -1493,14 +1493,9 @@
   {% endblock %}
   <script>
     // Lightweight funnel events (cookie-free); shows up in /admin/stats under /_ev/*.
-    // Split test 1 (29 Nov): half of visitors see the shock intro ("on"), half land straight on the
-    // job picker ("off"). Chosen once per browser and kept, so a visitor always sees the same version.
-    (function () {
-      var v = null;
-      try { v = localStorage.getItem('jb_ab1'); if (v !== 'on' && v !== 'off') { v = Math.random() < 0.5 ? 'on' : 'off'; localStorage.setItem('jb_ab1', v); } }
-      catch (e) { v = 'on'; }
-      window.jbAB1 = v;
-    })();
+    // Split test 1 ran 29 Nov 18:30 to about 20:50 UTC, then ended (BB: every visitor sees the red intro,
+    // every time). jbAB1 stays null, so no ab1_* events are sent; the admin table keeps the 2 hours of data.
+    window.jbAB1 = null;
     // Owner preview (?intro=preview): always plays the intro, keeps this browser's split-test group,
     // and sends no events, so the preview never counts in the test or the funnel.
     window.jbPreview = /[?&]intro=preview(&|$)/.test(location.search);
