@@ -1,0 +1,122 @@
+{# People behind the scores. Every number comes from workforce()/job_people() in server/__init__.py:
+   BLS OEWS (May 2025) employment and BLS Employment Projections (to 2035), with the engine's Level.
+   "First in line" = highly exposed (Level 1-3) AND projected by BLS to shrink: exposure alone is not
+   job loss (some Level 1 jobs are projected to grow), so both conditions are required. #}
+
+{% macro donut(slices, size=150, big='', small='', dim=None) -%}
+{# slices: list of (value, color, label). dim: label to keep bright while the rest fade. #}
+{% set tot = slices | sum(attribute=0) %}
+<svg class="wf-donut" viewBox="0 0 42 42" width="{{ size }}" height="{{ size }}" role="img" aria-label="{% for s in slices %}{{ s[2] }} {{ (100.0 * s[0] / tot) | round(1) }}%{{ ', ' if not loop.last }}{% endfor %}">
+  <circle cx="21" cy="21" r="15.915" fill="none" stroke="rgba(127,127,127,.14)" stroke-width="7"/>
+  {% set ns = namespace(off=25.0) %}
+  {% for s in slices %}{% set pct = 100.0 * s[0] / tot %}
+  <circle cx="21" cy="21" r="15.915" fill="none" stroke="{{ s[1] }}" stroke-width="{{ 8.4 if dim and s[2] == dim else 7 }}"
+          stroke-dasharray="{{ '%.3f' % ([pct - 0.6, 0.1] | max) }} {{ '%.3f' % (100 - ([pct - 0.6, 0.1] | max)) }}" stroke-dashoffset="{{ '%.3f' % ns.off }}"
+          {% if dim and s[2] != dim %}opacity=".28"{% endif %}><title>{{ s[2] }}</title></circle>
+  {% set ns.off = ns.off - pct %}{% endfor %}
+  {% if big %}<text x="21" y="21.2" text-anchor="middle" class="wf-dbig">{{ big }}</text>{% endif %}
+  {% if small %}<text x="21" y="26" text-anchor="middle" class="wf-dsmall">{{ small }}</text>{% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro wf_css() -%}
+<style>
+  .wf-card { width:min(94vw,600px); box-sizing:border-box; margin:16px auto 0; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 18px 14px; text-align:left; }
+  .wf-k { font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--red,#e0613f); margin:0 0 4px; }
+  .wf-h { font-size:clamp(19px,4.6vw,23px); font-weight:900; color:var(--ink); line-height:1.22; margin:0 0 6px; }
+  .wf-h b { color:var(--red,#e0613f); }
+  .wf-sub { font-size:14px; color:var(--muted); line-height:1.5; margin:0 0 12px; }
+  .wf-sub b { color:var(--ink); }
+  .wf-donut .wf-dbig { font:900 6.2px system-ui,sans-serif; fill:var(--ink); }
+  .wf-donut .wf-dsmall { font:700 2.6px system-ui,sans-serif; fill:var(--muted); }
+  .wf-split { display:flex; gap:16px; align-items:center; margin:4px 0 12px; }
+  .wf-split .wf-donut { flex:0 0 auto; }
+  .wf-leg { list-style:none; padding:0; margin:0; font-size:13px; color:var(--ink); flex:1; min-width:0; }
+  .wf-leg li { display:flex; align-items:center; gap:8px; padding:3px 0; }
+  .wf-leg i { width:11px; height:11px; border-radius:3px; flex:0 0 auto; }
+  .wf-leg span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wf-leg b { font-variant-numeric:tabular-nums; }
+  .wf-list { margin:4px 0 0; }
+  .wf-row { display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); text-decoration:none; color:var(--ink); }
+  .wf-row:hover .wf-t { text-decoration:underline; }
+  .wf-t { font-size:14px; font-weight:700; line-height:1.25; }
+  .wf-t small { display:block; font-weight:600; font-size:12px; color:var(--muted); }
+  .wf-ppl { font-size:15px; font-weight:900; font-variant-numeric:tabular-nums; text-align:right; }
+  .wf-ppl small { display:block; font-size:11px; font-weight:700; color:var(--red,#e0613f); }
+  .wf-lv { min-width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#fff; background:#e0613f; }
+  .wf-blast { font-size:clamp(46px,13vw,72px); font-weight:900; line-height:.95; letter-spacing:-.02em; color:var(--red,#e0613f); margin:2px 0 4px; }
+  .wf-q { font-size:clamp(22px,6vw,28px); font-weight:900; color:var(--ink); margin:6px 0 4px; }
+  .wf-cta { font-size:15px; color:var(--ink); line-height:1.45; margin:14px 0 8px; text-align:center; }
+  .wf-go { display:block; margin:0 auto; font-weight:900; color:#2a1708; background:linear-gradient(180deg,var(--accent),#e8863a); border:0; border-radius:999px; padding:13px 28px; font-size:16px; cursor:pointer; }
+  .wf-foot { font-size:11.5px; color:var(--muted); line-height:1.45; margin:10px 0 0; }
+  @media (max-width:420px) { .wf-split { flex-direction:column; align-items:stretch; } .wf-split .wf-donut { margin:0 auto; } }
+</style>
+{%- endmacro %}
+
+{% macro first_in_line(limit=8) -%}
+{% set wf = workforce() %}
+{% set SECTOR_COLORS = ['#e0613f', '#f08a5d', '#d9a13a', '#8e6bd8', '#4a90d9', '#9fb4cc'] %}
+{% if wf.first and wf.total %}
+<section class="wf-card" id="first-in-line" aria-label="Jobs first in line">
+  <p class="wf-k">First in line</p>
+  <div class="wf-blast">{{ wf.first_people | ppl }}</div>
+  <h2 class="wf-h">Americans work in jobs that are highly exposed to AI and robots <i>and</i> already shrinking.</h2>
+  <p class="wf-sub">The US Bureau of Labor Statistics projects <b>{{ wf.first_change | ppl }} of these jobs will be gone by 2035</b>. </p>
+  <p class="wf-q">Are you one of them?</p>
+  <p class="wf-sub" style="margin-top:2px">The biggest of these jobs, and how many people do each one today:</p>
+  <div class="wf-list">
+    {% for j in wf.first[:limit] %}
+    <a class="wf-row" href="/jobs/{{ j.soc }}" onclick="try{window.jbEv&&window.jbEv('fil_tap')}catch(e){}">
+      <span class="wf-t">{{ j.title }}<small>{{ j.sector }}</small></span>
+      <span class="wf-ppl">{{ j.emp | ppl(true) }}<small>{{ '%.0f' % (-j.proj) if j.proj <= -1 else '%.1f' % (-j.proj) }}% gone by 2035</small></span>
+      <span class="wf-lv" title="Level {{ j.level }} of 10">{{ j.level }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% set lowtot = wf.bands.low %}
+  <p class="wf-k" style="margin-top:16px;color:var(--muted)">Where the most exposed jobs are</p>
+  <div class="wf-split">
+    {% set sl = [] %}{% for name, v in wf.sectors %}{% set _ = sl.append((v, SECTOR_COLORS[loop.index0 % 6], name)) %}{% endfor %}
+    {{ donut(sl, size=150, big=(lowtot | ppl(true)), small='Level 1-3 jobs') }}
+    <ul class="wf-leg">
+      {% for name, v in wf.sectors %}<li><i style="background:{{ SECTOR_COLORS[loop.index0 % 6] }}"></i><span>{{ name }}</span><b>{{ v | ppl(true) }}</b></li>{% endfor %}
+    </ul>
+  </div>
+  <p class="wf-cta"><b>Is yours on the list?</b> Check it while you still have time to do something about it.</p>
+  <button type="button" class="wf-go" onclick="try{window.jbEv&&window.jbEv('fil_cta')}catch(e){}; var f=document.getElementById('lp-q')||document.getElementById('title-search'); if(f){f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){try{f.focus();}catch(e){}},450);}">Check my job free &#8250;</button>
+  <p class="wf-foot">Sources: BLS Employment Projections (to 2035) and BLS employment counts (May 2025). Highly exposed = Level 1 to 3 on our scale.</p>
+</section>
+{% endif %}
+{%- endmacro %}
+
+{% macro job_numbers(r) -%}
+{# Result page: how many people do this job, its share of US jobs, the BLS trend, and where it sits
+   in the US by Level. Facts only, no jokes (tone rule: visitor's own job). #}
+{% set wf = workforce() %}
+{% set jp = job_people(r.occupation.soc) %}
+{% if wf.total %}
+{% set lvl = r.base_level %}
+{% set band = 'Level 1-3' if lvl <= 3 else ('Level 4-6' if lvl <= 6 else 'Level 7-10') %}
+{% set bandn = wf.bands.low if lvl <= 3 else (wf.bands.mid if lvl <= 6 else wf.bands.high) %}
+<section class="wf-card" style="width:100%;margin:14px 0 0" aria-label="How many people do this job">
+  <p class="wf-k" style="color:var(--muted)">The people behind this score</p>
+  {% if jp %}
+  <h2 class="wf-h"><b style="color:var(--ink)">{{ jp.emp | ppl }}</b> people {{ 'work in this BLS job group' if jp.shared else 'do this job' }} in the US: {{ '%.1f' % jp.share if jp.share >= 0.1 else '%.2f' % jp.share }}% of all US jobs.</h2>
+  {% if jp.proj is not none %}
+  {% if jp.proj < 0 %}<p class="wf-sub">The US Bureau of Labor Statistics projects <b style="color:var(--red,#e0613f)">{{ '%.0f' % (-jp.proj) if jp.proj <= -1 else '%.1f' % (-jp.proj) }}% of these jobs will be gone by 2035</b>: about <b>{{ jp.change | ppl }} jobs</b>. You still have time to do something about it.</p>
+  {% else %}<p class="wf-sub">BLS projects it to <b>grow {{ '%.0f' % jp.proj if jp.proj >= 1 else '%.1f' % jp.proj }}% by 2035</b> (about {{ jp.change | ppl }} more jobs), even as AI changes how the work is done.</p>{% endif %}
+  {% endif %}
+  {% endif %}
+  <div class="wf-split">
+    {{ donut([(wf.bands.low, '#e0613f', 'Level 1-3'), (wf.bands.mid, '#d9a13a', 'Level 4-6'), (wf.bands.high, '#4fb58a', 'Level 7-10')], size=140, big=(wf.total | ppl(true)), small='US jobs', dim=band) }}
+    <ul class="wf-leg">
+      <li{% if band != 'Level 1-3' %} style="opacity:.55"{% endif %}><i style="background:#e0613f"></i><span>Level 1-3, most exposed</span><b>{{ wf.bands.low | ppl(true) }}</b></li>
+      <li{% if band != 'Level 4-6' %} style="opacity:.55"{% endif %}><i style="background:#d9a13a"></i><span>Level 4-6</span><b>{{ wf.bands.mid | ppl(true) }}</b></li>
+      <li{% if band != 'Level 7-10' %} style="opacity:.55"{% endif %}><i style="background:#4fb58a"></i><span>Level 7-10, safest</span><b>{{ wf.bands.high | ppl(true) }}</b></li>
+    </ul>
+  </div>
+  <p class="wf-sub" style="margin:0">This job is in the <b>{{ band }}</b> slice, with {{ bandn | ppl }} US workers.</p>
+  <p class="wf-foot">Sources: BLS employment counts (May 2025) and BLS Employment Projections (to 2035), across the {{ wf.total | ppl }} jobs in the occupations we score.</p>
+</section>
+{% endif %}
+{%- endmacro %}

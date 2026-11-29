@@ -4,7 +4,7 @@
 {% from "_jobo.html" import jobo %}
 {% macro lvrow(item) -%}
 <a class="sp-row" href="/jobs/{{ item.soc }}">
-  <span class="sp-name">{{ item.label }}</span>
+  {% set jp = job_people(item.soc) %}<span class="sp-name">{{ item.label }}{% if jp %}<small class="sp-ppl">{{ jp.emp | ppl(true) }} people</small>{% endif %}</span>
   <span class="sp-lv {{ 'hi' if item.level >= 8 else ('mid' if item.level >= 5 else 'lo') }}">{{ item.level }}</span>
 </a>
 {%- endmacro %}
@@ -21,6 +21,7 @@
   .sp-foot { font-size:11.5px; color:var(--muted); margin:8px 0 0; line-height:1.4; }
   .sp-jobo-rig { display:flex; justify-content:center; margin:0 auto 6px; }
   .sp-jobo-rig.sm { margin:-4px auto 2px; }
+  .sp-ppl { display:block; font-size:11.5px; font-weight:600; color:var(--muted); }
   .sp-btn { width:100%; margin:6px 0 0; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800; }
   .sp-dot { width:8px; height:8px; border-radius:50%; background:#e0613f; display:inline-block; margin-right:6px; animation:sp-pulse 1.4s ease-in-out infinite; }
   @keyframes sp-pulse { 0%,100%{ opacity:1; transform:scale(1) } 50%{ opacity:.35; transform:scale(.7) } }

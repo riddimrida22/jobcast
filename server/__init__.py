@@ -549,6 +549,80 @@ def create_app() -> Flask:
 
     app.jinja_env.globals["plan_peek"] = plan_peek
 
+    # ---- People behind the scores: BLS OEWS employment + BLS Employment Projections, per job and
+    # across the US. One row per 6-digit SOC (O*NET detail codes share their parent's BLS count, so
+    # counting each would double-count). Level = the same engine Level shown everywhere else.
+    _wf_cache = {}
+
+    def workforce():
+        if _wf_cache:
+            return _wf_cache
+        fam = {f["code"]: f["name"] for f in engine.snapshot.families()}
+        groups = {}
+        for o in engine.snapshot.all_occupations():
+            groups.setdefault(o.get("soc6") or o["soc"][:7], []).append(o)
+        rows, by6 = [], {}
+        for s6, occs in groups.items():
+            o = next((x for x in occs if x["soc"].endswith(".00")), occs[0])
+            emp = o.get("employment_national")
+            lvl = engine.resilience_level(round(engine.display_exposure(o)))
+            by6[s6] = {"emp": emp, "proj": o.get("projection_pct"), "shared": len(occs) > 1,
+                       "group_title": o["title"], "level": lvl}
+            if emp:
+                rows.append({"soc": o["soc"], "title": o["title"], "level": lvl, "emp": emp,
+                             "proj": o.get("projection_pct"), "sector": fam.get(o["soc"][:2], "Other")})
+        total = sum(r["emp"] for r in rows)
+        bands = {"low": 0, "mid": 0, "high": 0}
+        sectors = {}
+        for r in rows:
+            b = "low" if r["level"] <= 3 else ("mid" if r["level"] <= 6 else "high")
+            bands[b] += r["emp"]
+            if b == "low":
+                sectors[r["sector"]] = sectors.get(r["sector"], 0) + r["emp"]
+        sec = sorted(sectors.items(), key=lambda kv: -kv[1])
+        sec = sec[:5] + ([("Everything else", sum(v for _, v in sec[5:]))] if len(sec) > 5 else [])
+        fil = sorted([r for r in rows if r["level"] <= 3 and r["proj"] is not None and r["proj"] < 0],
+                     key=lambda r: -r["emp"])
+        for r in fil:
+            r["change"] = round(r["emp"] * r["proj"] / 100)
+        _wf_cache.update(total=total, bands=bands, sectors=sec, by6=by6,
+                         first=fil[:10], first_n=len(fil), first_people=sum(r["emp"] for r in fil),
+                         first_change=sum(r["change"] for r in fil))
+        return _wf_cache
+
+    def job_people(soc):
+        """{emp, share, proj, change, shared, group_title} for one job, or None when BLS has no count."""
+        occ = engine.snapshot.occupation(soc or "")
+        if occ is None:
+            return None
+        wf = workforce()
+        g = wf["by6"].get(occ.get("soc6") or occ["soc"][:7])
+        if not g or not g["emp"]:
+            return None
+        emp, proj = g["emp"], g["proj"]
+        return {"emp": emp, "share": 100.0 * emp / wf["total"], "proj": proj,
+                "change": round(emp * proj / 100) if proj is not None else None,
+                "shared": g["shared"] and not occ["soc"].endswith(".00"), "group_title": g["group_title"]}
+
+    def people_fmt(n, short=False):
+        """3089410 -> '3.1 million' ('3.1M' short); 138012 -> '138,000'; 8130 -> '8,100'."""
+        if n is None:
+            return ""
+        n = abs(n)
+        if n >= 1_000_000:
+            return ("%.1fM" if short else "%.1f million") % (n / 1_000_000)
+        if short and n >= 1000:
+            return "%dK" % round(n / 1000)
+        if n >= 10_000:
+            return "{:,}".format(int(round(n, -3)))
+        if n >= 1000:
+            return "{:,}".format(int(round(n, -2)))
+        return "{:,}".format(int(n))
+
+    app.jinja_env.globals["workforce"] = workforce
+    app.jinja_env.globals["job_people"] = job_people
+    app.jinja_env.filters["ppl"] = people_fmt
+
     # "Guess the Level" home-page game: attention-grabbing jobs (never boring ones), each scored
     # live by the engine. The label is the fun name; the official O*NET category is shown on reveal.
     _GAME_POOL = [
@@ -574,8 +648,10 @@ def create_app() -> Flask:
             occ = engine.snapshot.occupation(soc)
             if occ is None or not (char_dir / f"{soc}.webp").exists():
                 continue   # only jobs with a 3D character play in the game
+            jp = job_people(soc)
             out.append({"soc": soc, "label": label, "cat": occ["title"],
-                        "level": engine.resilience_level(round(engine.display_exposure(occ)))})
+                        "level": engine.resilience_level(round(engine.display_exposure(occ))),
+                        "ppl": people_fmt(jp["emp"], short=True) if jp else ""})
         _game_cache.update(ts=_t.time(), data=out)
         return out
 
@@ -592,7 +668,8 @@ def create_app() -> Flask:
             label = "Dancers"   # someone battling as a ballet or stage dancer should not be relabelled
         return {"soc": occ["soc"], "title": occ["title"], "label": label, "base": base,
                 "level": engine.resilience_level(base), "safer_pct": max(0, min(100, 100 - base)),
-                "char": (Path(app.static_folder) / "chars" / f"{occ['soc']}.webp").exists()}
+                "char": (Path(app.static_folder) / "chars" / f"{occ['soc']}.webp").exists(),
+                "people": job_people(occ["soc"])}
 
     @app.get("/battle")
     def battle():

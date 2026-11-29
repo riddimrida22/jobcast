@@ -85,6 +85,7 @@
     background:linear-gradient(90deg,transparent,rgba(47,224,212,.85),transparent); opacity:0;
     animation:scanLine 2.8s ease-in-out infinite; pointer-events:none; }
   @keyframes scanLine { 0%{top:9px;opacity:0;} 14%{opacity:.9;} 50%{top:calc(100% - 11px);opacity:.9;} 66%{opacity:0;} 100%{top:9px;opacity:0;} }
+  .gate-blast a { color:inherit; text-decoration:none; } .gate-blast a b { color:#ff7a59; font-size:1.18em; } .gate-blast .gb-q { color:#fff; }
   .lp-search #lp-q:focus { outline:none; border-color:rgba(47,224,212,.8); box-shadow:0 0 0 4px rgba(47,224,212,.15); }
   @media (prefers-reduced-motion:reduce){ .hud-row{animation:none;} .hud-strip{overflow-x:auto;} .lp-search::after{animation:none;opacity:0;} }
 </style>
@@ -101,7 +102,14 @@
   </div>
   {% endif %}
   <div class="gate-q">{{ t('gate.q', 'Will <span class="hot">AI or robots</span> replace your job?') }}</div>
-  <p class="gate-sub">{{ t('gate.sub', 'Type your job for an instant resilience level &mdash; 1 to 10, where 10 is safe and 1 is extinct, and when it is coming, from real data. Or choose how to start.') }}</p>
+  {% set gsub = t('gate.sub', 'Type your job for an instant resilience level &mdash; 1 to 10, where 10 is safe and 1 is extinct, and when it is coming, from real data. Or choose how to start.') %}
+  {% set wfl = workforce() %}
+  {% if wfl.first_people and 'Type your job' in gsub %}
+  {# The rubbernecking hook: the real, sourced number of people in exposed AND shrinking jobs, then the question. #}
+  <p class="gate-sub gate-blast"><a href="#first-in-line" onclick="try{window.jbEv&&window.jbEv('blast_tap')}catch(e){}"><b>{{ wfl.first_people | ppl }}</b> Americans work in jobs that are highly exposed to AI and already shrinking (BLS).</a> <b class="gb-q">Are you one of them?</b> Type your job for your Level, 1 to 10 (10 = safe).</p>
+  {% else %}
+  <p class="gate-sub">{{ gsub }}</p>
+  {% endif %}
   <div class="lp-eyebrow">{{ t('lp.scan', '<span class="car">&#9656;</span> Scan your job &mdash; pull your real-life stats') }}</div>
   <div class="lp-search">
     <input id="lp-q" type="text" autocomplete="off" placeholder="{{ t('lp.ph', 'Type your job, e.g. electrician, nurse, accountant') }}"
@@ -141,6 +149,7 @@
     </button>
   </div>
   {% endif %}
+  {% from "_workforce.html" import first_in_line %}{{ first_in_line() }}
   {% include "_guess_game.html" %}
   {% include "_news_card.html" %}
   <div class="lp-or"><span>{{ t('lp.or', 'or') }}</span></div>
