@@ -120,6 +120,7 @@
       <h3 class="up-info-h">{{ t('up.info.h', 'What you unlock') }}</h3>
       <ul class="up-benefits">
         <li>{{ t('up.info.1', 'A lower-exposure career direction matched to the skills you already have') }}</li>
+        <li>A 2-minute multiple-choice skills test built from the real tasks of safer jobs near yours</li>
         <li>{{ t('up.info.2', 'Your AI and robotics timeline, year by year') }}</li>
         <li>{{ t('up.info.3', 'A step-by-step plan for what to do next') }}</li>
         <li>{{ t('up.info.4', 'We watch your job and email you when the outlook shifts') }}</li>
@@ -133,7 +134,7 @@
       {# Their own plan, previewed right on the price screen (cloned from #pk when the screen opens),
          plus a one-line contents list for phones, where the side panel above is hidden. #}
       <div id="up-peek"></div>
-      <p class="up-inside">Inside: every task scored, your AI and robotics timeline, your safer direction and a step-by-step plan.</p>
+      <p class="up-inside">Inside: every task scored, your AI and robotics timeline, your safer direction, a 2-minute skills test that matches you to safer jobs, and a step-by-step plan.</p>
       {% if prior_unlocks %}
       {# Returning one-time buyer on a NEW job: say so plainly so the second charge never feels
          like a con, and point the obvious next step (a subscription) for someone checking many jobs. #}
@@ -1042,7 +1043,8 @@
       <div class="gr-text"><div class="gr-status" id="gr-status">Reading your skills&hellip;</div><div class="gr-shuffle" id="gr-shuffle">&nbsp;</div></div>
     </div>
     <div id="go-results" hidden></div>
-    <button type="button" id="go-refine" class="go-cta go-refine" hidden style="margin-top:12px;background:transparent;color:var(--green,#2f9e68);border:1px solid rgba(63,178,127,.4)">{{ t('go.refine', 'Add your own skills to sharpen this') }} &#8250;</button>
+    <button type="button" id="go-refine" class="go-cta go-refine" hidden style="margin-top:12px">Take the 2-minute skills test &#8250;</button>
+    <p class="muted apt-hint" id="apt-hint" hidden style="font-size:13px;margin:6px 0 0">Multiple choice, built from the real tasks of the safer jobs above. Your answers sharpen the match.</p>
   </div>
 
   <div id="skills-modal" class="skm" hidden aria-modal="true" role="dialog" aria-label="Add your skills">
@@ -1062,6 +1064,36 @@
       <button type="button" class="go-cta" id="skm-go" style="width:100%;justify-content:center">Show my safer direction &#8250;</button>
     </div>
   </div>
+  {# Skills test: multiple choice, one question per screen. Every question is a real O*NET task of a
+     safer job the match found for this person; answers feed the same /v1/green match. It is a
+     self-assessment against real tasks, not a psychometric score, and it says so. #}
+  <div id="apt-modal" class="skm" hidden aria-modal="true" role="dialog" aria-label="Skills test">
+    <div class="skm-card apt-card">
+      <button type="button" class="skm-x" id="apt-x" aria-label="Close">&times;</button>
+      <div class="apt-top"><span class="apt-k">Skills test</span><span class="apt-n" id="apt-n"></span></div>
+      <div class="apt-bar"><i id="apt-bar"></i></div>
+      <div id="apt-q"></div>
+      <button type="button" class="apt-back" id="apt-back" hidden>&#8249; Back</button>
+    </div>
+  </div>
+  <style>
+    .apt-card { max-width:460px; }
+    .apt-top { display:flex; justify-content:space-between; align-items:center; margin:0 34px 8px 0; }
+    .apt-k { font-size:11.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--green,#2f9e68); }
+    .apt-n { font-size:12.5px; font-weight:800; color:var(--muted); }
+    .apt-bar { height:6px; border-radius:4px; background:rgba(127,127,127,.18); overflow:hidden; margin:0 44px 16px 0; }
+    .apt-bar i { display:block; height:100%; width:0; background:var(--green,#3fb27f); transition:width .3s; }
+    .apt-ask { font-size:13px; font-weight:800; color:var(--muted); margin:0 0 6px; }
+    .apt-task { font-size:18px; font-weight:800; color:var(--ink); line-height:1.35; margin:0 0 16px; }
+    .apt-opts { display:grid; gap:9px; }
+    .apt-opt { font:inherit; text-align:left; cursor:pointer; padding:13px 15px; border-radius:12px; border:2px solid var(--line); background:transparent; color:var(--ink); font-weight:700; font-size:15px; }
+    .apt-opt:hover, .apt-opt:focus-visible { border-color:var(--green,#3fb27f); outline:none; }
+    .apt-opt.on { border-color:var(--green,#3fb27f); background:rgba(63,178,127,.12); }
+    .apt-back { margin-top:12px; background:none; border:0; color:var(--muted); font:inherit; font-size:13px; cursor:pointer; padding:4px 0; }
+    .apt-extra { width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--ink); font:inherit; margin:0 0 14px; }
+    .apt-sum { border:1px solid rgba(63,178,127,.35); background:rgba(63,178,127,.08); border-radius:14px; padding:12px 14px; margin:0 0 14px; font-size:14px; line-height:1.5; color:var(--ink); }
+    .apt-sum b.g { color:var(--green,#2f9e68); }
+  </style>
   <script id="green-flags" type="application/json">{{ {"start": (start_skills|default(false)), "paid": paid} | tojson }}</script>
   <script>
   (function () {
@@ -1156,6 +1188,7 @@
         .then(function (d) {
           if (d && d.error === 'payment_required') { stopRev(); loading.hidden = true; intro.hidden = false; if (window.jbOpenPaywall) window.jbOpenPaywall(); return; }
           if (!d || !d.ok) { stopRev(); loading.hidden = true; intro.hidden = false; return; }
+          if (!window._aptDone) window._goLast = d;   // the test is built from the first, untuned match
           finishReveal(d, function () { render(d); });
         })
         .catch(function () { stopRev(); loading.hidden = true; intro.hidden = false; });
@@ -1222,7 +1255,7 @@
     function pop() {
       results.hidden = false;
       results.classList.remove('go-pop'); void results.offsetWidth; results.classList.add('go-pop');
-      var rf = document.getElementById('go-refine'); if (rf && FLAGS.paid) rf.hidden = false;
+      var rf = document.getElementById('go-refine'); if (rf && FLAGS.paid) { rf.hidden = false; var ah = document.getElementById('apt-hint'); if (ah) ah.hidden = !!window._aptDone; if (window._aptDone) rf.textContent = 'Retake the skills test ›'; }
       window.jbEv && window.jbEv('green_shown');
     }
     function render(d) {
@@ -1250,12 +1283,76 @@
       html += leadCard(ts[0], sym);
       if (ts.length > 1) html += '<div class="gt-more">' + ts.slice(1).map(function (t) { return miniCard(t, sym); }).join('') + '</div>';
       html += '<p class="gt-method">Matches are computed from O*NET related-occupation and core-task data crossed with this model\'s automation-exposure scores &mdash; from your skills, not estimated by an AI. Figures are ranges for planning. This is informational career guidance, not a job offer, placement, or guarantee of employment.</p>';
+      if (window._aptSummary) html = window._aptSummary + html;
       results.innerHTML = html; pop();
     }
     // Lead the paid experience with the safer-move match itself, computed from the role's own
     // skills (not a gated "add your skills" step). The skills modal is now an optional refine.
     var refineBtn = document.getElementById('go-refine');
-    if (refineBtn) refineBtn.addEventListener('click', openModal);
+    var aptM = document.getElementById('apt-modal'), aptQ = document.getElementById('apt-q'),
+        aptN = document.getElementById('apt-n'), aptBar = document.getElementById('apt-bar'), aptBack = document.getElementById('apt-back');
+    var APT_OPTS = [[3, 'Yes, I do this now'], [2, 'I have done it before'], [1, 'I could learn it fast'], [0, 'Not for me']];
+    var apt = null;
+    function trimTask(s) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > 150 ? s.slice(0, 147).replace(/\s+\S*$/, '') + '...' : s; }
+    function buildQuiz(d) {
+      var qs = [], seen = {};
+      (d.targets || []).slice(0, 3).forEach(function (t) {
+        var pool = (t.add_skills || []).concat(t.have_skills || []);
+        var taken = 0;
+        pool.forEach(function (sk) {
+          var k = String(sk).toLowerCase(); if (taken >= 3 || seen[k]) return;
+          seen[k] = 1; taken++; qs.push({ task: sk });
+        });
+      });
+      return qs.slice(0, 9);
+    }
+    function aptShow(i) {
+      var qs = apt.qs, n = qs.length;
+      aptBack.hidden = i === 0;
+      aptBar.style.width = Math.round(100 * i / (n + 1)) + '%';
+      if (i >= n) {
+        aptN.textContent = 'Last step';
+        aptQ.innerHTML = '<p class="apt-ask">Anything else you are good at? (optional)</p>'
+          + '<input type="text" class="apt-extra" id="apt-extra" placeholder="e.g. Excel, scheduling, Spanish, forklift">'
+          + '<button type="button" class="go-cta" id="apt-go" style="width:100%;justify-content:center">See my results &#8250;</button>';
+        document.getElementById('apt-go').addEventListener('click', aptFinish);
+        apt.i = i; return;
+      }
+      aptN.textContent = 'Question ' + (i + 1) + ' of ' + n;
+      aptQ.innerHTML = '<p class="apt-ask">Could you do this?</p><p class="apt-task">' + esc(trimTask(qs[i].task)) + '</p><div class="apt-opts">'
+        + APT_OPTS.map(function (o) { return '<button type="button" class="apt-opt' + (qs[i].a === o[0] ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+      aptQ.querySelectorAll('.apt-opt').forEach(function (b) {
+        b.addEventListener('click', function () { qs[i].a = +b.getAttribute('data-v'); b.classList.add('on'); setTimeout(function () { aptShow(i + 1); }, 160); });
+      });
+      apt.i = i;
+    }
+    function openQuiz() {
+      var d = window._goLast;
+      var qs = d ? buildQuiz(d) : [];
+      if (!aptM || qs.length < 3) { openModal(); return; }
+      apt = { qs: qs, i: 0 };
+      showThisTab(); aptM.hidden = false; document.body.style.overflow = 'hidden';
+      window.jbEv && window.jbEv('apt_start');
+      aptShow(0);
+    }
+    function closeQuiz() { if (aptM) { aptM.hidden = true; document.body.style.overflow = ''; } }
+    function aptFinish() {
+      var qs = apt.qs, have = 0, learn = 0, skills = defaultSkills();
+      qs.forEach(function (q) { if (q.a >= 2) { have++; skills.push(q.task); } else if (q.a === 1) learn++; });
+      var ex = (document.getElementById('apt-extra') || {}).value || '';
+      ex.split(',').forEach(function (x) { x = x.trim(); if (x) skills.push(x); });
+      window._aptDone = true;
+      window._aptSummary = '<div class="apt-sum"><b>Your skills test:</b> you already do <b class="g">' + have + ' of ' + qs.length
+        + '</b> tasks from these safer jobs' + (learn ? ', and could learn <b>' + learn + '</b> more fast' : '')
+        + '. The match below now uses your answers. (A self-check against real job tasks, not a formal aptitude score.)</div>';
+      window.jbEv && window.jbEv('apt_done');
+      closeQuiz(); run(skills);
+      var go = document.getElementById('green-option'); if (go) setTimeout(function () { go.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    }
+    if (aptBack) aptBack.addEventListener('click', function () { if (apt && apt.i > 0) aptShow(apt.i - 1); });
+    var aptX = document.getElementById('apt-x'); if (aptX) aptX.addEventListener('click', closeQuiz);
+    if (aptM) aptM.addEventListener('click', function (e) { if (e.target === aptM) closeQuiz(); });
+    if (refineBtn) refineBtn.addEventListener('click', openQuiz);
     function defaultSkills() {
       var out = []; document.querySelectorAll('.skm-ck').forEach(function (ck) { out.push(ck.value); });
       return out;
@@ -1665,7 +1762,7 @@
    research. One button -> the pay sequence. A blurred preview of their own plan sits above it. #}
 <div class="free-offer card" style="text-align:center;padding:30px 22px;max-width:580px;margin:16px auto 0">
   <div style="font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:8px">{{ t('fo.eyebrow', 'Your full breakdown is ready') }}</div>
-  <h2 style="margin:0 0 8px;font-size:23px;line-height:1.15">{{ t('fo.h', 'See what to do about it') }}</h2>
+  <h2 style="margin:0 0 8px;font-size:23px;line-height:1.15">{{ t('fo.h', "Find out what to do before it's too late") }}</h2>
   {# PAYWALL PREVIEW: their own plan, partly in view. The damage is visible (real exposed-task count,
      real bars), the detail is blurred or masked: like slowing down at a wreck, the eye wants the rest.
      Honest: every count, bar and Level here is the engine's own; the safer job's name is masked,
@@ -1749,7 +1846,8 @@
     })();
   </script>
   {% endif %}
-  <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown and your safer direction - the lower-exposure career type your skills point to, with the timeline and the step-by-step plan.') }} {% if offer().active %}Intro offer: {{ offer().price }} one time (normally {{ offer().regular }}), until {{ offer().ends_label }}.{% else %}{{ t('fo.price', 'One-time $4.99.') }}{% endif %}</p>
+  <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown, a 2-minute skills test that matches you to safer jobs near yours, your safer direction, the timeline and the step-by-step plan.') }} {% if offer().active %}Intro offer: {{ offer().price }} one time (normally {{ offer().regular }}), until {{ offer().ends_label }}.{% else %}{{ t('fo.price', 'One-time $4.99.') }}{% endif %}</p>
+  <p class="fo-fomo" style="margin:-6px auto 14px;font-size:14.5px;color:var(--ink)">Others are already checking their jobs. <b>Don&#39;t get left behind.</b></p>
   <button type="button" class="fo-cta" onclick="if(window.jbOpenPaywall){window.jbOpenPaywall();}" style="background:var(--accent);color:#2a1708;border:none;border-radius:999px;padding:15px 34px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 24px rgba(243,163,95,.32)">{{ t('fo.cta', 'See what to do') }} &rsaquo;</button>
   <div style="margin-top:14px"><a href="#" onclick="event.preventDefault(); var u=location.href; if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u); this.textContent='Link copied';}" style="color:var(--muted);font-size:13px;text-decoration:none">{{ t('fo.share', 'Share my result') }}</a></div>
 </div>
