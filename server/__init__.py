@@ -585,7 +585,20 @@ def create_app() -> Flask:
                      key=lambda r: -r["emp"])
         for r in fil:
             r["change"] = round(r["emp"] * r["proj"] / 100)
-        _wf_cache.update(total=total, bands=bands, sectors=sec, by6=by6,
+        # "Goners": Level 1-2 AND the steepest BLS-projected declines (min 25,000 people), with short
+        # readable names for the long official titles.
+        short = {"43-9021": "Data entry clerks", "51-5113": "Print binders", "43-3051": "Payroll clerks",
+                 "51-6021": "Garment pressers", "51-5111": "Prepress technicians", "53-7063": "Machine feeders",
+                 "51-4033": "Metal grinders and polishers", "51-4031": "Press machine operators",
+                 "51-6064": "Textile machine operators", "51-4193": "Plating machine operators",
+                 "51-9161": "CNC machine operators", "51-4111": "Tool and die makers",
+                 "51-4122": "Welding machine operators", "51-4023": "Rolling machine operators",
+                 "27-3043": "Writers", "43-9061": "Office clerks", "43-4051": "Customer service reps"}
+        gon = sorted([r for r in rows if r["level"] <= 2 and r["proj"] is not None and r["proj"] < 0 and r["emp"] >= 25000],
+                     key=lambda r: r["proj"])[:6]
+        goners = [dict(r, short=short.get(r["soc"][:7], r["title"].split(",")[0]),
+                       char=(Path(app.static_folder) / "chars" / f"{r['soc']}.webp").exists()) for r in gon]
+        _wf_cache.update(total=total, bands=bands, sectors=sec, by6=by6, goners=goners,
                          first=fil[:10], first_n=len(fil), first_people=sum(r["emp"] for r in fil),
                          first_change=sum(r["change"] for r in fil))
         return _wf_cache

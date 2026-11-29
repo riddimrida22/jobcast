@@ -61,10 +61,19 @@
       [420, { ty: 0, uaL: 30, faL: -115, uaR: -30, faR: 115, face: 'laugh' }],
       [500, STAND]
     ],
+    // stomp: the robot marching in, arms pumping, shades on
+    stomp: [
+      [0, { face: 'cool' }],
+      [240, { ty: -7, uaL: 20, faL: 105, uaR: -55, faR: -25, thL: -6, thR: -14, shR: 18, head: -5, torso: -3, face: 'cool' }],
+      [240, { ty: 0, uaL: 55, faL: 25, uaR: -20, faR: -105, thL: 14, shL: -18, thR: 6, head: 5, torso: 3, face: 'cool' }],
+      [240, { ty: -7, uaL: 20, faL: 105, uaR: -55, faR: -25, thL: -6, thR: -14, shR: 18, head: -5, torso: -3, face: 'cool' }],
+      [240, { ty: 0, uaL: 55, faL: 25, uaR: -20, faR: -105, thL: 14, shL: -18, thR: 6, head: 5, torso: 3, face: 'cool' }],
+      [200, { face: 'cool' }]
+    ],
     still: [[0, STAND]]
   };
   // the pose shown when motion is reduced
-  var HOLD = { breakdance: 12, rofl: 7, still: 0 };
+  var HOLD = { breakdance: 12, rofl: 7, stomp: 1, still: 0 };
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function lerp(a, b, t) {
     var o = {}; J.forEach(function (k) { o[k] = a[k] + (b[k] - a[k]) * t; });
