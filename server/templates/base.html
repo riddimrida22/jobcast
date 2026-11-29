@@ -1501,8 +1501,12 @@
       catch (e) { v = 'on'; }
       window.jbAB1 = v;
     })();
+    // Owner preview (?intro=preview): always plays the intro, keeps this browser's split-test group,
+    // and sends no events, so the preview never counts in the test or the funnel.
+    window.jbPreview = /[?&]intro=preview(&|$)/.test(location.search);
     var AB1_STEPS = { lp_view: 1, lp_view_ad: 1, lp_field_tap: 1, lp_grid_tap: 1, lp_fun_tap: 1, reveal: 1, score_direct: 1, offer_seen: 1, paywall: 1, checkout: 1, paid: 1 };
     window.jbEv = function (n) {
+      if (window.jbPreview) return;
       if (AB1_STEPS[n] && window.jbAB1) { try { var b1 = JSON.stringify({ name: 'ab1_' + window.jbAB1 + '_' + n });
         if (navigator.sendBeacon) navigator.sendBeacon('/v1/ev', new Blob([b1], { type: 'application/json' }));
         else fetch('/v1/ev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b1, keepalive: true }); } catch (e) {} }
