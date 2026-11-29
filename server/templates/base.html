@@ -1437,6 +1437,7 @@
     .legal li { margin-bottom:6px; }
     .legal a { color:var(--primary); }
   </style>
+{% from "_jobo.html" import jobo_css %}{{ jobo_css() }}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="home-fab" id="home-fab" href="/" aria-label="Back to home">

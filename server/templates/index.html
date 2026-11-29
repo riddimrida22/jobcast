@@ -21,6 +21,7 @@
   .lp-quick { width:min(92vw,520px); margin:13px auto 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
   .lp-quick .lpq-lab { width:100%; text-align:center; color:#8ea3bc; font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:3px; }
   .lp-quick a { color:#eaf1f9; text-decoration:none; font-size:14px; font-weight:600; padding:8px 13px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); }
+  .lp-quick .lpq-jobo { width:100%; display:flex; justify-content:center; margin:2px 0 -6px; }
   .lp-quick a:hover { background:rgba(255,255,255,.15); }
   .lp-grid { width:min(92vw,560px); margin:14px auto 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
   .lp-grid .lpg-lab { grid-column:1/-1; text-align:center; color:#ffd9a8; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:2px; }
@@ -119,6 +120,7 @@
     <span class="lpg-more">Not listed? Type your job in the box above.</span>
   </div>
   <div class="lp-quick">
+    <span class="lpq-jobo" aria-hidden="true">{% from "_jobo.html" import jobo %}{{ jobo('rofl', size=120) }}</span>
     <span class="lpq-lab">{{ t('lp.quick.fun', 'Or try a fun one') }}</span>
     <a href="/jobs/27-2031.00">Exotic dancer</a>
     <a href="/jobs/11-1031.00">Politician</a>

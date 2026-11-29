@@ -329,6 +329,18 @@ def create_app() -> Flask:
             "snapshot_date": engine.snapshot.snapshot_date,
         })
 
+    @app.get("/dev/jobo")
+    def dev_jobo():
+        """Unlinked preview of the jointed Jobo rig in every mode (for checking the animation)."""
+        from flask import render_template_string
+        return render_template_string(
+            '{% from "_jobo.html" import jobo, jobo_css %}<!doctype html><meta charset=utf-8>'
+            '<meta name="robots" content="noindex"><title>Jobo</title>{{ jobo_css() }}'
+            '<body style="font:15px system-ui;background:#f2f5f9;margin:0;padding:24px">'
+            '<div style="display:flex;flex-wrap:wrap;gap:36px">'
+            '{% for m in ["breakdance", "rofl", "still"] %}<div style="text-align:center">'
+            '{{ jobo(m, size=260) }}<div>{{ m }}</div></div>{% endfor %}</div>')
+
     @app.get("/dev/reset")
     def dev_reset():
         """Testing helper: drop this browser's paid/student entitlement so the free

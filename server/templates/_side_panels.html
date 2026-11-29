@@ -1,6 +1,7 @@
 {# Result-page side panels (fill the empty desktop gutters; stack under the result on phones).
    Every Level shown here comes from the engine via side_panels(); nothing is invented. #}
 {% set sp = side_panels() %}
+{% from "_jobo.html" import jobo %}
 {% macro lvrow(item) -%}
 <a class="sp-row" href="/jobs/{{ item.soc }}">
   <span class="sp-name">{{ item.label }}</span>
@@ -18,7 +19,8 @@
   .sp-lv { flex:none; min-width:34px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:16px; color:#0e1b2c; }
   .sp-lv.hi { background:#4fb58a; } .sp-lv.mid { background:#e9b44c; } .sp-lv.lo { background:#e0613f; color:#fff; }
   .sp-foot { font-size:11.5px; color:var(--muted); margin:8px 0 0; line-height:1.4; }
-  .sp-jobo { display:block; width:150px; max-width:60%; margin:0 auto 8px; border-radius:14px; background:#112741; }
+  .sp-jobo-rig { display:flex; justify-content:center; margin:0 auto 6px; }
+  .sp-jobo-rig.sm { margin:-4px auto 2px; }
   .sp-btn { width:100%; margin:6px 0 0; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800; }
   .sp-dot { width:8px; height:8px; border-radius:50%; background:#e0613f; display:inline-block; margin-right:6px; animation:sp-pulse 1.4s ease-in-out infinite; }
   @keyframes sp-pulse { 0%,100%{ opacity:1; transform:scale(1) } 50%{ opacity:.35; transform:scale(.7) } }
@@ -32,6 +34,7 @@
   {% if sp.safe %}<div class="sp-card">
     <p class="sp-kicker safe">Untouchable</p>
     <p class="sp-title">Jobs AI won't touch (literally)</p>
+    <div class="sp-jobo-rig sm" title="Jobo finds these hilarious">{{ jobo('rofl', size=150) }}</div>
     {% for it in sp.safe %}{{ lvrow(it) }}{% endfor %}
   </div>{% endif %}
   {% if sp.menu %}<div class="sp-card">
@@ -45,12 +48,8 @@
 
 <aside class="rx-side rx-right" aria-label="Share and trending jobs">
   <div class="sp-card" style="text-align:center">
-    {# Tone rule: never celebrate someone's bad news. Jobo dances only for a safe Level (7+). #}
-    {% if r.base_level >= 7 %}
-    <video class="sp-jobo" src="{{ url_for('static', filename='video/jobo-dance.mp4') }}" poster="{{ url_for('static', filename='video/jobo-dance.jpg') }}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
-    {% else %}
-    <img class="sp-jobo" src="{{ url_for('static', filename='video/jobo-dance.jpg') }}" alt="" aria-hidden="true" width="150" height="150">
-    {% endif %}
+    {# Tone rule: never celebrate someone's bad news. Jobo breakdances only for a safe Level (7+). #}
+    <div class="sp-jobo-rig">{{ jobo('breakdance' if r.base_level >= 7 else 'still', size=170) }}</div>
     <p class="sp-title" style="margin-bottom:2px">Your job is a Level {{ r.base_level }}.</p>
     <p class="muted" style="font-size:13px;margin:0 0 6px">{{ "Think your friends can beat it?" if r.base_level >= 7 else "See where your friends land." }}</p>
     <button type="button" class="sp-btn" id="sp-share">Share my Level</button>
