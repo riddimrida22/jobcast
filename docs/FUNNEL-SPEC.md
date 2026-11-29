@@ -74,3 +74,10 @@ One phone screen:
   runs it explains that the intro price is already the lowest.
 - Screen 5: after payment the success page moves on to the plan by itself; the plan is the first tab
   ("Your plan") and the detail tabs sit in one swipeable row above it.
+
+## Approved exception: ads that open a job's score directly (Bertrand, 29 Nov 2026)
+- Bertrand approved a TikTok test in which ads name a job and open that job's score screen (screen 3)
+  directly, skipping the red intro and the job picker. Visitors who arrive this way still get the
+  full screen 3 (score, glimpse, price, coupon, Pay) and "Another job" back to the home screen.
+- Organic visits and the current ad still go through screens 1 and 2 as above.
+- Plan and ad copy: marketing/tiktok-direct-score-test.md.
