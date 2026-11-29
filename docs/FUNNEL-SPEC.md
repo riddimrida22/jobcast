@@ -1,0 +1,61 @@
+# JobBreak funnel: the locked spec
+
+Set by Bertrand on 29 Nov 2026. This is the shape of the site. Build to it, test against it, and do not add,
+move or remove a screen or a block without his yes typed in chat. If a change seems useful and is not
+in here, propose it first; do not ship it and explain afterwards.
+
+His words: "scare them, develop fomo, pay, then get personalized plan, then optional extra details for
+the geeks like me"; "no free data before paywall except to titillate and induce fomo or rubbernecking";
+"remember no scrolling"; "use tabs instead of scrolling"; "hard wire this so that we stop going around
+in circles".
+
+## The five screens, in order
+
+### 1. Red intro slideshow (home page, every visit, every visitor)
+- Full-screen red slides, about 8 seconds, then lands on screen 2 by itself.
+- Skip button on every frame.
+- Plays every time anyone opens the home page (no once-per-tab, no split test).
+
+### 2. Pick your job (home page): NO SCROLLING
+Fits one phone screen, including inside the TikTok and Instagram browsers. Contains only:
+- **Top right: "More info"** link (to /how). The student, game and other side links live behind it,
+  not on this screen.
+- **Slideshow** (flashing, one slide at a time, each with its source on the slide):
+  1. The scary layoff news: AI-blamed job cuts, who is cutting and what kinds of jobs (Challenger,
+     Microsoft, Intel, Salesforce, Stanford, 10-K headcounts...).
+  2. Last: the **JobBreak slide**, the method at a high level: government data (BLS, O*NET), company
+     filings (SEC 10-K, 10-Q, 8-K), Census, the statistics and machine learning analyses, validated
+     against what actually happened. Links to More info.
+- **The question and the box to type your job.**
+- **A few job sections** (about 6 big field buttons plus "Other"). Tapping one swaps the buttons for
+  that field's jobs in the same space, with Back. Never pushes the page into scrolling.
+- Not on this screen: the streaming news ticker (removed), long paragraphs, fun-job chips, mascot,
+  at-risk-jobs lists, bottom link rows.
+- The screen ends when the visitor picks or types a job.
+
+### 3. Score and offer: NO SCROLLING
+One phone screen:
+- **The score** (Level 1 to 10, 10 = safe).
+- **A small glimpse of what is behind the paywall** (a teaser of the personal plan, blurred or
+  partial). Nothing else of the research is given away free.
+- **The paywall in view:** the price (one-time, no subscription; intro $0.99 until 13 Dec, then
+  $4.99), **a place for the coupon code (always shown)**, and the Pay button.
+
+### 4. Pay options
+- Tapping Pay opens the payment options: Apple Pay, Google Pay, Link, card (Stripe embedded
+  checkout on jobbreak.ai). In TikTok and Instagram browsers, the prompt to open Safari or Chrome stays.
+
+### 5. After payment: the reward, then more detail in tabs
+- First the **reward**: the personal plan, led by the safer "green" move they already qualify for.
+- Then **options for more detail** for those who want it, organised as **tabs**, not one long page.
+- Scrolling inside a tab is fine, but no tab is exhaustive: short, visual, the detail one tap away.
+
+## Rules that apply to every screen
+- Honest: every number on screen has its source on the same slide or card; never invent a source or
+  method. Exploratory analyses are labelled as such on /how.
+- No-scroll screens (2 and 3) carry a one-line "Sources" link pinned at the bottom instead of the long
+  sources footer, so the sources rule and the no-scroll rule both hold.
+- One-time payment only. No subscription wording anywhere ("cancel anytime", "renews", "monthly").
+- Jobs and careers, never people.
+- Tests in tests/test_api.py check this structure (screens 2 and 3 contents, no ticker, coupon field,
+  tabs after payment). A change that breaks them is a change to this spec and needs his yes.
