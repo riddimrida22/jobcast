@@ -776,6 +776,17 @@
       .resultpage .rrail > *:first-child { margin-top:0; }
       .resultpage .tabs { clear:none; }
     }
+    /* Result page side panels: fill the empty desktop gutters; on smaller screens they stack
+       under the result so phone visitors get them too. */
+    .rx-side { max-width:640px; margin:18px auto 0; }
+    @media (min-width:1500px) {
+      .resultpage .wrap { max-width:min(1820px, 98vw); }
+      .rx-grid { display:grid; grid-template-columns:280px minmax(0,1fr) 280px; gap:30px; align-items:start; }
+      .rx-main { grid-column:2; grid-row:1; min-width:0; }
+      .rx-left { grid-column:1; grid-row:1; }
+      .rx-right { grid-column:3; grid-row:1; }
+      .rx-side { position:sticky; top:86px; margin:0; max-width:none; }
+    }
     .home-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(430px,560px) minmax(0,1fr); gap:18px; align-items:start; }
     .side { position:sticky; top:86px; }
     .side-title { font-size:16.5px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; margin:0 0 4px; line-height:1.2;
