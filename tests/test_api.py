@@ -743,3 +743,15 @@ def test_price_screen_preview_hides_locked_level(client, monkeypatch):
         assert "From your Level" not in seg and "still Level" not in seg, soc
         checked += 1
     assert checked
+
+
+def test_price_screen_preview_has_no_exposure_numbers(client, monkeypatch):
+    # FUNNEL-SPEC (BB, 30 Nov): the glimpse behind the paywall carries no exposure numbers or levels.
+    import re
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    seg = html[html.index('id="pk"'):html.index("pk-foot", html.index('id="pk"'))]
+    values = re.findall(r'class="pk-v [xs]">([^<]*)</span>', seg)
+    assert values and not any(v.strip() for v in values)
+    assert "pk-glv" not in seg
