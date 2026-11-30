@@ -1810,6 +1810,9 @@
   {% set pk = plan_peek(r.occupation.soc) %}
   {% set pk_tasks = r.tasks | sort(attribute='max', reverse=true) %}
   {% set pk_exp = (r.tasks | selectattr('exposed') | list | length) %}
+  {# The visitor's own level is paid (BB, 30 Nov): this preview is also cloned onto the price screen,
+     so it must not print it. Free sample jobs show their score everywhere, so they may. #}
+  {% set pk_locked = stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) and r.occupation.soc not in free_sample_socs %}
   {% if pk_tasks %}
   <style>
     .pk { position:relative; text-align:left; border:1px solid var(--line); border-radius:16px; padding:16px 16px 14px; margin:4px auto 18px; max-width:500px; cursor:pointer;
@@ -1873,7 +1876,7 @@
        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
     <div class="pk-k"><span>Your free breakdown</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
     <p class="pk-h">{% if pk_exp %}<b>{{ pk_exp }} of {{ pk_tasks|length }}</b> of your tasks are exposed to AI or robots{% else %}All <b>{{ pk_tasks|length }}</b> of your tasks, scored for AI and robots{% endif %}</p>
-    {% if pk_exp %}<p class="pk-sub">Exposed means AI or robots can already do much of that task.{% if r.base_level >= 6 %} So why are you still Level {{ r.base_level }}? The answer is in your plan.{% endif %}</p>{% endif %}
+    {% if pk_exp %}<p class="pk-sub">Exposed means AI or robots can already do much of that task.{% if r.base_level >= 6 and not pk_locked %} So why are you still Level {{ r.base_level }}? The answer is in your plan.{% endif %}</p>{% endif %}
     {% for t in pk_tasks[:4] %}{% set mx = t.max|round|int %}
     <div class="pk-row{{ ' bl' if not loop.first }}"><span class="pk-n">{{ (t.name.split(',')[0] | trim) if loop.first else 'Hidden task in your plan' }}</span><span class="pk-bar"><i class="{{ 'x' if t.exposed else 's' }}" style="width:{{ [mx, 4]|max }}%"></i></span><span class="pk-v {{ 'x' if t.exposed else 's' }}">{{ mx }}</span></div>
     {% endfor %}
@@ -1883,7 +1886,7 @@
     <div class="pk-green">
       <div class="pk-gk">A safer direction your skills point to</div>
       <div class="pk-gr"><span class="pk-mask">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</span><span class="pk-glv">Level {{ pk.level }}<small>/10</small></span></div>
-      <div class="pk-gs">{% if pk.level > r.base_level %}From your Level {{ r.base_level }} to Level {{ pk.level }}. {% endif %}You already have {{ pk.k }} of its {{ pk.m }} core skills.</div>
+      <div class="pk-gs">{% if pk.level > r.base_level and not pk_locked %}From your Level {{ r.base_level }} to Level {{ pk.level }}. {% endif %}You already have {{ pk.k }} of its {{ pk.m }} core skills.</div>
     </div>
     {% endif %}
     <p class="pk-foot">Every number here is real and from your job's data. Tap to unlock the rest. <a href="/methodology" onclick="event.stopPropagation()" style="color:inherit">How we calculate it &#8250;</a></p>
