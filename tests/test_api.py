@@ -641,3 +641,30 @@ def test_refund_promise_consistent(client, monkeypatch):
     terms = client.get("/terms").data.decode("utf-8")
     assert "non-refundable" not in terms and "14 days" in terms
     assert "14-day, no-questions-asked refund" in client.get("/help").data.decode("utf-8")
+
+
+def test_spec_screen3_score_locked_with_jane(client, monkeypatch):
+    # BB 30 Nov 2026: the free score was the leak. Screen 3 says the level is ready but hides it until
+    # payment; Jane's worked example is the free taste. The level must not leak on the screen, in the
+    # tab title, the description or the search snippet.
+    import re
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    s3 = html.split('id="s3"')[1].split('<style>')[0]
+    score = s3.split('class="s3-score"')[1].split('s3-peek')[0]
+    assert 'class="s3-lock"' in score
+    assert not re.search(r'id="s3-num">\s*\d', score)                    # no number in the dial
+    assert "s3-storm" not in s3 and "s3-safe" not in s3 and "s3-mixed" not in s3   # no tier colour
+    title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+    assert "/10" not in title and "See its AI Resilience Level" in title
+    desc = re.search(r'name="description" content="(.*?)"', html).group(1)
+    assert not re.search(r"Level \d", desc)
+    assert "application/ld+json" not in html
+    assert "countTo(sn, lvl" not in html                                 # reveal no longer shows it
+    if 'id="s3-jane"' in s3:                                              # Jane, when the example builds
+        assert html.count('id="jd-demo"') == 1 and "Get my own result" in html
+    # Paid (no Stripe) view still shows the level.
+    monkeypatch.delenv("JOBCAST_STRIPE_SECRET_KEY")
+    paid = client.get("/jobs/" + soc).data.decode("utf-8")
+    assert "Resilience Level" in re.search(r"<title>(.*?)</title>", paid, re.S).group(1) and "/10" in paid
