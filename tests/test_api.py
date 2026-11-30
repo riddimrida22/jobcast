@@ -630,3 +630,14 @@ def test_source_tracking_and_tiktok_events(client, monkeypatch):
     monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
     stats = client.get("/admin/stats?key=test-admin-key&days=7").data.decode("utf-8")
     assert "By traffic source" in stats and "Instagram" in stats
+
+
+def test_refund_promise_consistent(client, monkeypatch):
+    # 29 Nov (BB): the pay screen shows the 14-day full refund that Help already promises; Terms must match.
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    s3 = client.get("/jobs/" + soc).data.decode("utf-8").split('id="s3"')[1].split("<style>")[0]
+    assert "Full refund within 14 days" in s3 and 'href="/help#refund"' in s3
+    terms = client.get("/terms").data.decode("utf-8")
+    assert "non-refundable" not in terms and "14 days" in terms
+    assert "14-day, no-questions-asked refund" in client.get("/help").data.decode("utf-8")
