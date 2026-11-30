@@ -41,6 +41,7 @@
     </div>
     <div class="s3-code-note" id="s3-code-note" aria-live="polite"></div>
     <button type="button" class="s3-go" id="s3-go">Get my plan for <span id="s3-go-price">{{ offer().price if offer().active else '$4.99' }}</span> &#8250;</button>
+    <div class="s3-refund">&#10003; Not useful? Full refund within 14 days, no questions asked. <a href="/help#refund">How</a></div>
     <div class="s3-ways">Apple Pay &middot; Google Pay &middot; Card &middot; Link &middot; secure by Stripe</div>
     <div class="s3-iab" id="s3-iab" hidden>Apple Pay works best in <span class="iab-b">Safari</span>: <a id="s3-iab-go" href="#">open it there &#8250;</a></div>
   </div>
@@ -96,6 +97,7 @@
            text-shadow:0 1px 2px rgba(0,0,0,.3); box-shadow:0 8px 26px rgba(224,38,43,.4); }
   .s3-go:active { transform:scale(.98); }
   .s3-ways { font-size:11.5px; color:#8ea3bc; }
+  .s3-refund { font-size:12.5px; font-weight:700; color:#7fe0a5; } .s3-refund a { color:#bfe9cf; }
   .s3-iab { font-size:12.5px; color:#ffd9a8; } .s3-iab a { color:#fff; font-weight:800; }
   .s3-src { font-size:11px; color:#7f93aa; text-decoration:none; }
   /* Short phones (TikTok in-app browser on a small iPhone): tighten, never scroll. */
@@ -104,7 +106,8 @@
     .s3-num b { font-size:60px; } .s3-row.r3 { display:none; }
     .s3-go { padding:12px; } .s3-price b { font-size:22px; }
   }
-  @media (max-height:560px) { .s3-green, .s3-ways { display:none; } }
+  @media (max-height:600px) { .s3-ways { display:none; } }
+  @media (max-height:560px) { .s3-green { display:none; } }
 </style>
 <script>
 (function () {

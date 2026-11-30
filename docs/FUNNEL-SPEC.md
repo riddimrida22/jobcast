@@ -40,6 +40,8 @@ One phone screen:
   partial). Nothing else of the research is given away free.
 - **The paywall in view:** the price (one-time, no subscription; intro $0.99 until 13 Dec, then
   $4.99), **a place for the coupon code (always shown)**, and the Pay button.
+- **The refund promise** under Pay (added by Bertrand, 29 Nov): "Not useful? Full refund within 14 days,
+  no questions asked", linking to Help, which states the same policy. Terms must say the same.
 
 ### 4. Pay options
 - Tapping Pay opens the payment options: Apple Pay, Google Pay, Link, card (Stripe embedded
