@@ -35,9 +35,15 @@ Fits one phone screen, including inside the TikTok and Instagram browsers. Conta
 
 ### 3. Score and offer: NO SCROLLING
 One phone screen:
-- **The score** (Level 1 to 10, 10 = safe).
+- **The score, locked** (changed by Bertrand, 30 Nov 2026: "I think that giving away free scores is the
+  leak"). The screen says the job's AI resilience level (1 to 10, 10 = safe) is ready, but the number
+  and its tier colour stay hidden until payment. The level is also kept out of the page title, the
+  description and the search snippet while locked. Paid visitors see it as before.
+- **Jane's worked example** (Bertrand, 30 Nov: "keep the Jane testimony"): one button opens her video
+  and her sample result (her level, the one skill, the safer move). It is the free taste in place of
+  the visitor's own score; its button leads to Pay.
 - **A small glimpse of what is behind the paywall** (a teaser of the personal plan, blurred or
-  partial). Nothing else of the research is given away free.
+  partial, with no exposure numbers). Nothing else of the research is given away free.
 - **The paywall in view:** the price (one-time, no subscription; intro $0.99 until 13 Dec, then
   $4.99), **a place for the coupon code (always shown)**, and the Pay button.
 - **The refund promise** under Pay (added by Bertrand, 29 Nov): "Not useful? Full refund within 14 days,
@@ -71,7 +77,7 @@ One phone screen:
   popup.
 - Slideshow order: Challenger AI cuts, 10-K headcounts, Intel, Microsoft WARN, Salesforce, SEC
   filings trend, Stanford, then the JobBreak method slide.
-- Screen 3 is server-rendered in templates/_s3.html. The short "Analyzing your role" animation still
+- Screen 3 is server-rendered in templates/_s3.html (Jane's example in templates/_jane.html). The short "Analyzing your role" animation still
   plays between picking a job and the score. The coupon box is always shown; while the intro price
   runs it explains that the intro price is already the lowest.
 - Screen 5: after payment the success page moves on to the plan by itself; the plan is the first tab
@@ -80,6 +86,13 @@ One phone screen:
 ## Approved exception: ads that open a job's score directly (Bertrand, 29 Nov 2026)
 - Bertrand approved a TikTok test in which ads name a job and open that job's score screen (screen 3)
   directly, skipping the red intro and the job picker. Visitors who arrive this way still get the
-  full screen 3 (score, glimpse, price, coupon, Pay) and "Another job" back to the home screen.
+  full screen 3 (locked score, glimpse, Jane, price, coupon, Pay) and "Another job" back to the home screen.
 - Organic visits and the current ad still go through screens 1 and 2 as above.
 - Plan and ad copy: marketing/tiktok-direct-score-test.md.
+
+## Still free elsewhere (not changed on 30 Nov; for a later decision)
+- The share card image for a job link (jobs/<soc>/card.png) still shows the level; it is what paid users
+  share with friends.
+- The Guess the Level game and the job battle (behind More info) show levels for their own job pairs.
+- The public API (/v1/...) and the page source still carry the number; only someone reading the code
+  would see it.

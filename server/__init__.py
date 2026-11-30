@@ -519,6 +519,9 @@ def create_app() -> Flask:
         return _pay.offer_info()
 
     app.jinja_env.globals["offer"] = offer
+    # Jane, the worked example (BB 30 Nov: keep her): shown on the locked score screen as the free
+    # example of what the paid result looks like, since the visitor's own level is now paid.
+    app.jinja_env.globals["jane"] = jane_demo
 
     # Paywall preview: the real shape of what the paid plan holds for this job, so the free page
     # can show it blurred (their own tasks, their year, their safer direction) without revealing
