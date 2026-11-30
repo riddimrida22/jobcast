@@ -1232,9 +1232,8 @@ def create_app() -> Flask:
         # paywall (body) and fall back to the job in session, so a new job needs its own payment.
         soc = (body.get("soc") or session.get("jb_soc") or "").strip()
         base = request.host_url.rstrip("/")
-        # One currency, chosen from the user's country pick (US->usd, UK->gbp, CA->cad), so the
-        # checkout shows a single currency and no chooser.
-        cur = countries.currency(getattr(g, "country", None)).get("code", "USD").lower()
+        # USD only for now (BB, 30 Nov 2026), whatever country the visitor picked.
+        cur = "usd"
         success = base + "/billing/success?session_id={CHECKOUT_SESSION_ID}"
         # Embedded pay screen mounts on our own page (Stripe's embedded Checkout widget) and needs
         # a publishable key client-side. If one isn't configured we silently fall through to the

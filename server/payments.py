@@ -128,10 +128,9 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
     page; otherwise we fall back to allow_promotion_codes=True (Stripe shows its own code box).
     Stripe forbids passing both, so it is one or the other.
 
-    currency: the ISO code (usd/gbp/cad) chosen from the user's country, so the checkout shows
-    ONE currency with no chooser. The same PRICE_CENTS figure is presented in that currency
-    (e.g. 499 -> $4.99 / GBP4.99 / CA$4.99); change PRICE_CENTS per-currency later if true local
-    pricing is wanted. A percent-off promo (JOBBREAK) applies in any currency.
+    currency: the ISO code of the charge. The site passes "usd" only for now (BB, 30 Nov 2026),
+    and Stripe's Adaptive Pricing is switched off per session so Stripe does not convert the
+    price into the visitor's local currency.
 
     ui_mode: "hosted" (default) builds a redirect Checkout Session carrying success_url/cancel_url
     and returns a session with a `url`. "embedded" builds a Session that mounts inside our own
@@ -188,16 +187,32 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
         kwargs["custom_text"] = {"submit": {"message": (
             "One-time payment. No subscription, nothing renews." if onetime else
             "Renews every %s until you cancel. Cancel anytime from your plan page." % ("year" if period == "yearly" else "month"))}}
-        try:
-            session = stripe.checkout.Session.create(**kwargs)
-        except Exception as e:
-            # Never lose a sale over the reassurance text: retry once without it.
-            print(f"[payments] checkout create with custom_text failed, retrying plain: {type(e).__name__}: {e}",
-                  file=sys.stderr, flush=True)
+        # Show the price in USD only: no automatic conversion to the visitor's local currency.
+        kwargs["adaptive_pricing"] = {"enabled": False}
+
+        def drop_text():
             kwargs.pop("custom_text", None)
             for li in kwargs["line_items"]:
                 li["price_data"]["product_data"].pop("description", None)
+
+        try:
             session = stripe.checkout.Session.create(**kwargs)
+        except Exception as e:
+            # Never lose a sale over an optional setting: drop whichever one Stripe objected to.
+            print(f"[payments] checkout create failed, retrying without an extra: {type(e).__name__}: {e}",
+                  file=sys.stderr, flush=True)
+            if "adaptive_pricing" in str(e):
+                kwargs.pop("adaptive_pricing", None)
+            else:
+                drop_text()
+            try:
+                session = stripe.checkout.Session.create(**kwargs)
+            except Exception as e2:
+                print(f"[payments] checkout create failed again, retrying plain: {type(e2).__name__}: {e2}",
+                      file=sys.stderr, flush=True)
+                kwargs.pop("adaptive_pricing", None)
+                drop_text()
+                session = stripe.checkout.Session.create(**kwargs)
         return session, None
     except Exception as e:
         print(f"[payments] checkout create failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
