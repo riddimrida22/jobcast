@@ -725,3 +725,21 @@ def test_checkout_is_usd_only(monkeypatch):
     sess, err = pay.create_checkout_session("tier2", "once", "s", "c")
     assert err is None and sess
     assert "adaptive_pricing" not in calls[-1] and "custom_text" in calls[-1]
+
+
+def test_price_screen_preview_hides_locked_level(client, monkeypatch):
+    # BB 30 Nov 2026: the preview cloned onto the price screen must not print the visitor's own
+    # level, which is paid. Free sample jobs show their score anyway.
+    import re
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    jobs = re.findall(r"/jobs/([0-9]{2}-[0-9.]+)", client.get("/sitemap.xml").data.decode("utf-8"))
+    free = set(client.application.jinja_env.globals["free_sample_socs"])
+    checked = 0
+    for soc in jobs[:60]:
+        html = client.get("/jobs/" + soc).data.decode("utf-8")
+        if soc in free or 'id="pk"' not in html:
+            continue
+        seg = html[html.index('id="pk"'):html.index("pk-foot", html.index('id="pk"'))]
+        assert "From your Level" not in seg and "still Level" not in seg, soc
+        checked += 1
+    assert checked
