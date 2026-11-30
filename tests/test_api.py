@@ -661,10 +661,35 @@ def test_spec_screen3_score_locked_with_jane(client, monkeypatch):
     desc = re.search(r'name="description" content="(.*?)"', html).group(1)
     assert not re.search(r"Level \d", desc)
     assert "application/ld+json" not in html
-    assert "countTo(sn, lvl" not in html                                 # reveal no longer shows it
+    assert "/^\d+$/.test(sn.textContent" in html                       # reveal counts up only a shown number
     if 'id="s3-jane"' in s3:                                              # Jane, when the example builds
         assert html.count('id="jd-demo"') == 1 and "Get my own result" in html
     # Paid (no Stripe) view still shows the level.
     monkeypatch.delenv("JOBCAST_STRIPE_SECRET_KEY")
     paid = client.get("/jobs/" + soc).data.decode("utf-8")
     assert "Resilience Level" in re.search(r"<title>(.*?)</title>", paid, re.S).group(1) and "/10" in paid
+
+
+def test_free_sample_scores_and_promo_line(client, monkeypatch):
+    # BB 30 Nov 2026: exotic dancer, lawyer and doctor keep a free score; everyone else's is paid, and
+    # the pay screen says free scores are not offered during the 99 cent promotion.
+    import re
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    from server import create_app
+    app = client.application
+    assert app.jinja_env.globals["free_sample_socs"] == ["27-2031.00", "23-1011.00", "29-1215.00"]
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    s3 = html.split('id="s3"')[1].split('<style>')[0]
+    with app.test_request_context():
+        fs = app.jinja_env.globals["free_samples"]()
+    for f in fs:
+        assert 'href="/jobs/%s"' % f["soc"] in s3
+    payments = __import__("server.payments", fromlist=["offer_info"])
+    if payments.offer_info().get("active"):
+        assert "Free scores are not offered during the 99&cent; promotion." in s3
+    for f in fs:                                                          # a sample job shows its number
+        page = client.get("/jobs/" + f["soc"]).data.decode("utf-8")
+        blk = page.split('class="s3-score"')[1].split('s3-peek')[0]
+        assert re.search(r'id="s3-num">\d', blk) and "Free sample score" in blk
+        assert "/10" in re.search(r"<title>(.*?)</title>", page, re.S).group(1)

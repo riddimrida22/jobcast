@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {# While the score is locked (screen 3, BB 30 Nov) the level stays out of the tab title, link previews and search snippet. #}
-{% block title %}Will AI replace {{ r.occupation.title }}? {% if stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) %}See its AI Resilience Level{% else %}Resilience Level {{ r.base_level }}/10{% endif %} | JobBreak{% endblock %}
-{% block description %}Will AI or robots replace {{ r.occupation.title }}? {% if stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) %}Its AI Resilience Level (1 to 10, 10 = safe), the exposed tasks, a timeline and a safer move on JobBreak.{% else %}AI Resilience Level {{ r.base_level }} of 10 (10 = safe, 1 = extinct) - the exposed tasks, a timeline, and what to do about it. Free check on JobBreak.{% endif %}{% endblock %}
+{% block title %}Will AI replace {{ r.occupation.title }}? {% if stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) and r.occupation.soc not in free_sample_socs %}See its AI Resilience Level{% else %}Resilience Level {{ r.base_level }}/10{% endif %} | JobBreak{% endblock %}
+{% block description %}Will AI or robots replace {{ r.occupation.title }}? {% if stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) and r.occupation.soc not in free_sample_socs %}Its AI Resilience Level (1 to 10, 10 = safe), the exposed tasks, a timeline and a safer move on JobBreak.{% else %}AI Resilience Level {{ r.base_level }} of 10 (10 = safe, 1 = extinct) - the exposed tasks, a timeline, and what to do about it. Free check on JobBreak.{% endif %}{% endblock %}
 {% block og_media %}
   {% set ogcard = request.host_url ~ 'jobs/' ~ r.occupation.soc ~ '/card.png' %}
   <meta name="twitter:card" content="summary_large_image">
@@ -16,7 +16,7 @@
 {% block body_class %}resultpage{% endblock %}
 {% block content %}
 <div class="rx-grid"><div class="rx-main">
-{% if seo and not (stripe_enabled and not (entitlement and entitlement not in ('free', 'student'))) %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":{{ ("Will AI or robots replace " ~ r.occupation.title ~ "?") | tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ (r.occupation.title ~ " scores AI Resilience Level " ~ r.base_level ~ " of 10 (10 = safe, 1 = extinct), from O*NET task data and peer-reviewed AI-exposure research - a lower level means more of the role's tasks are automatable. JobBreak shows the full sourced breakdown and a timeline.") | tojson }}}}]}</script>{% endif %}
+{% if seo and not (stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) and r.occupation.soc not in free_sample_socs) %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":{{ ("Will AI or robots replace " ~ r.occupation.title ~ "?") | tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ (r.occupation.title ~ " scores AI Resilience Level " ~ r.base_level ~ " of 10 (10 = safe, 1 = extinct), from O*NET task data and peer-reviewed AI-exposure research - a lower level means more of the role's tasks are automatable. JobBreak shows the full sourced breakdown and a timeline.") | tojson }}}}]}</script>{% endif %}
 {% set check %}<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>{% endset %}
 
 <style>
@@ -2236,7 +2236,9 @@
     // Screen 3 (locked funnel): free visitors go from the crunch straight to the score + paywall screen.
     if (window.jbS3 && document.body.contains(window.jbS3)) {
       ov.hidden = true; ov.setAttribute('aria-hidden', 'true');
-      return;   // the level stays locked on screen 3 until payment (BB 30 Nov)
+      // The level stays locked on screen 3 until payment (BB 30 Nov), except on the free sample jobs.
+      var sn = document.getElementById('s3-num'); if (sn && /^\d+$/.test(sn.textContent.trim())) { sn.textContent = '0'; countTo(sn, lvl, 1200); }
+      return;
     }
     var cr = document.getElementById('rv-crunch'); if (cr) cr.hidden = true;
     var done = document.getElementById('rv-done'); if (done) done.hidden = false;
