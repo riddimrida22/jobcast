@@ -693,3 +693,35 @@ def test_free_sample_scores_and_promo_line(client, monkeypatch):
         blk = page.split('class="s3-score"')[1].split('s3-peek')[0]
         assert re.search(r'id="s3-num">\d', blk) and "Free sample score" in blk
         assert "/10" in re.search(r"<title>(.*?)</title>", page, re.S).group(1)
+
+
+def test_checkout_is_usd_only(monkeypatch):
+    """USD only for now (BB, 30 Nov 2026): never the visitor's local currency, and Stripe's
+    Adaptive Pricing off. If Stripe rejects that setting, the sale still goes through."""
+    from server import payments as pay
+    calls = []
+
+    class _Session:
+        reject = False
+
+        @classmethod
+        def create(cls, **kw):
+            calls.append(dict(kw))
+            if cls.reject and "adaptive_pricing" in kw:
+                raise ValueError("Received unknown parameter: adaptive_pricing")
+            return {"client_secret": "cs"}
+
+    class _Stripe:
+        class checkout:
+            Session = _Session
+
+    monkeypatch.setattr(pay, "_client", lambda: _Stripe)
+    sess, err = pay.create_checkout_session("tier2", "once", "s", "c")
+    assert err is None and sess
+    assert calls[-1]["line_items"][0]["price_data"]["currency"] == "usd"
+    assert calls[-1]["adaptive_pricing"] == {"enabled": False}
+
+    _Session.reject = True
+    sess, err = pay.create_checkout_session("tier2", "once", "s", "c")
+    assert err is None and sess
+    assert "adaptive_pricing" not in calls[-1] and "custom_text" in calls[-1]
