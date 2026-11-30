@@ -523,6 +523,27 @@ def create_app() -> Flask:
     # example of what the paid result looks like, since the visitor's own level is now paid.
     app.jinja_env.globals["jane"] = jane_demo
 
+    # Three sample jobs whose score stays free while everyone else's is paid (BB 30 Nov 2026). The
+    # site's own search maps "exotic dancer" to Dancers and "doctor" to Family Medicine Physicians.
+    FREE_SAMPLES = [("27-2031.00", "Exotic dancer"), ("23-1011.00", "Lawyer"), ("29-1215.00", "Doctor")]
+    _free_cache = {}
+
+    def free_samples():
+        if "rows" not in _free_cache:
+            rows = []
+            for soc, label in FREE_SAMPLES:
+                # Same path as the job page itself (engine.assess on the title), so the number on
+                # the link always matches the number on the page it opens.
+                occ = engine.snapshot.occupation(soc)
+                lv = engine.assess(Profile(title=occ["title"])).get("base_level") if occ is not None else None
+                if lv is not None:
+                    rows.append({"soc": soc, "label": label, "level": lv})
+            _free_cache["rows"] = rows
+        return _free_cache["rows"]
+
+    app.jinja_env.globals["free_samples"] = free_samples
+    app.jinja_env.globals["free_sample_socs"] = [soc for soc, _ in FREE_SAMPLES]
+
     # Paywall preview: the real shape of what the paid plan holds for this job, so the free page
     # can show it blurred (their own tasks, their year, their safer direction) without revealing
     # the paid detail. Only counts and Levels leave here; the safer job's NAME never does.

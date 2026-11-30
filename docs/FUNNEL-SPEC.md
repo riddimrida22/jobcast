@@ -42,6 +42,12 @@ One phone screen:
 - **Jane's worked example** (Bertrand, 30 Nov: "keep the Jane testimony"): one button opens her video
   and her sample result (her level, the one skill, the safer move). It is the free taste in place of
   the visitor's own score; its button leads to Pay.
+- **Three free sample scores** (Bertrand, 30 Nov: "give the free scores for exotic dancer lawyer and
+  doctor for free"): a "Free samples" line under Jane links to Dancers (the site's match for "exotic
+  dancer"), Lawyers and Family Medicine Physicians, each with its level. On those three job pages the
+  score is shown ("Free sample score") and Pay reads "Get the full plan".
+- **The promotion line** under the price, shown only while the intro price runs (Bertrand, 30 Nov):
+  "Free scores are not offered during the 99 cent promotion."
 - **A small glimpse of what is behind the paywall** (a teaser of the personal plan, blurred or
   partial, with no exposure numbers). Nothing else of the research is given away free.
 - **The paywall in view:** the price (one-time, no subscription; intro $0.99 until 13 Dec, then
