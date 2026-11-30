@@ -60,7 +60,9 @@
   <div class="jd-card">
     <button type="button" class="jd-x" id="jd-x" aria-label="Close">&times;</button>
     <div class="jda-video">
-      <video id="jd-video" src="{{ url_for('static', filename='video/jane-danielle.mp4') }}"
+      {# While the intro price runs: the cut that ends on the price. After it ends: the same clip
+         stopped before the old "free score / code" line, so it never quotes a dead offer. #}
+      <video id="jd-video" src="{{ url_for('static', filename='video/jane-danielle-promo.mp4' if offer().active else 'video/jane-danielle-plain.mp4') }}"
         poster="{{ url_for('static', filename='video/jane-danielle.jpg') }}" controls playsinline preload="none"></video>
       <div class="jda-vcap">A real person trying it on her own job &middot; paid creator partnership</div>
     </div>
