@@ -26,7 +26,7 @@
     border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
 </style>
 <h1 class="jb-head">Browse every job by AI and robot risk</h1>
-<p class="jb-lead">All {{ jobs|length }} jobs we track. Sort by risk, pay, or name &mdash; or search for yours. Each opens its own page.</p>
+<p class="jb-lead">All {{ jobs|length }} jobs we track. Sort by risk, pay, or name, or search for yours. Each opens its own page.</p>
 <div class="jb-tools">
   <div class="jb-sort" id="jb-sort">
     <button type="button" data-sort="risk" class="on">Most at risk</button>
@@ -47,11 +47,10 @@
   var moreEl = document.getElementById('jb-more'), moreBtn = document.getElementById('jb-more-btn');
   var filter = document.getElementById('jb-filter');
   var sort = 'risk', q = '', shown = 0, PAGE = 60, current = [];
-  function band(n) { return n >= 66 ? 'hi' : (n >= 33 ? 'md' : 'lo'); }
   function money(w) { return w ? '$' + Math.round(w / 1000) + 'k' : ''; }
   var SORTS = {
-    risk: function (a, b) { return b.base - a.base || a.title.localeCompare(b.title); },
-    safe: function (a, b) { return a.base - b.base || a.title.localeCompare(b.title); },
+    risk: function (a, b) { return a.r - b.r; },
+    safe: function (a, b) { return b.r - a.r; },
     az:   function (a, b) { return a.title.localeCompare(b.title); },
     pay:  function (a, b) { return (b.wage || 0) - (a.wage || 0) || a.title.localeCompare(b.title); }
   };
@@ -63,7 +62,6 @@
       var a = document.createElement('a'); a.className = 'jb-row'; a.href = '/jobs/' + j.soc;
       var t = document.createElement('span'); t.className = 'jb-t'; t.textContent = j.title; a.appendChild(t);
       if (j.wage) { var p = document.createElement('span'); p.className = 'jb-pay'; p.textContent = money(j.wage); a.appendChild(p); }
-      var r = document.createElement('span'); r.className = 'jb-risk ' + band(j.base); r.textContent = j.base; a.appendChild(r);
       frag.appendChild(a);
     });
     listEl.appendChild(frag);

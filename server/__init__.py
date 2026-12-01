@@ -904,14 +904,13 @@ def create_app() -> Flask:
 
     @app.get("/jobs")
     def browse_jobs():
-        jobs = []
-        for o in engine.snapshot.all_occupations():
-            jobs.append({
-                "soc": o["soc"],
-                "title": o["title"],
-                "base": round(engine.display_exposure(o)),   # display rescale (percentile)
-                "wage": o.get("median_wage_national") or 0,
-            })
+        # No scores on this page (BB, 1 Dec 2026: the score stays locked). Each job carries only its
+        # place in the risk order ("r", 0 = most exposed) so the list can still sort by risk; the
+        # number itself is not sent to the browser.
+        occs = sorted(engine.snapshot.all_occupations(),
+                      key=lambda o: (-engine.display_exposure(o), o["title"]))
+        jobs = [{"soc": o["soc"], "title": o["title"], "r": i,
+                 "wage": o.get("median_wage_national") or 0} for i, o in enumerate(occs)]
         return render_template("jobs.html", version=VERSION, licensed=engine.snapshot.licensed,
                                families=engine.snapshot.families(), jobs=jobs)
 
