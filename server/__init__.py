@@ -1544,6 +1544,38 @@ def create_app() -> Flask:
         return Response("creator codes (%d%% off):\n" % pay.LAUNCH_PERCENT
                         + "\n".join(lines) + "\n", mimetype="text/plain")
 
+    @app.get("/admin/export")
+    def admin_export():
+        """Raw first-party analytics rows as CSV, for offline funnel analysis (time on site, paths,
+        sources). Protected by JOBCAST_ADMIN_KEY like /admin/stats. Rows hold only the time, the
+        path, the referrer host and the salted per-day visitor hash: no IP, cookie or personal data.
+        ?table=pageviews (default) or assessments; ?days=N (1 to 90, default 30)."""
+        admin_key = os.environ.get("JOBCAST_ADMIN_KEY")
+        if not admin_key or request.args.get("key") != admin_key:
+            from flask import abort
+            abort(404)
+        import csv, io, sqlite3
+        from . import analytics_store as an
+        days = max(1, min(90, request.args.get("days", type=int) or 30))
+        table = request.args.get("table", "pageviews")
+        cols = {"pageviews": ("ts", "path", "ref", "vid"),
+                "assessments": ("ts", "soc", "title", "score", "green")}.get(table)
+        if not cols:
+            return Response("bad table", status=400, mimetype="text/plain")
+        cutoff = int(time.time()) - days * 86400
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(cols)
+        try:
+            with an._conn() as conn:
+                for row in conn.execute("SELECT %s FROM %s WHERE ts>=? ORDER BY ts" % (",".join(cols), table),
+                                        (cutoff,)):
+                    w.writerow([row[c] for c in cols])
+        except sqlite3.Error as e:
+            return Response("db error: %s" % type(e).__name__, status=500, mimetype="text/plain")
+        return Response(buf.getvalue(), mimetype="text/csv",
+                        headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+
     @app.get("/admin/checkouts")
     def admin_checkouts():
         """Diagnostic: the last few real Stripe Checkout sessions and exactly what the

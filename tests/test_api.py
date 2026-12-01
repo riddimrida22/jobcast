@@ -795,3 +795,15 @@ def test_student_pages_show_no_scores(client, monkeypatch):
     page = client.get("/jobs/" + soc).data.decode("utf-8")
     sg = page.split('class="student-generic')[1].split("</div>\n{% else %}")[0][:4000]
     assert not re.search(r"Level \d+/10", sg)
+
+
+def test_admin_export_is_key_protected(client, monkeypatch):
+    # Raw analytics export for the 1 Dec 2026 funnel analysis: 404 without the admin key, CSV with it.
+    monkeypatch.setenv("JOBCAST_ADMIN_KEY", "k_test_export")
+    assert client.get("/admin/export").status_code == 404
+    assert client.get("/admin/export?key=wrong").status_code == 404
+    r = client.get("/admin/export?key=k_test_export&days=7")
+    assert r.status_code == 200 and r.data.decode().splitlines()[0] == "ts,path,ref,vid"
+    r = client.get("/admin/export?key=k_test_export&table=assessments")
+    assert r.status_code == 200 and r.data.decode().startswith("ts,soc,title,score,green")
+    assert client.get("/admin/export?key=k_test_export&table=users").status_code == 400
