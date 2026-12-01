@@ -807,3 +807,12 @@ def test_admin_export_is_key_protected(client, monkeypatch):
     r = client.get("/admin/export?key=k_test_export&table=assessments")
     assert r.status_code == 200 and r.data.decode().startswith("ts,soc,title,score,green")
     assert client.get("/admin/export?key=k_test_export&table=users").status_code == 400
+
+
+def test_jobs_list_shows_no_scores(client):
+    # BB 1 Dec 2026: the score stays locked, so the Browse all jobs page names jobs without a number.
+    import json, re
+    html = client.get("/jobs").data.decode("utf-8")
+    data = json.loads(re.search(r'id="jobs-data" type="application/json">(.*?)</script>', html, re.S).group(1))
+    assert data and all("base" not in j and set(j) == {"soc", "title", "r", "wage"} for j in data)
+    assert "jb-risk" not in html.split("</style>")[1]
