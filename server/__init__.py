@@ -1116,6 +1116,72 @@ def create_app() -> Flask:
                         "count": st["count"], "threshold": st["threshold"],
                         "rewarded": st["rewarded"]})
 
+    _paylink_sent = {}   # email -> last send time, so one address is not mailed over and over
+
+    @app.post("/v1/email-link")
+    def email_pay_link():
+        """'Not now? Email me the link' on the score and pay screen (BB, 1 Dec 2026: email capture
+        first). Most visitors are inside TikTok's own browser, where Apple Pay is usually missing and
+        visits last seconds. This mails the visitor a link back to this job's pay screen, which opens
+        in their normal browser. The address is stored as a watch on this job (same store and
+        unsubscribe link as the outlook alerts), which the screen tells them before they send."""
+        from . import payments as pay
+        from . import emailer, store
+        src = request.get_json(silent=True) or request.form
+        email = (src.get("email") or "").strip().lower()
+        if not EMAIL_RE.match(email) or len(email) > 254:
+            return jsonify({"ok": False, "error": "invalid_email"}), 400
+        soc = (src.get("soc") or "").strip() or session.get("jb_soc")
+        occ = engine.snapshot.occupation(soc) if soc else None
+        if occ is None:
+            return jsonify({"ok": False, "error": "unknown_job"}), 400
+        n = int(session.get("jb_mail_n") or 0)
+        now = time.time()
+        if n >= 3 or now - _paylink_sent.get(email, 0) < 600:
+            return jsonify({"ok": False, "error": "too_many"}), 429
+        try:
+            from .alerts import outlook
+            exp, dem = outlook(occ, engine)
+        except Exception:
+            exp = dem = None
+        try:
+            token = store.add_watch(email, soc, source="paylink", exposure=exp, demand=dem)
+        except Exception as e:
+            print(f"[paylink] store failed: {e}", file=sys.stderr, flush=True)
+            return jsonify({"ok": False, "error": "store"}), 500
+        base = _canonical_base()
+        link = f"{base}/jobs/{soc}?pay=1&utm_source=email&utm_medium=paylink"
+        unsub = f"{base}/unsubscribe?t={token}"
+        title = occ["title"]
+        o = pay.offer_info()
+        price = (f"{o['price']} one time until {o['ends_label']} (normally {o['regular']})" if o["active"]
+                 else f"{o['price']} one time")
+        subject = f"Your JobBreak link: {title}"
+        text = ("Here is the link you asked for. Open it in Safari or Chrome, where Apple Pay and Google Pay work:\n\n"
+                f"{link}\n\n"
+                f"{title}: your AI resilience level (1 to 10, 10 = safe), the tasks most exposed to AI, "
+                "the timeline and a safer move you already have skills for.\n\n"
+                f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.\n\n"
+                f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
+                "JobBreak, jobbreak.ai\n")
+        html = ('<p>Here is the link you asked for. Open it in Safari or Chrome, where Apple Pay and Google Pay work.</p>'
+                f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
+                f'padding:12px 20px;border-radius:10px;text-decoration:none">See my level for {title} &rsaquo;</a></p>'
+                '<p>Your AI resilience level (1 to 10, 10 = safe), the tasks most exposed to AI, the timeline and a '
+                'safer move you already have skills for.</p>'
+                f'<p>{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.</p>'
+                '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
+                f'<a href="{unsub}">Stop these emails</a>. JobBreak, jobbreak.ai</p>')
+        ok, info = emailer.send(email, subject, text, html)
+        if not ok:
+            print(f"[paylink] send failed: {info}", file=sys.stderr, flush=True)
+            return jsonify({"ok": False, "error": "send"}), 502
+        _paylink_sent[email] = now
+        if len(_paylink_sent) > 5000:
+            _paylink_sent.clear()
+        session["jb_mail_n"] = n + 1
+        return jsonify({"ok": True})
+
     @app.post("/subscribe")
     def subscribe():
         src = request.get_json(silent=True) or request.form
