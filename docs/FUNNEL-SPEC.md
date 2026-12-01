@@ -54,6 +54,11 @@ One phone screen:
   $4.99), **a place for the coupon code (always shown)**, and the Pay button.
 - **The refund promise** under Pay (added by Bertrand, 29 Nov): "Not useful? Full refund within 14 days,
   no questions asked", linking to Help, which states the same policy. Terms must say the same.
+- **"Not now? Email me the link"** under the refund promise (Bertrand, 1 Dec 2026: "Email capture first").
+  Most visitors are inside TikTok's own browser, where Apple Pay is usually missing. Tapping it opens an email
+  box (the coupon box and the Jane and samples box step aside while it is open); the email holds a link back to
+  this job's pay screen, to open in Safari or Chrome. The address is kept as an alert on that job, as the screen
+  says, with an unsubscribe link in every email.
 
 ### 4. Pay options
 - Tapping Pay opens the payment options: Apple Pay, Google Pay, Link, card (Stripe embedded

@@ -816,3 +816,27 @@ def test_jobs_list_shows_no_scores(client):
     data = json.loads(re.search(r'id="jobs-data" type="application/json">(.*?)</script>', html, re.S).group(1))
     assert data and all("base" not in j and set(j) == {"soc", "title", "r", "wage"} for j in data)
     assert "jb-risk" not in html.split("</style>")[1]
+
+
+def test_email_me_the_link(client, monkeypatch, tmp_path):
+    # BB 1 Dec 2026 "Email capture first": the pay screen offers to email the link, which sends a
+    # link back to this job's pay screen and stores the address as a watch with an unsubscribe link.
+    from server import store, emailer
+    monkeypatch.setattr(store, "_db_path", lambda: tmp_path / "w.db")
+    sent = []
+    monkeypatch.setattr(emailer, "send", lambda to, subj, text, html="", reply_to="": (sent.append((to, subj, text, html)) or (True, "test")))
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    page = client.get("/jobs/" + soc).data.decode("utf-8")
+    assert 'id="s3-mail-open"' in page and "Email me the link" in page
+    assert client.post("/v1/email-link", json={"email": "not-an-email", "soc": soc}).status_code == 400
+    assert client.post("/v1/email-link", json={"email": "a@example.com", "soc": "99-9999.99"}).status_code == 400
+    r = client.post("/v1/email-link", json={"email": "A@Example.com", "soc": soc})
+    assert r.status_code == 200 and r.get_json()["ok"]
+    to, subj, text, html = sent[-1]
+    assert to == "a@example.com" and ("/jobs/%s?pay=1" % soc) in text and "/unsubscribe?t=" in text
+    assert "Full refund within 14 days" in text
+    w = [x for x in store.active_watches() if x["email"] == "a@example.com"]
+    assert w and w[0]["soc"] == soc
+    # The same address is not mailed again straight away.
+    assert client.post("/v1/email-link", json={"email": "a@example.com", "soc": soc}).status_code == 429
