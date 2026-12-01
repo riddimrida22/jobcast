@@ -1774,15 +1774,15 @@
   <button type="button" onclick="var e=document.getElementById('refer-email'); if(e){e.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){e.focus();},300);}" style="background:var(--accent);color:#2a1708;border:none;border-radius:999px;padding:12px 26px;font-weight:800;font-size:15px;cursor:pointer">{{ t('prp.cta', 'Get my referral link') }} &rsaquo;</button>
 </div>
 {% elif student %}
-{# VERIFIED STUDENT: generic info only - the score (hero above) + AI-safer careers in this
-   field + general guidance. NOT the paid breakdown (no personalized timeline, plan or green match). #}
+{# VERIFIED STUDENT: generic info only (BB, 1 Dec 2026: no scores for students) - AI-safer careers
+   in this field, named without levels, + general guidance. NOT the paid breakdown (no personalized timeline, plan or green match). #}
 <div class="student-generic card" style="max-width:640px;margin:16px auto 0;padding:24px 22px">
   <div style="font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:8px">{{ t('sg.eyebrow', 'Student access') }}</div>
   <h2 style="margin:0 0 8px;font-size:21px">{{ t('sg.h', 'AI-safer careers to consider') }}</h2>
-  <p class="muted" style="margin:0 0 14px;line-height:1.55">{{ t('sg.sub', 'General guidance for students: careers related to this field that are harder for AI and robots to automate (higher level = safer, 10 = safe).') }}</p>
+  <p class="muted" style="margin:0 0 14px;line-height:1.55">{{ t('sg.sub', 'General guidance for students: careers related to this field that are harder for AI and robots to automate.') }}</p>
   {% if r.adjacent_lower_risk %}
   {% for a in r.adjacent_lower_risk[:6] %}
-  <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><span>{{ a.title }}</span><b style="color:{{ '#ff5a4d' if a.level <= 3 else ('#e8794a' if a.level <= 6 else '#3fb27f') }}">Level {{ a.level }}/10</b></div>
+  <div style="padding:9px 0;border-bottom:1px solid var(--line)"><a href="/jobs/{{ a.soc }}" style="color:inherit">{{ a.title }}</a></div>
   {% endfor %}
   {% endif %}
   <p class="muted" style="margin:14px 0 0;line-height:1.55">{{ t('sg.guide', "Lean into skills AI can't easily replace - interpersonal, hands-on and creative work. The full personalized breakdown, timeline and step-by-step plan are part of the paid plan.") }}</p>

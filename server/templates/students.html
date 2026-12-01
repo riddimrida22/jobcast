@@ -22,7 +22,7 @@
     <a class="gate-card" href="#" id="gate-explore">
       <span class="gc-ey">The topic in general</span>
       <div class="gc-h">Take a quick tour</div>
-      <div class="gc-sub">Tap any career and see its {{ rating_label }}, step by step, so you know what safe and exposed look like.</div>
+      <div class="gc-sub">Browse careers that are more exposed to AI and careers that are more resilient, so you know what each looks like.</div>
     </a>
     <a class="gate-card primary" href="#" id="gate-filter">
       <span class="gc-ey">Your path</span>
@@ -37,24 +37,24 @@
   {% include "_hero_gif.html" %}
   <button type="button" class="wel-go" id="wel-go">Find my path &#8250;</button>
 </div>
-{% include "_scoring.html" %}
+{# No scores on the student pages (BB, 1 Dec 2026): the 0-100 scale explainer is left out. #}
 
 <div class="careers-screen" id="careers-screen" hidden>
   <button type="button" class="cs-exit" id="cs-exit">Exit tour</button>
-  <div class="cs-head"><span class="cs-step">Step 1 of the tour</span><h2>Tap any career to see its {{ rating_label }}</h2><p>A quick demo of the read you'll get for the career you're planning.</p></div>
+  <div class="cs-head"><span class="cs-step">Step 1 of the tour</span><h2>Careers more at risk, and more resilient</h2><p>Tap any career to learn more about it.</p></div>
   <div class="cs-cols">
     <div class="cs-col">
       <div class="cs-col-h risk">More at risk</div>
       <div class="cs-scroll"><div class="cs-track">
-        {% for o in most_exposed %}<a class="cs-card" href="/jobs/{{ o.soc }}" style="border-left:4px solid {{ famcol.get(o.soc[:2], '#9aa7b4') }}"><span>{{ o.title }}</span><b class="exp">{{ o.base }}</b></a>{% endfor %}
-        {% for o in most_exposed %}<a class="cs-card" href="/jobs/{{ o.soc }}" style="border-left:4px solid {{ famcol.get(o.soc[:2], '#9aa7b4') }}"><span>{{ o.title }}</span><b class="exp">{{ o.base }}</b></a>{% endfor %}
+        {% for o in most_exposed %}<a class="cs-card" href="/jobs/{{ o.soc }}" style="border-left:4px solid {{ famcol.get(o.soc[:2], '#9aa7b4') }}"><span>{{ o.title }}</span></a>{% endfor %}
+        {% for o in most_exposed %}<a class="cs-card" href="/jobs/{{ o.soc }}" style="border-left:4px solid {{ famcol.get(o.soc[:2], '#9aa7b4') }}"><span>{{ o.title }}</span></a>{% endfor %}
       </div></div>
     </div>
     <div class="cs-col">
       <div class="cs-col-h safe">More resilient</div>
       <div class="cs-scroll"><div class="cs-track down">
-        {% for o in least_exposed %}<a class="cs-card" href="/jobs/{{ o.soc }}" style="border-left:4px solid {{ famcol.get(o.soc[:2], '#9aa7b4') }}"><span>{{ o.title }}</span><b class="safe">{{ o.base }}</b></a>{% endfor %}
-        {% for o in least_exposed %}<a class="cs-card" href="/jobs/{{ o.soc }}" style="border-left:4px solid {{ famcol.get(o.soc[:2], '#9aa7b4') }}"><span>{{ o.title }}</span><b class="safe">{{ o.base }}</b></a>{% endfor %}
+        {% for o in least_exposed %}<a class="cs-card" href="/jobs/{{ o.soc }}" style="border-left:4px solid {{ famcol.get(o.soc[:2], '#9aa7b4') }}"><span>{{ o.title }}</span></a>{% endfor %}
+        {% for o in least_exposed %}<a class="cs-card" href="/jobs/{{ o.soc }}" style="border-left:4px solid {{ famcol.get(o.soc[:2], '#9aa7b4') }}"><span>{{ o.title }}</span></a>{% endfor %}
       </div></div>
     </div>
   </div>
@@ -118,12 +118,11 @@
 
 <div class="careers-screen" id="matches-screen" hidden>
   <button type="button" class="cs-exit" id="ms-exit">Exit</button>
-  <div class="cs-head"><span class="cs-step">Your matches</span><h2>Careers that fit what you picked</h2><p>Ranked for you. Tap any one to see its {{ rating_label }} and what to do.</p></div>
+  <div class="cs-head"><span class="cs-step">Your matches</span><h2>Careers that fit what you picked</h2><p>Ranked for you on how hard the work is for AI and robots, pay and growth. Tap any one to learn more.</p></div>
   <div class="ms-grid">
     {% for c in careers %}<a class="ms-card" href="/jobs/{{ c.soc }}">
       <span class="ms-t">{{ c.title }}</span>
       <span class="ms-meta">{{ c.school }}{% if c.median_wage %} &middot; ${{ "{:,.0f}".format(c.median_wage) }}{% endif %}</span>
-      <span class="ms-ring" style="--p:{{ c.resilience }}"><b>{{ c.resilience }}</b><small>safe</small></span>
     </a>{% endfor %}
   </div>
 </div>
@@ -154,8 +153,8 @@
     <div class="side-title safe">No degree needed</div>
     <div class="side-sub">Tap any career</div>
     <div class="ticker"><div class="ticker-inner">
-      {% for c in rail_early %}<a class="jobcard" href="/jobs/{{ c.soc }}"><span class="jc-t">{{ c.title }}<small>{{ c.school }}</small></span><span class="jc-score safe">{{ c.safe }}</span></a>{% endfor %}
-      {% for c in rail_early %}<a class="jobcard" href="/jobs/{{ c.soc }}"><span class="jc-t">{{ c.title }}<small>{{ c.school }}</small></span><span class="jc-score safe">{{ c.safe }}</span></a>{% endfor %}
+      {% for c in rail_early %}<a class="jobcard" href="/jobs/{{ c.soc }}"><span class="jc-t">{{ c.title }}<small>{{ c.school }}</small></span></a>{% endfor %}
+      {% for c in rail_early %}<a class="jobcard" href="/jobs/{{ c.soc }}"><span class="jc-t">{{ c.title }}<small>{{ c.school }}</small></span></a>{% endfor %}
     </div></div>
   </aside>
 
@@ -203,7 +202,6 @@
           </span>
         </div>
         <div class="sc-body">
-          <span class="ring" style="--p:{{ c.resilience }}"><b>{{ c.resilience }}</b><small>safe</small></span>
           <span class="sc-stats">
             <span class="sc-stat"><b>${{ "{:,.0f}".format(c.median_wage) }}</b><span>median pay</span></span>
             <span class="sc-stat"><b>{{ c.school }}</b><span>school needed</span></span>
@@ -222,8 +220,8 @@
     <div class="side-title safe">Worth a degree</div>
     <div class="side-sub">Tap any career</div>
     <div class="ticker rev"><div class="ticker-inner">
-      {% for c in rail_degree %}<a class="jobcard" href="/jobs/{{ c.soc }}"><span class="jc-t">{{ c.title }}<small>{{ c.school }}</small></span><span class="jc-score safe">{{ c.safe }}</span></a>{% endfor %}
-      {% for c in rail_degree %}<a class="jobcard" href="/jobs/{{ c.soc }}"><span class="jc-t">{{ c.title }}<small>{{ c.school }}</small></span><span class="jc-score safe">{{ c.safe }}</span></a>{% endfor %}
+      {% for c in rail_degree %}<a class="jobcard" href="/jobs/{{ c.soc }}"><span class="jc-t">{{ c.title }}<small>{{ c.school }}</small></span></a>{% endfor %}
+      {% for c in rail_degree %}<a class="jobcard" href="/jobs/{{ c.soc }}"><span class="jc-t">{{ c.title }}<small>{{ c.school }}</small></span></a>{% endfor %}
     </div></div>
   </aside>
 </div>
@@ -239,10 +237,9 @@
   </div>
 </section>
 
-<p class="stu-note">The green number is each career's <strong>safety rating</strong> - 100 minus how exposed its tasks are
-to AI and robots, so higher is safer. The side rails group resilient careers by the schooling they take. The main
-picks are ranked on safety rating, pay, and projected growth. It's a guide, not a promise; tap any card for the full
-breakdown and sources. See <a href="/methodology">How it works</a>.</p>
+<p class="stu-note">Careers here are ranked on how hard their tasks are for AI and robots to do, their pay, and their
+projected growth, from O*NET and U.S. Bureau of Labor Statistics data. The side rails group resilient careers by the
+schooling they take. It's a guide, not a promise. See <a href="/methodology">How it works</a>.</p>
 
 <script>
 (function () {
@@ -423,10 +420,10 @@ breakdown and sources. See <a href="/methodology">How it works</a>.</p>
     document.body.classList.remove('gated');
     if (pending) { var f = pending; pending = null; f(); }
   });
-  var ex = document.getElementById('gate-explore'); if (ex) ex.addEventListener('click', function (e) { e.preventDefault(); showScoring(showCareers, "You're about to look through real careers, and each one carries a {{ rating_label }} rating.", 'Start exploring'); });
+  var ex = document.getElementById('gate-explore'); if (ex) ex.addEventListener('click', function (e) { e.preventDefault(); showScoring(showCareers, "You're about to look through real careers, more at risk and more resilient.", 'Start exploring'); });
   var csx = document.getElementById('cs-exit'); if (csx) csx.addEventListener('click', function (e) { e.preventDefault(); var cs = document.getElementById('careers-screen'); if (cs) cs.hidden = true; document.body.classList.remove('gated'); });
   var fi = document.getElementById('gate-filter'); if (fi) fi.addEventListener('click', function (e) { e.preventDefault(); showScoring(function () { if (startFlow) startFlow(); else enter(true); }, "We'll ask three quick things, then show the careers that fit you best.", 'Find my matches'); });
-  var se = document.getElementById('gate-search'); if (se) se.addEventListener('click', function (e) { e.preventDefault(); showScoring(showSearch, "Type any career, even one not on our list, and we'll rate the closest match.", 'Search a career'); });
+  var se = document.getElementById('gate-search'); if (se) se.addEventListener('click', function (e) { e.preventDefault(); showScoring(showSearch, "Type any career, even one not on our list, and we'll find the closest match.", 'Search a career'); });
   var sk = document.getElementById('gate-skip'); if (sk) sk.addEventListener('click', function (e) { e.preventDefault(); enter(false); });
   // Returning from the full-screen "find my best fit" steps: show the matches full-screen.
   if (g('jb_stmatch') === '1') {
