@@ -777,3 +777,21 @@ def test_one_time_buyer_gets_paid_payoff_not_paywall(client, monkeypatch):
     # A different job is still locked, even while the bought job is the one in session.
     assert client.post("/v1/green", json={"title": other["title"]}).status_code == 402
     assert client.post("/v1/advice", json={"title": other["title"], "tier": "tier2"}).status_code == 402
+
+
+def test_student_pages_show_no_scores(client, monkeypatch):
+    # BB 1 Dec 2026: "no more scores there just generic advice for the students". The student portal
+    # names careers (pay, schooling, growth) but prints no rating, and a verified student's job page
+    # lists safer careers without levels.
+    import re
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    html = client.get("/students").data.decode("utf-8")
+    assert 'class="ring"' not in html and 'ms-ring" style' not in html and 'class="jc-score' not in html
+    assert 'id="scoring"' not in html and "safety rating" not in html
+    assert not re.search(r'class="cs-card"[^>]*>\s*<span>[^<]*</span>\s*<b', html)   # no number after a name
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    with client.session_transaction() as s:
+        s["jb_tier"] = "student"
+    page = client.get("/jobs/" + soc).data.decode("utf-8")
+    sg = page.split('class="student-generic')[1].split("</div>\n{% else %}")[0][:4000]
+    assert not re.search(r"Level \d+/10", sg)
