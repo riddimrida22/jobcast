@@ -1499,7 +1499,8 @@
     // Owner preview (?intro=preview): always plays the intro, keeps this browser's split-test group,
     // and sends no events, so the preview never counts in the test or the funnel.
     window.jbPreview = /[?&]intro=preview(&|$)/.test(location.search);
-    // Traffic source (29 Nov): tt = TikTok, ig = Instagram, fb = Facebook, web = everything else.
+    // Traffic source (29 Nov): tt = TikTok, ig = Instagram, fb = Facebook, gg = Google ads (1 Dec:
+    // utm_source=google or a Google click id; free Google results stay 'web'), web = everything else.
     // Decided on the visit's first page and kept for the browser session (so the payment return
     // page keeps it). Key funnel steps are mirrored as src_<source>_<step> for the admin table.
     (function () {
@@ -1511,6 +1512,7 @@
         if (/tiktok/.test(us) || /[?&]ttclid=/.test(q) || /tiktok\./.test(r) || /TikTok|musical_ly|Bytedance/i.test(ua)) v = 'tt';
         else if (/instagram|(^|[^a-z])ig([^a-z]|$)/.test(us) || /instagram\./.test(r) || /Instagram/i.test(ua)) v = 'ig';
         else if (/facebook|(^|[^a-z])fb([^a-z]|$)|meta/.test(us) || /[?&]fbclid=/.test(q) || /facebook\.|fb\.me/.test(r) || /FBAN|FBAV|FB_IAB/i.test(ua)) v = 'fb';
+        else if (/google|adwords/.test(us) || /[?&](gclid|gbraid|wbraid)=/.test(q)) v = 'gg';
         else v = 'web';
         try { sessionStorage.setItem('jb_src', v); } catch (e) {}
       }

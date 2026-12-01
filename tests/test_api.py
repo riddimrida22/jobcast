@@ -625,6 +625,8 @@ def test_source_tracking_and_tiktok_events(client, monkeypatch):
     # TikTok's pixel gets every score seen, Pay taps and the purchase; admin shows a by-source table.
     home = client.get("/").data.decode("utf-8")
     assert "jb_src" in home and "SRC_STEPS" in home and "'src_' + window.jbSrc" in home
+    # Google ads visitors get their own source (1 Dec 2026, search ad test)
+    assert "v = 'gg'" in home and "gclid" in home
     assert "score_direct: 'SubmitForm'" in home and "s3_pay: 'ClickButton'" in home
     assert "ttq.track('CompletePayment'" in open("server/templates/billing.html", encoding="utf-8").read()
     monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
