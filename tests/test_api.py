@@ -755,3 +755,25 @@ def test_price_screen_preview_has_no_exposure_numbers(client, monkeypatch):
     values = re.findall(r'class="pk-v [xs]">([^<]*)</span>', seg)
     assert values and not any(v.strip() for v in values)
     assert "pk-glv" not in seg
+
+
+def test_one_time_buyer_gets_paid_payoff_not_paywall(client, monkeypatch):
+    # BB 1 Dec 2026: "after i paid a screen still came back with another paywall". A one-time buy is
+    # stored per job (jb_jobs); /v1/green and /v1/advice used to check only the old global jb_tier, so
+    # they answered 402 and the plan page reopened the paywall. The bought job must get through; any
+    # other job must still be paid for.
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    sugg = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]
+    other = client.get("/v1/suggest?q=lawyer").get_json()["suggestions"][0]
+    assert sugg["soc"] != other["soc"]
+    # Unpaid: both paid APIs ask for payment.
+    assert client.post("/v1/green", json={"title": sugg["title"]}).status_code == 402
+    with client.session_transaction() as s:
+        s["jb_jobs"] = {sugg["soc"]: "tier2"}
+        s["jb_soc"] = sugg["soc"]
+    r = client.post("/v1/green", json={"title": sugg["title"]})
+    assert r.status_code != 402, r.get_json()
+    assert client.post("/v1/advice", json={"title": sugg["title"], "tier": "tier2"}).status_code != 402
+    # A different job is still locked, even while the bought job is the one in session.
+    assert client.post("/v1/green", json={"title": other["title"]}).status_code == 402
+    assert client.post("/v1/advice", json={"title": other["title"], "tier": "tier2"}).status_code == 402

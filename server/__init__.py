@@ -235,6 +235,20 @@ def create_app() -> Flask:
             return jobs[cur]
         return "free"
 
+    def _entitlement_for(soc):
+        """Paid tier for one job, for the paid APIs (/v1/green, /v1/advice). A one-time purchase
+        lives in jb_jobs[soc], a subscription in jb_sub. These APIs used to read only the old
+        global jb_tier, which a one-time buyer never gets, so a customer who had just paid got
+        'payment_required' and the plan page reopened the paywall (BB, 1 Dec 2026)."""
+        sub = session.get("jb_sub")
+        if sub:
+            return sub
+        jobs = session.get("jb_jobs") or {}
+        key = soc or session.get("jb_soc")     # only the job asked about; a buy unlocks just that job
+        if key and isinstance(jobs, dict) and key in jobs:
+            return jobs[key]
+        return session.get("jb_tier", "free")   # older sessions that still carry a global tier
+
     def _apply_entitlement(tier, period, soc):
         """Grant access from a completed checkout. A SUBSCRIPTION (monthly/yearly) opens every
         job; a ONE-TIME purchase unlocks only the job it bought. Unknown period is treated as
@@ -395,7 +409,7 @@ def create_app() -> Flask:
         # still generates plans at any tier.
         from . import payments as pay
         if pay.configured() and tier != "free":
-            ent = session.get("jb_tier", "free")
+            ent = _entitlement_for((assessment.get("occupation") or {}).get("soc"))
             if pay.TIER_RANK.get(ent, 0) < pay.TIER_RANK.get(tier, 0):
                 return jsonify({"ok": False, "error": "payment_required", "tier": tier}), 402
         from . import advice as advice_mod
@@ -439,7 +453,9 @@ def create_app() -> Flask:
             return jsonify({"ok": False, "error": "missing_title"}), 400
         from . import payments as pay
         if pay.configured():
-            ent = session.get("jb_tier", "free")
+            a = engine.assess(profile)          # the job this match is for, from the title sent
+            occ_soc = (a.get("occupation") or {}).get("soc") if a.get("ok") else None
+            ent = _entitlement_for(occ_soc)
             if pay.TIER_RANK.get(ent, 0) < pay.TIER_RANK.get("tier2", 2):
                 return jsonify({"ok": False, "error": "payment_required", "tier": "tier2"}), 402
         result = engine.green_option(profile, user_skills=skills, n=3)
