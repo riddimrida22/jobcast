@@ -649,7 +649,9 @@ def test_spec_screen3_score_locked_with_jane(client, monkeypatch):
     # BB 30 Nov 2026: the free score was the leak. Screen 3 says the level is ready but hides it until
     # payment; Jane's worked example is the free taste. The level must not leak on the screen, in the
     # tab title, the description or the search snippet.
+    # Plan B (4 Dec 2026) turned this off; the locked behaviour stays available behind score_free.
     import re
+    monkeypatch.setitem(client.application.jinja_env.globals, "score_free", False)
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
     html = client.get("/jobs/" + soc).data.decode("utf-8")
@@ -675,7 +677,9 @@ def test_spec_screen3_score_locked_with_jane(client, monkeypatch):
 def test_free_sample_scores_and_promo_line(client, monkeypatch):
     # BB 30 Nov 2026: exotic dancer, lawyer and doctor keep a free score; everyone else's is paid, and
     # the pay screen says free scores are not offered during the 99 cent promotion.
+    # Applies when the score is locked (score_free off); Plan B (4 Dec 2026) shows every score.
     import re
+    monkeypatch.setitem(client.application.jinja_env.globals, "score_free", False)
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     from server import create_app
     app = client.application
@@ -733,6 +737,7 @@ def test_price_screen_preview_hides_locked_level(client, monkeypatch):
     # BB 30 Nov 2026: the preview cloned onto the price screen must not print the visitor's own
     # level, which is paid. Free sample jobs show their score anyway.
     import re
+    monkeypatch.setitem(client.application.jinja_env.globals, "score_free", False)
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     jobs = re.findall(r"/jobs/([0-9]{2}-[0-9.]+)", client.get("/sitemap.xml").data.decode("utf-8"))
     free = set(client.application.jinja_env.globals["free_sample_socs"])
@@ -823,7 +828,11 @@ def test_jobs_list_shows_no_scores(client):
 def test_email_me_the_link(client, monkeypatch, tmp_path):
     # BB 1 Dec 2026 "Email capture first": the pay screen offers to email the link, which sends a
     # link back to this job's pay screen and stores the address as a watch with an unsubscribe link.
+    # This is the locked-score version (score_free off); Plan B's result email is tested below.
+    import server
     from server import store, emailer
+    monkeypatch.setattr(server, "SCORE_FREE", False)
+    monkeypatch.setitem(client.application.jinja_env.globals, "score_free", False)
     monkeypatch.setattr(store, "_db_path", lambda: tmp_path / "w.db")
     sent = []
     monkeypatch.setattr(emailer, "send", lambda to, subj, text, html="", reply_to="": (sent.append((to, subj, text, html)) or (True, "test")))
@@ -842,3 +851,44 @@ def test_email_me_the_link(client, monkeypatch, tmp_path):
     assert w and w[0]["soc"] == soc
     # The same address is not mailed again straight away.
     assert client.post("/v1/email-link", json={"email": "a@example.com", "soc": soc}).status_code == 429
+
+
+def test_plan_b_free_score_screen3(client, monkeypatch):
+    # Plan B (BB 4 Dec 2026, docs/PLAN-B-2026-12-04.md): every visitor's own level shows on screen 3,
+    # with its tier colour, in the title and the search snippet. The plan stays paid: Pay, coupon,
+    # refund promise and Jane remain; the sample-jobs line and the "no free scores" promo line go.
+    import re
+    assert client.application.jinja_env.globals["score_free"] is True
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    s3 = html.split('id="s3"')[1].split('<style>')[0]
+    score = s3.split('class="s3-score"')[1].split('s3-peek')[0]
+    assert re.search(r'id="s3-num">\d', score) and 'class="s3-lock"' not in score
+    assert "Your AI resilience level" in score
+    assert re.search(r'class="s3 s3-(storm|mixed|safe)"', html)
+    assert "/10" in re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+    assert re.search(r"Level \d", re.search(r'name="description" content="(.*?)"', html).group(1))
+    assert "Free scores are not offered" not in s3 and "s3-samples" not in s3
+    assert 'id="s3-go"' in s3 and "Get the full plan" in s3 and 'id="s3-code"' in s3 and "Full refund within 14 days" in s3
+    assert 'id="s3-share"' in s3 and "Email me my result" in s3
+    assert "ev('s3_share')" in html
+    # The glimpse of the paid plan still carries no exposure numbers.
+    seg = html[html.index('id="pk"'):html.index("pk-foot", html.index('id="pk"'))] if 'id="pk"' in html else ""
+    assert not any(v.strip() for v in re.findall(r'class="pk-v [xs]">([^<]*)</span>', seg))
+
+
+def test_plan_b_email_my_result(client, monkeypatch, tmp_path):
+    # Plan B: "Email me my result" mails the level and a link back to the job, with the plan offer,
+    # the refund promise and an unsubscribe link.
+    from server import store, emailer
+    monkeypatch.setattr(store, "_db_path", lambda: tmp_path / "w.db")
+    sent = []
+    monkeypatch.setattr(emailer, "send", lambda to, subj, text, html="", reply_to="": (sent.append((to, subj, text, html)) or (True, "test")))
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    r = client.post("/v1/email-link", json={"email": "b@example.com", "soc": soc})
+    assert r.status_code == 200 and r.get_json()["ok"]
+    to, subj, text, html = sent[-1]
+    assert "Your JobBreak result" in subj and " of 10" in subj
+    assert ("/jobs/%s?utm_source=email&utm_medium=result" % soc) in text and "?pay=1" not in text
+    assert "Full refund within 14 days" in text and "/unsubscribe?t=" in text

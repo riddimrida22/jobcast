@@ -71,6 +71,9 @@ from flask import Flask, request, jsonify, render_template, redirect, url_for, s
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from riskcore import Profile, load_default_engine  # noqa: E402
+
+# Plan B, 4 Dec 2026: the visitor's own score is free again; the plan stays paid.
+SCORE_FREE = True
 from . import resume as resume_parser  # noqa: E402
 
 VERSION = "0.1.0-dev"
@@ -559,6 +562,10 @@ def create_app() -> Flask:
 
     app.jinja_env.globals["free_samples"] = free_samples
     app.jinja_env.globals["free_sample_socs"] = [soc for soc, _ in FREE_SAMPLES]
+    # Plan B (BB, 4 Dec 2026: "Yes, start Plan B", docs/PLAN-B-2026-12-04.md): every visitor's own
+    # level is shown free again on screen 3, and the personal plan stays paid. The locked score had
+    # about 500 views and no sales. Set False to lock the score again (the 30 Nov behaviour).
+    app.jinja_env.globals["score_free"] = SCORE_FREE
 
     # Paywall preview: the real shape of what the paid plan holds for this job, so the free page
     # can show it blurred (their own tasks, their year, their safer direction) without revealing
@@ -1150,28 +1157,54 @@ def create_app() -> Flask:
             print(f"[paylink] store failed: {e}", file=sys.stderr, flush=True)
             return jsonify({"ok": False, "error": "store"}), 500
         base = _canonical_base()
-        link = f"{base}/jobs/{soc}?pay=1&utm_source=email&utm_medium=paylink"
         unsub = f"{base}/unsubscribe?t={token}"
         title = occ["title"]
         o = pay.offer_info()
         price = (f"{o['price']} one time until {o['ends_label']} (normally {o['regular']})" if o["active"]
                  else f"{o['price']} one time")
-        subject = f"Your JobBreak link: {title}"
-        text = ("Here is the link you asked for. Open it in Safari or Chrome, where Apple Pay and Google Pay work:\n\n"
-                f"{link}\n\n"
-                f"{title}: your AI resilience level (1 to 10, 10 = safe), the tasks most exposed to AI, "
-                "the timeline and a safer move you already have skills for.\n\n"
-                f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.\n\n"
-                f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
-                "JobBreak, jobbreak.ai\n")
-        html = ('<p>Here is the link you asked for. Open it in Safari or Chrome, where Apple Pay and Google Pay work.</p>'
-                f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
-                f'padding:12px 20px;border-radius:10px;text-decoration:none">See my level for {title} &rsaquo;</a></p>'
-                '<p>Your AI resilience level (1 to 10, 10 = safe), the tasks most exposed to AI, the timeline and a '
-                'safer move you already have skills for.</p>'
-                f'<p>{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.</p>'
-                '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
-                f'<a href="{unsub}">Stop these emails</a>. JobBreak, jobbreak.ai</p>')
+        lvl = None
+        if SCORE_FREE:
+            try:   # same path as the job page itself, so the emailed level matches the page
+                lvl = engine.assess(Profile(title=title)).get("base_level")
+            except Exception:
+                lvl = None
+        if lvl is not None:
+            # Plan B (4 Dec 2026): "Email me my result". The level is free, so the email carries it.
+            link = f"{base}/jobs/{soc}?utm_source=email&utm_medium=result"
+            subject = f"Your JobBreak result: {title}, Level {lvl} of 10"
+            text = (f"{title}: AI Resilience Level {lvl} of 10 (10 = safe, 1 = extinct).\n\n"
+                    f"See it again, and how it was worked out: {link}\n\n"
+                    "Want to know what to do about it? Your full plan shows the tasks most exposed to AI, "
+                    "the timeline and a safer move you already have skills for.\n\n"
+                    f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.\n\n"
+                    f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
+                    "JobBreak, jobbreak.ai\n")
+            html = (f'<p><b>{title}</b>: AI Resilience Level <b>{lvl} of 10</b> (10 = safe, 1 = extinct).</p>'
+                    f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
+                    f'padding:12px 20px;border-radius:10px;text-decoration:none">See my result &rsaquo;</a></p>'
+                    '<p>Want to know what to do about it? Your full plan shows the tasks most exposed to AI, the '
+                    'timeline and a safer move you already have skills for.</p>'
+                    f'<p>{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.</p>'
+                    '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
+                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, jobbreak.ai</p>')
+        else:
+            link = f"{base}/jobs/{soc}?pay=1&utm_source=email&utm_medium=paylink"
+            subject = f"Your JobBreak link: {title}"
+            text = ("Here is the link you asked for. Open it in Safari or Chrome, where Apple Pay and Google Pay work:\n\n"
+                    f"{link}\n\n"
+                    f"{title}: your AI resilience level (1 to 10, 10 = safe), the tasks most exposed to AI, "
+                    "the timeline and a safer move you already have skills for.\n\n"
+                    f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.\n\n"
+                    f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
+                    "JobBreak, jobbreak.ai\n")
+            html = ('<p>Here is the link you asked for. Open it in Safari or Chrome, where Apple Pay and Google Pay work.</p>'
+                    f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
+                    f'padding:12px 20px;border-radius:10px;text-decoration:none">See my level for {title} &rsaquo;</a></p>'
+                    '<p>Your AI resilience level (1 to 10, 10 = safe), the tasks most exposed to AI, the timeline and a '
+                    'safer move you already have skills for.</p>'
+                    f'<p>{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.</p>'
+                    '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
+                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, jobbreak.ai</p>')
         ok, info = emailer.send(email, subject, text, html)
         if not ok:
             print(f"[paylink] send failed: {info}", file=sys.stderr, flush=True)
