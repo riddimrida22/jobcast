@@ -34,7 +34,22 @@ Fits one phone screen, including inside the TikTok and Instagram browsers. Conta
 - The screen ends when the visitor picks or types a job.
 
 ### 3. Score and offer: NO SCROLLING
-One phone screen:
+
+**Plan B, in force from 4 Dec 2026 (Bertrand: "Yes, start Plan B"; docs/PLAN-B-2026-12-04.md).** The 30
+Nov lock had about 500 views and no sales, so the visitor's own score is FREE again and the personal
+plan stays paid. Screen 3 now shows:
+- **The visitor's level**, with its tier colour, in the page title, description and search snippet too.
+- **"Share my level"** in the top bar (event s3_share), so a free result can be passed on.
+- Jane's worked example (kept, as the example of the paid plan), the glimpse of the plan with no exposure
+  numbers, the price, the coupon box, **"Get the full plan"**, and the refund promise: unchanged.
+- **"Not now? Email me my result"**: emails the level and a link back to the job, with the plan offer
+  and an unsubscribe link, and keeps the address as an alert on that job.
+- Removed while the score is free: the "Free samples" line and the "Free scores are not offered during
+  the 99 cent promotion" line.
+- The switch is `SCORE_FREE` in server/__init__.py (template global `score_free`). Set it False to go
+  back to the locked screen described below, which stays here for reference.
+
+The locked version (30 Nov to 4 Dec), kept for reference:
 - **The score, locked** (changed by Bertrand, 30 Nov 2026: "I think that giving away free scores is the
   leak"). The screen says the job's AI resilience level (1 to 10, 10 = safe) is ready, but the number
   and its tier colour stay hidden until payment. The level is also kept out of the page title, the
