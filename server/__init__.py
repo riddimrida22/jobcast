@@ -186,6 +186,27 @@ def create_app() -> Flask:
     noindex = os.environ.get("JOBCAST_NOINDEX") == "1"
     app.secret_key = os.environ.get("JOBCAST_SECRET") or ("jobcast-preview-" + (demo_pass or "dev"))
 
+    # Domain move (BB, 5 Dec 2026: "can we switch to a .com url?"): getjobbreak.com is the main address
+    # and the old hosts forward every page to the same page there with a permanent (301) redirect.
+    # Env-driven, so nothing moves until JOBCAST_PRIMARY_HOST is set in Render after the new domain's
+    # certificate is live. Webhooks, POSTs and /.well-known/ are never redirected (Stripe and Apple
+    # Pay call the old host directly, and a redirect would break them).
+    primary_host = (os.environ.get("JOBCAST_PRIMARY_HOST") or "").strip().lower()
+    move_from = {h.strip().lower() for h in (os.environ.get("JOBCAST_MOVE_FROM_HOSTS") or "").split(",") if h.strip()}
+
+    @app.before_request
+    def _move_domain():
+        if not primary_host or request.method not in ("GET", "HEAD"):
+            return None
+        host = (request.host or "").split(":")[0].lower()
+        if host == primary_host or not (host in move_from or host == "www." + primary_host):
+            return None
+        p = request.path
+        if p.startswith(("/webhooks/", "/.well-known/", "/tasks/")):
+            return None
+        qs = request.query_string.decode("utf-8", "ignore")
+        return redirect("https://" + primary_host + p + (("?" + qs) if qs else ""), code=301)
+
     @app.before_request
     def _gate():
         if not demo_user:
@@ -1178,7 +1199,7 @@ def create_app() -> Flask:
                     "the timeline and a safer move you already have skills for.\n\n"
                     f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.\n\n"
                     f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
-                    "JobBreak, jobbreak.ai\n")
+                    "JobBreak, getjobbreak.com\n")
             html = (f'<p><b>{title}</b>: AI Resilience Level <b>{lvl} of 10</b> (10 = safe, 1 = extinct).</p>'
                     f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
                     f'padding:12px 20px;border-radius:10px;text-decoration:none">See my result &rsaquo;</a></p>'
@@ -1186,7 +1207,7 @@ def create_app() -> Flask:
                     'timeline and a safer move you already have skills for.</p>'
                     f'<p>{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.</p>'
                     '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
-                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, jobbreak.ai</p>')
+                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, getjobbreak.com</p>')
         else:
             link = f"{base}/jobs/{soc}?pay=1&utm_source=email&utm_medium=paylink"
             subject = f"Your JobBreak link: {title}"
@@ -1196,7 +1217,7 @@ def create_app() -> Flask:
                     "the timeline and a safer move you already have skills for.\n\n"
                     f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.\n\n"
                     f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
-                    "JobBreak, jobbreak.ai\n")
+                    "JobBreak, getjobbreak.com\n")
             html = ('<p>Here is the link you asked for. Open it in Safari or Chrome, where Apple Pay and Google Pay work.</p>'
                     f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
                     f'padding:12px 20px;border-radius:10px;text-decoration:none">See my level for {title} &rsaquo;</a></p>'
@@ -1204,7 +1225,7 @@ def create_app() -> Flask:
                     'safer move you already have skills for.</p>'
                     f'<p>{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.</p>'
                     '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
-                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, jobbreak.ai</p>')
+                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, getjobbreak.com</p>')
         ok, info = emailer.send(email, subject, text, html)
         if not ok:
             print(f"[paylink] send failed: {info}", file=sys.stderr, flush=True)
@@ -1582,7 +1603,7 @@ def create_app() -> Flask:
                                     "Five friends you referred have bought JobBreak - thank you.\n\n"
                                     "Your reward: we are refunding what you paid, and here is a code\n"
                                     "for a FREE YEAR of JobBreak Monitor: " + code + "\n\n"
-                                    "Enter it at checkout: https://jobbreak.ai\n")
+                                    "Enter it at checkout: https://getjobbreak.com\n")
                 except Exception as e:
                     print(f"[referral] credit/reward failed: {e}", file=sys.stderr, flush=True)
         return jsonify({"received": True})

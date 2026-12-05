@@ -21,7 +21,7 @@ DEMAND_THRESHOLD = 3.0       # points of projected-demand movement that count as
 
 
 def _base_url() -> str:
-    return (os.environ.get("JOBCAST_BASE_URL") or "https://jobbreak.ai").rstrip("/")
+    return (os.environ.get("JOBCAST_BASE_URL") or "https://getjobbreak.com").rstrip("/")
 
 
 def outlook(occ: Dict[str, Any], engine=None) -> Tuple[Optional[float], Optional[float]]:

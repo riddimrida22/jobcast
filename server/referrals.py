@@ -22,7 +22,7 @@ THRESHOLD = 5
 # shared, said, or screenshotted (BB: "the promo code itself is an ad / get the name of the
 # app out"). The shareable form always pairs the code with the url (see share_url/share_text).
 BRAND_PREFIX = "JOBBREAK"
-SHARE_BASE = "https://jobbreak.ai"
+SHARE_BASE = "https://getjobbreak.com"
 
 
 def _db_path() -> Path:
