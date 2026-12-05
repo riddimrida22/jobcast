@@ -920,3 +920,11 @@ def test_about_page_names_the_builder(client):
     assert 'href="/about"' in client.get("/how").get_data(as_text=True)
     assert "/about</loc>" in client.get("/sitemap.xml").get_data(as_text=True)
 
+
+def test_legal_pages_name_the_real_operator(client):
+    # BB 5 Dec 2026: JobBreak is run by him personally. No made-up company or unowned email domain.
+    for path in ("/privacy", "/terms"):
+        html = client.get(path).get_data(as_text=True)
+        assert "Bertrand Byrne" in html and "JobBreak Inc" not in html and "jobbreak.app" not in html
+    assert "TikTok pixel" in client.get("/privacy").get_data(as_text=True)
+
