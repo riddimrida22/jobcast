@@ -909,3 +909,14 @@ def test_domain_move_redirects_old_host(monkeypatch):
     assert c.post("/webhooks/stripe", base_url="https://jobbreak.ai", data="{}").status_code != 301
     assert c.get("/.well-known/assetlinks.json", base_url="https://jobbreak.ai").status_code == 200
     assert c.post("/v1/ev", base_url="https://jobbreak.ai", json={"n": "x"}).status_code != 301
+
+
+def test_about_page_names_the_builder(client):
+    # BB 5 Dec 2026: "Yes, use my name". The About page says who is behind JobBreak and is linked from /how.
+    r = client.get("/about")
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert "Bertrand Byrne" in html and "No AI picks your number" in html and "mailto:" in html
+    assert 'href="/about"' in client.get("/how").get_data(as_text=True)
+    assert "/about</loc>" in client.get("/sitemap.xml").get_data(as_text=True)
+

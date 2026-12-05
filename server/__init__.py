@@ -1291,7 +1291,7 @@ def create_app() -> Flask:
     def sitemap_xml():
         from flask import Response
         base = _canonical_base()
-        paths = ["/", "/how", "/students", "/jobs", "/methodology", "/privacy", "/terms"]
+        paths = ["/", "/how", "/about", "/students", "/jobs", "/methodology", "/privacy", "/terms"]
         paths += ["/jobs/" + o["soc"] for o in engine.snapshot.all_occupations()]
         items = "".join(
             "<url><loc>%s%s</loc><changefreq>monthly</changefreq></url>" % (base, p)
@@ -1854,6 +1854,12 @@ def create_app() -> Flask:
     @app.get("/help")
     def help_page():
         return render_template("help.html", version=VERSION, licensed=engine.snapshot.licensed)
+
+    @app.get("/about")
+    def about():
+        # Who is behind JobBreak (BB, 5 Dec 2026: "Yes, use my name"): the trust page for visitors and
+        # for career centres judging a pilot.
+        return render_template("about.html", version=VERSION, licensed=engine.snapshot.licensed)
 
     @app.get("/support")
     def support_alias():

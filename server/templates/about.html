@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}About JobBreak - who built it and why{% endblock %}
+{% block description %}JobBreak is built by Bertrand Byrne, PhD, PE, an engineer who builds data models for a living. Who is behind it, how the scores are made, and how to reach us.{% endblock %}
+{% block og_media %}<meta name="twitter:card" content="summary">{% endblock %}
+{% block content %}
+{# About page (BB, 5 Dec 2026: "Yes, use my name"). Every fact about Bertrand here must be one he has
+   confirmed; do not add titles, employers or claims without his yes. #}
+<div class="legal">
+  <h1>About JobBreak</h1>
+
+  <h2>Who built it</h2>
+  <p>JobBreak is built by <strong>Bertrand Byrne, PhD, PE</strong>. I am a licensed professional engineer
+  in New York City. My day job is building computer models of large water and sewer systems and
+  checking them against what actually happens, for public agencies and engineering firms.</p>
+  <p>I built JobBreak because the question "will AI take my job?" mostly gets two kinds of answer:
+  hype or fear. I wanted a straight answer for one job at a time, built from public data, with the
+  sources shown and the uncertainty stated, the same way I would be expected to defend a model in my
+  own work.</p>
+
+  <h2>How the scores are made</h2>
+  <ul>
+    <li><strong>Public data only:</strong> US government job and task data (BLS, O*NET, Census), company
+      filings with the SEC, and published research on which tasks AI can do.</li>
+    <li><strong>No AI picks your number.</strong> The level comes from a fixed, published model. AI is used
+      only to help write the personal plan, never to set a score.</li>
+    <li><strong>Checked against the past:</strong> the model is tested against how employment in each job
+      actually changed. It ranks jobs in the right direction, but no model can predict one person's
+      future, so results are given as ranges, not verdicts.</li>
+  </ul>
+  <p>The full method, with every source: <a href="/how">How we do it</a> and the
+  <a href="/methodology">technical note</a>.</p>
+
+  <h2>For schools and organisations</h2>
+  <p>Career centres, colleges and workforce programmes can give JobBreak plans to their students or
+  members. We are offering a free pilot to a few schools this term. Write to us at the address below.</p>
+
+  <h2>Contact</h2>
+  <p><a href="mailto:{{ support_email }}">{{ support_email }}</a>, or use the <a href="/help">help page</a>.</p>
+
+  <p class="muted"><a href="/">Back to JobBreak</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
+</div>
+{% endblock %}
