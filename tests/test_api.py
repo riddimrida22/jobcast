@@ -189,9 +189,9 @@ def test_brand_code_is_name_forward_and_valid():
 def test_share_url_and_text_carry_name_and_url():
     from server import referrals
     code = "JOBBREAK1A2B3C"
-    assert referrals.share_url(code) == "https://jobbreak.ai/?c=JOBBREAK1A2B3C"
+    assert referrals.share_url(code) == "https://getjobbreak.com/?c=JOBBREAK1A2B3C"
     text = referrals.share_text(code)
-    assert "jobbreak.ai" in text and code in text and "JobBreak" in text  # never a bare code
+    assert "getjobbreak.com" in text and code in text and "JobBreak" in text  # never a bare code
     # an invalid code falls back to the base url, never a broken link
     assert referrals.share_url("bad code!") == referrals.SHARE_BASE
 
@@ -892,3 +892,20 @@ def test_plan_b_email_my_result(client, monkeypatch, tmp_path):
     assert "Your JobBreak result" in subj and " of 10" in subj
     assert ("/jobs/%s?utm_source=email&utm_medium=result" % soc) in text and "?pay=1" not in text
     assert "Full refund within 14 days" in text and "/unsubscribe?t=" in text
+
+
+def test_domain_move_redirects_old_host(monkeypatch):
+    # BB 5 Dec 2026: getjobbreak.com is the main address; jobbreak.ai pages forward to the same page there.
+    monkeypatch.setenv("JOBCAST_PRIMARY_HOST", "getjobbreak.com")
+    monkeypatch.setenv("JOBCAST_MOVE_FROM_HOSTS", "jobbreak.ai,www.jobbreak.ai")
+    from server import create_app
+    c = create_app().test_client()
+    r = c.get("/jobs/13-2011.00?utm_source=x", base_url="https://jobbreak.ai")
+    assert r.status_code == 301 and r.headers["Location"] == "https://getjobbreak.com/jobs/13-2011.00?utm_source=x"
+    r = c.get("/", base_url="https://www.getjobbreak.com")
+    assert r.status_code == 301 and r.headers["Location"] == "https://getjobbreak.com/"
+    # Never redirected: the new host itself, POSTs, webhooks, .well-known.
+    assert c.get("/", base_url="https://getjobbreak.com").status_code == 200
+    assert c.post("/webhooks/stripe", base_url="https://jobbreak.ai", data="{}").status_code != 301
+    assert c.get("/.well-known/assetlinks.json", base_url="https://jobbreak.ai").status_code == 200
+    assert c.post("/v1/ev", base_url="https://jobbreak.ai", json={"n": "x"}).status_code != 301

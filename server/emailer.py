@@ -50,7 +50,7 @@ def send(to: str, subject: str, text: str, html: str = "", reply_to: str = "") -
         "Accept": "application/json",
         # Cloudflare fronts the Resend API and blocks the default Python-urllib
         # user-agent (403 error 1010), so present an explicit client identity.
-        "User-Agent": "JobBreak-Alerts/1.0 (+https://jobbreak.ai)",
+        "User-Agent": "JobBreak-Alerts/1.0 (+https://getjobbreak.com)",
     })
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
