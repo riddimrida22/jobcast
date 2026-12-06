@@ -289,6 +289,8 @@ def create_app() -> Flask:
     @app.context_processor
     def _inject():
         from . import payments as pay
+        from . import geo
+        ads = geo.pixels_allowed(request)     # no advertising pixel in the UK or EEA (consent rules)
         return {"noindex": noindex, "stripe_enabled": pay.configured(),
                 "stripe_pk": pay.publishable_key(),
                 "entitlement": _effective_entitlement(),
@@ -298,12 +300,12 @@ def create_app() -> Flask:
                 "prior_unlocks": len(session.get("jb_jobs") or {}),
                 # Ad-platform tags (Meta Pixel, Google Ads). Dormant until the IDs are set as
                 # env vars, so nothing loads or changes on the site until an ad account exists.
-                "meta_pixel_id": os.environ.get("JOBCAST_META_PIXEL_ID", ""),
-                "google_ads_id": os.environ.get("JOBCAST_GOOGLE_ADS_ID", ""),
+                "meta_pixel_id": os.environ.get("JOBCAST_META_PIXEL_ID", "") if ads else "",
+                "google_ads_id": os.environ.get("JOBCAST_GOOGLE_ADS_ID", "") if ads else "",
                 "google_conversion_label": os.environ.get("JOBCAST_GOOGLE_CONVERSION_LABEL", ""),
                 # TikTok ad account is live, so default to the real pixel id (it is public,
                 # exposed client-side anyway); an env var still overrides it if ever needed.
-                "tiktok_pixel_id": os.environ.get("JOBCAST_TIKTOK_PIXEL_ID", "DC0Q5RRC77U1GN73IRC0"),
+                "tiktok_pixel_id": os.environ.get("JOBCAST_TIKTOK_PIXEL_ID", "DC0Q5RRC77U1GN73IRC0") if ads else "",
                 # Consumer-facing name for the 0-100 rating. One place to change it.
                 "rating_label": "Job Extinction Risk",
                 # Support inbox shown on the help page and used by the contact form.
@@ -343,7 +345,8 @@ def create_app() -> Flask:
                 except Exception:
                     ref_host = ""
             from . import analytics_store as an
-            an.record(p, ref_host, vid)
+            from . import geo
+            an.record(p, ref_host, vid, country=geo.visitor_country(request))
         except Exception:
             pass
         return resp
@@ -937,21 +940,57 @@ def create_app() -> Flask:
         # number itself is not sent to the browser.
         occs = sorted(engine.snapshot.all_occupations(),
                       key=lambda o: (-engine.display_exposure(o), o["title"]))
-        jobs = [{"soc": o["soc"], "title": o["title"], "r": i,
-                 "wage": o.get("median_wage_national") or 0} for i, o in enumerate(occs)]
+        # Pay is the visitor's own country's. A job with no local figure shows none, never US dollars.
+        from riskcore import countries
+        from . import geo
+        code = getattr(g, "country", countries.DEFAULT)
+        local = code in geo.LOCAL
+        jobs = []
+        for i, o in enumerate(occs):
+            pay = geo.local_median(engine, o, code) if local else o.get("median_wage_national")
+            row = {"soc": o["soc"], "title": o["title"], "r": i, "wage": pay or 0}
+            if local and pay:
+                row["p"] = "/" + code
+            jobs.append(row)
         return render_template("jobs.html", version=VERSION, licensed=engine.snapshot.licensed,
-                               families=engine.snapshot.families(), jobs=jobs)
+                               families=engine.snapshot.families(), jobs=jobs,
+                               pay_symbol=countries.currency(code)["symbol"])
 
     _tour_cache = {}  # (soc, country) -> assessment. These pages take no personal input, so the
                       # generic read is identical per occupation and safe to memoize. This is the
                       # viral path (ads and shares link here), so caching it multiplies capacity.
     @app.get("/jobs/<soc>")
-    def occupation_page(soc):
-        """Programmatic SEO page: a generic read for an occupation (no personal inputs)."""
+    @app.get("/<any(uk, ca):edition>/jobs/<soc>")
+    def occupation_page(soc, edition=None):
+        """Programmatic SEO page: a generic read for an occupation (no personal inputs).
+        /uk/jobs/<soc> and /ca/jobs/<soc> are the local editions, for jobs with local pay."""
+        from riskcore import countries
+        from . import geo
         occ = engine.snapshot.occupation(soc)
         if occ is None:
             return redirect(url_for("index"))
+        # ?country= is the visitor switching country: send them to that edition's own address. An
+        # edition without local pay for this job has no page, so it falls back to the main one.
+        picked = (request.args.get("country") or "").strip().lower()
+        want = picked if picked in countries.COUNTRIES else (edition or None)
+        if want:
+            target = want if want in geo.LOCAL and geo.local_median(engine, occ, want) else None
+            if target != edition:
+                from urllib.parse import urlencode
+                keep = [(k, v) for k, v in request.args.items(multi=True) if k != "country"]
+                return redirect("%s/jobs/%s%s" % ("/" + target if target else "", soc,
+                                                  "?" + urlencode(keep) if keep else ""))
         country = getattr(g, "country", None)
+        base = request.host_url.rstrip("/").replace("http://", "https://")
+        alts = geo.alternates(engine, occ, base)
+        own = edition if edition and geo.indexed(engine, occ, edition) else None
+        canonical = "%s%s/jobs/%s" % (base, "/" + own if own else "", soc)
+        loc = None
+        if country in geo.LOCAL:
+            med = geo.local_median(engine, occ, country)
+            loc = {"place": geo.LOCAL[country]["in"],
+                   "pay": "%s%s a year (%s)" % (countries.currency(country)["symbol"], "{:,}".format(round(med)),
+                                                geo.LOCAL[country]["pay_note"]) if med else ""}
         prof = Profile(title=occ["title"], country=country)
         key = (soc, country or "us")
         result = _tour_cache.get(key)
@@ -963,7 +1002,9 @@ def create_app() -> Flask:
                 _tour_cache[key] = result
         session["jb_soc"] = soc              # so a "notify me" on this page watches this job
         return render_template("result.html", r=result, profile=prof,
-                               version=VERSION, licensed=engine.snapshot.licensed, seo=True)
+                               version=VERSION, licensed=engine.snapshot.licensed, seo=True,
+                               loc=loc, canonical_url=canonical,
+                               alternates=alts if (own or not edition) else [])
 
     @app.get("/jobs/<soc>/card.png")
     def occupation_card(soc):
@@ -1090,8 +1131,13 @@ def create_app() -> Flask:
         g.lang = i18n.resolve_locale(request.args.get("lang"),
                                      request.cookies.get("jb_lang"),
                                      request.headers.get("Accept-Language", ""))
-        g.country = countries.resolve(request.args.get("country")
-                                      or request.cookies.get("jb_country"))
+        from . import geo
+        # A local address (/uk/jobs/...) always shows that country. Otherwise: what the visitor
+        # picked, then where they are, then the US.
+        g.country = countries.resolve(geo.path_country(request.path)
+                                      or request.args.get("country")
+                                      or request.cookies.get("jb_country")
+                                      or geo.detected_country(request))
 
     @app.context_processor
     def _i18n_ctx():
@@ -1292,7 +1338,10 @@ def create_app() -> Flask:
         from flask import Response
         base = _canonical_base()
         paths = ["/", "/how", "/about", "/students", "/jobs", "/methodology", "/privacy", "/terms"]
-        paths += ["/jobs/" + o["soc"] for o in engine.snapshot.all_occupations()]
+        from . import geo
+        occs = engine.snapshot.all_occupations()
+        paths += ["/jobs/" + o["soc"] for o in occs]
+        paths += ["/%s/jobs/%s" % (c, o["soc"]) for c in geo.LOCAL for o in occs if geo.indexed(engine, o, c)]
         items = "".join(
             "<url><loc>%s%s</loc><changefreq>monthly</changefreq></url>" % (base, p)
             for p in paths)
@@ -1416,7 +1465,8 @@ def create_app() -> Flask:
             day = time.strftime("%Y-%m-%d", time.gmtime())
             vid = hashlib.sha256(f"{ip}|{ua}|{day}|{app.secret_key}".encode("utf-8", "ignore")).hexdigest()[:16]
             from . import analytics_store as an
-            an.record("/_ev/" + name, "", vid)
+            from . import geo
+            an.record("/_ev/" + name, "", vid, country=geo.visitor_country(request))
         except Exception:
             pass
         return ("", 204)
@@ -1667,7 +1717,7 @@ def create_app() -> Flask:
     def admin_export():
         """Raw first-party analytics rows as CSV, for offline funnel analysis (time on site, paths,
         sources). Protected by JOBCAST_ADMIN_KEY like /admin/stats. Rows hold only the time, the
-        path, the referrer host and the salted per-day visitor hash: no IP, cookie or personal data.
+        path, the referrer host, the country and the salted per-day visitor hash: no IP, cookie or personal data.
         ?table=pageviews (default) or assessments; ?days=N (1 to 90, default 30)."""
         admin_key = os.environ.get("JOBCAST_ADMIN_KEY")
         if not admin_key or request.args.get("key") != admin_key:
@@ -1677,7 +1727,7 @@ def create_app() -> Flask:
         from . import analytics_store as an
         days = max(1, min(90, request.args.get("days", type=int) or 30))
         table = request.args.get("table", "pageviews")
-        cols = {"pageviews": ("ts", "path", "ref", "vid"),
+        cols = {"pageviews": ("ts", "path", "ref", "vid", "country"),
                 "assessments": ("ts", "soc", "title", "score", "green")}.get(table)
         if not cols:
             return Response("bad table", status=400, mimetype="text/plain")

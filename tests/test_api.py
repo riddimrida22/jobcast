@@ -810,7 +810,7 @@ def test_admin_export_is_key_protected(client, monkeypatch):
     assert client.get("/admin/export").status_code == 404
     assert client.get("/admin/export?key=wrong").status_code == 404
     r = client.get("/admin/export?key=k_test_export&days=7")
-    assert r.status_code == 200 and r.data.decode().splitlines()[0] == "ts,path,ref,vid"
+    assert r.status_code == 200 and r.data.decode().splitlines()[0] == "ts,path,ref,vid,country"
     r = client.get("/admin/export?key=k_test_export&table=assessments")
     assert r.status_code == 200 and r.data.decode().startswith("ts,soc,title,score,green")
     assert client.get("/admin/export?key=k_test_export&table=users").status_code == 400
@@ -928,3 +928,104 @@ def test_legal_pages_name_the_real_operator(client):
         assert "Bertrand Byrne" in html and "JobBreak Inc" not in html and "jobbreak.app" not in html
     assert "TikTok pixel" in client.get("/privacy").get_data(as_text=True)
 
+
+
+# ---- Canada and the UK, stage 1 (BB 6 Dec 2026: "Yes, start stage 1"; docs/CANADA-UK-PLAN-2026-12-06.md) ----
+def _local_soc(client, code):
+    """A job in the test data that has pay in this country, with the engine's own overlay."""
+    import json, re
+    from pathlib import Path
+    table = json.loads((Path(__file__).resolve().parents[1] / "data" / "overlays" / (code + "_wages.json"))
+                       .read_text(encoding="utf-8"))["soc_median"]
+    for soc in re.findall(r"<loc>https?://[^/]+/jobs/([\d.-]+)</loc>", client.get("/sitemap.xml").get_data(as_text=True)):
+        if soc in table or soc[:7] in table:
+            return soc, table.get(soc) or table[soc[:7]]
+    raise AssertionError("no job with local pay in the test data")
+
+
+def test_country_is_detected_and_the_visitor_can_override_it(client):
+    soc, gbp = _local_soc(client, "uk")
+    def title(**kw):
+        return client.get("/jobs/" + soc, **kw).get_data(as_text=True).split("<title>")[1].split("</title>")[0]
+    assert "in the UK" not in title() and "in Canada" not in title()
+    assert "in the UK" in title(headers={"CF-IPCountry": "GB"})
+    assert "in Canada" in title(headers={"CF-IPCountry": "CA"})
+    assert "in the UK" in title(headers={"Accept-Language": "en-GB,en;q=0.9"})       # no header: the browser's region
+    assert "in the UK" not in title(headers={"CF-IPCountry": "US", "Accept-Language": "en-GB,en;q=0.9"})
+    client.get("/how?country=us", headers={"CF-IPCountry": "GB"})                     # picks the US by hand
+    assert "in the UK" not in title(headers={"CF-IPCountry": "GB"})
+
+
+def test_local_job_pages(client):
+    soc, gbp = _local_soc(client, "uk")
+    html = client.get("/uk/jobs/" + soc).get_data(as_text=True)
+    assert "in the UK?" in html.split("<title>")[1].split("</title>")[0]
+    import re
+    desc = re.search(r'name="description" content="(.*?)"', html).group(1)
+    assert "\u00a3{:,} a year".format(round(gbp)) in desc
+    # Switching country moves to that edition's address and keeps the rest of the query.
+    r = client.get("/uk/jobs/%s?country=us&utm_source=x" % soc)
+    assert r.status_code == 302 and r.headers["Location"].endswith("/jobs/%s?utm_source=x" % soc) and "/uk/" not in r.headers["Location"]
+    assert client.get("/jobs/%s?country=uk" % soc).headers["Location"].endswith("/uk/jobs/" + soc)
+    assert client.get("/fr/jobs/" + soc).status_code == 404
+
+
+def test_local_page_needs_local_pay(client, monkeypatch):
+    from server import geo
+    soc, _ = _local_soc(client, "uk")
+    monkeypatch.setattr(geo, "local_median", lambda *a: None)
+    r = client.get("/uk/jobs/" + soc)
+    assert r.status_code == 302 and r.headers["Location"] == "/jobs/" + soc
+    # And the fallback itself does not bounce back.
+    assert client.get("/jobs/" + soc, headers={"CF-IPCountry": "GB"}).status_code == 200
+
+
+def test_search_engines_get_matching_local_addresses(client, monkeypatch):
+    import re
+    from server import geo
+    soc, _ = _local_soc(client, "uk")
+    monkeypatch.setattr(geo, "indexed", lambda e, o, c: c == "uk" and o["soc"] == soc)
+    alt = lambda p: re.findall(r'hreflang="(.*?)" href="(.*?)"', client.get(p).get_data(as_text=True))
+    canon = lambda p: re.search(r'rel="canonical" href="(.*?)"', client.get(p).get_data(as_text=True)).group(1)
+    assert alt("/jobs/" + soc) == alt("/uk/jobs/" + soc)
+    assert dict(alt("/jobs/" + soc))["en-gb"] == canon("/uk/jobs/" + soc) and "/uk/jobs/" in canon("/uk/jobs/" + soc)
+    assert dict(alt("/jobs/" + soc))["x-default"] == canon("/jobs/" + soc)
+    assert ("/uk/jobs/%s</loc>" % soc) in client.get("/sitemap.xml").get_data(as_text=True)
+    # A local page that is not offered to search engines points back to the main page.
+    monkeypatch.setattr(geo, "indexed", lambda *a: False)
+    assert canon("/uk/jobs/" + soc).endswith("/jobs/" + soc) and "/uk/" not in canon("/uk/jobs/" + soc)
+    assert alt("/uk/jobs/" + soc) == []
+
+
+def test_no_ad_pixel_where_consent_is_required(client):
+    px = lambda h, p="/": "analytics.tiktok.com" in client.get(p, headers=h).get_data(as_text=True)
+    assert px({"CF-IPCountry": "US"}) and px({"CF-IPCountry": "CA"})
+    for c in ("GB", "IE", "DE", "CH"):
+        assert not px({"CF-IPCountry": c}), c
+    # Choosing the US site from the UK does not switch the pixel on.
+    assert not px({"CF-IPCountry": "GB"}, "/how?country=us")
+    assert not px({"Accept-Language": "en-GB"})
+
+
+def test_visits_record_the_country_and_old_files_upgrade(client, monkeypatch, tmp_path):
+    import sqlite3
+    from server import analytics_store as an
+    db = tmp_path / "a.db"
+    old = sqlite3.connect(str(db))     # the table as it was before 6 Dec 2026, with a visit in it
+    old.execute("CREATE TABLE pageviews (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, day TEXT NOT NULL, "
+                "path TEXT NOT NULL, ref TEXT NOT NULL DEFAULT '', vid TEXT NOT NULL DEFAULT '')")
+    old.execute("INSERT INTO pageviews (ts, day, path) VALUES (1, '1970-01-01', '/old')")
+    old.commit(); old.close()
+    monkeypatch.setattr(an, "_db_path", lambda: db)
+    client.get("/how", headers={"CF-IPCountry": "CA", "User-Agent": "Mozilla/5.0"})
+    with an._conn() as c:
+        rows = [(r["path"], r["country"]) for r in c.execute("SELECT path, country FROM pageviews ORDER BY id")]
+    assert rows == [("/old", ""), ("/how", "CA")]
+    assert an.summary(30)["by_country"][0]["country"] == "CA"
+
+
+def test_browse_page_shows_local_pay(client):
+    html = client.get("/jobs", headers={"CF-IPCountry": "GB"}).get_data(as_text=True)
+    assert '"p": "/uk"' in html and ('return w ? "' + chr(92) + 'u00a3"') in html
+    us = client.get("/jobs", headers={"CF-IPCountry": "US"}).get_data(as_text=True)
+    assert '"p":' not in us and 'return w ? "$"' in us

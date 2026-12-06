@@ -1,7 +1,7 @@
 """First-party, privacy-preserving page-view analytics.
 
 No third-party tracker, no cookies, no personal data stored. Each view records the
-path, the day, the external referrer host, and a per-day visitor hash (a salted hash
+path, the day, the external referrer host, the visitor's country, and a per-day visitor hash (a salted hash
 of IP + user-agent + date, so the same person counts once per day and the raw IP is
 never kept). Lives in its own SQLite file next to the watch store, on the same
 persistent disk (JOBCAST_DATA_DIR) so it survives redeploys.
@@ -46,6 +46,12 @@ def _conn() -> sqlite3.Connection:
             vid TEXT NOT NULL DEFAULT ''
         )"""
     )
+    # Added 6 Dec 2026: two-letter visitor country ('' = unknown or before that date).
+    if "country" not in {r["name"] for r in conn.execute("PRAGMA table_info(pageviews)")}:
+        try:
+            conn.execute("ALTER TABLE pageviews ADD COLUMN country TEXT NOT NULL DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass    # another worker added it first
     conn.execute("CREATE INDEX IF NOT EXISTS ix_pv_ts ON pageviews(ts)")
     conn.execute("CREATE INDEX IF NOT EXISTS ix_pv_day ON pageviews(day)")
     # What people actually search: the job they checked, its score, and whether we could offer
@@ -66,15 +72,15 @@ def _conn() -> sqlite3.Connection:
     return conn
 
 
-def record(path: str, ref: str = "", vid: str = "", ts: int = None) -> None:
+def record(path: str, ref: str = "", vid: str = "", ts: int = None, country: str = "") -> None:
     """Best-effort: store one page view. Never raises."""
     try:
         now = int(ts if ts is not None else time.time())
         day = datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%d")
         with _conn() as conn:
             conn.execute(
-                "INSERT INTO pageviews (ts, day, path, ref, vid) VALUES (?,?,?,?,?)",
-                (now, day, (path or "")[:200], (ref or "")[:120], (vid or "")[:64]),
+                "INSERT INTO pageviews (ts, day, path, ref, vid, country) VALUES (?,?,?,?,?,?)",
+                (now, day, (path or "")[:200], (ref or "")[:120], (vid or "")[:64], (country or "")[:2]),
             )
     except Exception as e:  # analytics must never break a request
         print(f"[analytics] record failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
@@ -183,6 +189,15 @@ def summary(days: int = 30) -> Dict[str, Any]:
                     (cutoff,),
                 ).fetchall()
             ]
+            by_country = [
+                {"country": r["country"], "views": r["v"], "visitors": r["u"], "scores": r["s"]}
+                for r in conn.execute(
+                    "SELECT country, COUNT(*) v, COUNT(DISTINCT vid) u, "
+                    "COUNT(DISTINCT CASE WHEN path='/_ev/s3_view' THEN vid END) s FROM pageviews "
+                    "WHERE ts>=? AND country<>'' GROUP BY country ORDER BY u DESC LIMIT 20",
+                    (cutoff,),
+                ).fetchall()
+            ]
             top_refs = [
                 {"ref": r["ref"], "views": r["v"]}
                 for r in conn.execute(
@@ -195,12 +210,13 @@ def summary(days: int = 30) -> Dict[str, Any]:
             "days": days,
             "today": win1, "last7": win7, "window": win, "all_time": all_time,
             "by_day": by_day, "top_paths": top_paths, "top_refs": top_refs, "events": events,
+            "by_country": by_country,
         }
     except Exception as e:
         print(f"[analytics] summary failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
         z = {"views": 0, "visitors": 0}
         return {"days": days, "today": z, "last7": z, "window": z, "all_time": z,
-                "by_day": [], "top_paths": [], "top_refs": [], "events": []}
+                "by_day": [], "top_paths": [], "top_refs": [], "events": [], "by_country": []}
 
 
 def recent_checks(hours: int = 24, limit: int = 12) -> List[Dict[str, Any]]:
