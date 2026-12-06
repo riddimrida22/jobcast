@@ -92,9 +92,9 @@
   <div class="bt-offer" id="bt-offer">
     <p class="bt-offer-k">Your turn</p>
     <p class="bt-offer-h">Your job could be next.</p>
-    <p class="bt-offer-t">Check your own Level free. Then, if you want it, unlock which of your tasks AI takes first, your timeline and a step-by-step plan for {% if offer().active %}<b>{{ offer().price }}</b> one time (intro offer, normally {{ offer().regular }}, until {{ offer().ends_label }}).{% else %}<b>$4.99</b> one time.{% endif %}</p>
+    <p class="bt-offer-t">Check your own Level free.{% if not no_sale %} Then, if you want it, unlock which of your tasks AI takes first, your timeline and a step-by-step plan for {% if offer().active %}<b>{{ offer().price }}</b> one time (intro offer, normally {{ offer().regular }}, until {{ offer().ends_label }}).{% else %}<b>{{ offer().price }}</b> one time.{% endif %}{% endif %}</p>
     <a class="bt-cta" href="/" onclick="try{window.jbEv&&window.jbEv('battle_offer')}catch(e){}">Check my job free &#8250;</a>
-    <p class="bt-offer-f">The score is always free. You only pay if you want the plan.</p>
+    <p class="bt-offer-f">The score is always free.{% if not no_sale %} You only pay if you want the plan.{% endif %}</p>
   </div>
   <p class="bt-pct" style="margin-top:6px">Scored as O*NET &ldquo;{{ a.title }}&rdquo; and &ldquo;{{ b.title }}&rdquo;. Info only, not a job offer.</p>
   {% endif %}

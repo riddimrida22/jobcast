@@ -61,8 +61,9 @@
     <button type="button" class="jd-x" id="jd-x" aria-label="Close">&times;</button>
     <div class="jda-video">
       {# While the intro price runs: the cut that ends on the price. After it ends: the same clip
-         stopped before the old "free score / code" line, so it never quotes a dead offer. #}
-      <video id="jd-video" src="{{ url_for('static', filename='video/jane-danielle-promo.mp4' if offer().active else 'video/jane-danielle-plain.mp4') }}"
+         stopped before the old "free score / code" line, so it never quotes a dead offer. Also the
+         version for the UK (not on sale) and Canada (the spoken price does not say US dollars). #}
+      <video id="jd-video" src="{{ url_for('static', filename='video/jane-danielle-promo.mp4' if offer().active and not no_sale and not us_dollars else 'video/jane-danielle-plain.mp4') }}"
         poster="{{ url_for('static', filename='video/jane-danielle.jpg') }}" controls playsinline preload="none"></video>
       <div class="jda-vcap">A real person trying it on her own job &middot; paid creator partnership</div>
     </div>
@@ -100,7 +101,7 @@
       </div>
       <div class="jda-newrole"><span class="jda-pill green">{{ jane.to_band }}</span><b>{{ jane.to_title }}</b></div>
       {% if jane.from_pay and jane.to_pay %}
-      <div class="jda-pay">Typical pay: ${{ "{:,.0f}".format(jane.from_pay) }} <span>&rarr;</span> <b>${{ "{:,.0f}".format(jane.to_pay) }}</b>{% if jane.to_pay > jane.from_pay %}<span class="up">&#9650;</span>{% endif %}</div>
+      <div class="jda-pay">Typical {{ 'US ' if country != 'us' }}pay: ${{ "{:,.0f}".format(jane.from_pay) }} <span>&rarr;</span> <b>${{ "{:,.0f}".format(jane.to_pay) }}</b>{% if jane.to_pay > jane.from_pay %}<span class="up">&#9650;</span>{% endif %}</div>
       {% endif %}
       <p class="jda-foot">From the red zone to largely safe &mdash; with one reachable skill. Every number here is from our data, not guessed.</p>
     </div>

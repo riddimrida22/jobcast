@@ -291,7 +291,11 @@ def create_app() -> Flask:
         from . import payments as pay
         from . import geo
         ads = geo.pixels_allowed(request)     # no advertising pixel in the UK or EEA (consent rules)
-        return {"noindex": noindex, "stripe_enabled": pay.configured(),
+        no_sale = not geo.sale_allowed(request)
+        return {"noindex": noindex, "no_sale": no_sale,
+                # With nothing on sale there (the UK), the level is always free.
+                "score_free": app.jinja_env.globals["score_free"] or no_sale,
+                "stripe_enabled": pay.configured(),
                 "stripe_pk": pay.publishable_key(),
                 "entitlement": _effective_entitlement(),
                 # How many OTHER jobs this visitor has already unlocked one-time. Lets the paywall
@@ -557,9 +561,25 @@ def create_app() -> Flask:
 
     app.jinja_env.globals["side_panels"] = side_panels
 
+    def usd(text):
+        """Prices are charged in US dollars. A Canadian reads a bare $ as their own, so mark it US$."""
+        from flask import g
+        from markupsafe import Markup
+        from . import geo
+        if not geo.mark_us_dollars(request, getattr(g, "country", "us")):
+            return text
+        out = re.sub(r"(?<![A-Za-z])\$(?=\d)", "US$", str(text))
+        return Markup(out) if isinstance(text, Markup) else out
+
+    # pass_context matters: without it Jinja works out {{ "$2.99" | usd }} once, when the template is
+    # compiled, and every later visitor gets the first visitor's currency mark.
+    from jinja2 import pass_context
+    app.jinja_env.filters["usd"] = pass_context(lambda ctx, text: usd(text))
+
     def offer():
         from . import payments as _pay
-        return _pay.offer_info()
+        o = _pay.offer_info()
+        return dict(o, price=usd(o["price"]), regular=usd(o["regular"]))
 
     app.jinja_env.globals["offer"] = offer
     # Jane, the worked example (BB 30 Nov: keep her): shown on the locked score screen as the free
@@ -1142,11 +1162,12 @@ def create_app() -> Flask:
     @app.context_processor
     def _i18n_ctx():
         from flask import g
+        from . import geo
         from riskcore import countries
         lang = getattr(g, "lang", i18n.DEFAULT)
         country = getattr(g, "country", countries.DEFAULT)
         return {"lang": lang, "langs": i18n.LANGS, "t": i18n.translator(lang),
-                "country": country,
+                "country": country, "us_dollars": geo.mark_us_dollars(request, country),
                 "countries": {c: v["name"] for c, v in countries.COUNTRIES.items()}}
 
     @app.after_request
@@ -1226,11 +1247,13 @@ def create_app() -> Flask:
         base = _canonical_base()
         unsub = f"{base}/unsubscribe?t={token}"
         title = occ["title"]
-        o = pay.offer_info()
+        o = offer()
         price = (f"{o['price']} one time until {o['ends_label']} (normally {o['regular']})" if o["active"]
                  else f"{o['price']} one time")
         lvl = None
-        if SCORE_FREE:
+        from . import geo
+        on_sale = geo.sale_allowed(request)
+        if SCORE_FREE or not on_sale:
             try:   # same path as the job page itself, so the emailed level matches the page
                 lvl = engine.assess(Profile(title=title)).get("base_level")
             except Exception:
@@ -1239,19 +1262,21 @@ def create_app() -> Flask:
             # Plan B (4 Dec 2026): "Email me my result". The level is free, so the email carries it.
             link = f"{base}/jobs/{soc}?utm_source=email&utm_medium=result"
             subject = f"Your JobBreak result: {title}, Level {lvl} of 10"
+            if on_sale:
+                pitch = ["Want to know what to do about it? Your full plan shows the tasks most exposed to AI, "
+                         "the timeline and a safer move you already have skills for.",
+                         f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked."]
+            else:
+                pitch = []     # the plan is not sold where this visitor is (geo.NO_SALE)
             text = (f"{title}: AI Resilience Level {lvl} of 10 (10 = safe, 1 = extinct).\n\n"
                     f"See it again, and how it was worked out: {link}\n\n"
-                    "Want to know what to do about it? Your full plan shows the tasks most exposed to AI, "
-                    "the timeline and a safer move you already have skills for.\n\n"
-                    f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.\n\n"
+                    + "".join(p + "\n\n" for p in pitch) +
                     f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
                     "JobBreak, getjobbreak.com\n")
             html = (f'<p><b>{title}</b>: AI Resilience Level <b>{lvl} of 10</b> (10 = safe, 1 = extinct).</p>'
                     f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
                     f'padding:12px 20px;border-radius:10px;text-decoration:none">See my result &rsaquo;</a></p>'
-                    '<p>Want to know what to do about it? Your full plan shows the tasks most exposed to AI, the '
-                    'timeline and a safer move you already have skills for.</p>'
-                    f'<p>{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.</p>'
+                    + "".join(f"<p>{p}</p>" for p in pitch) +
                     '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
                     f'<a href="{unsub}">Stop these emails</a>. JobBreak, getjobbreak.com</p>')
         else:
@@ -1407,6 +1432,9 @@ def create_app() -> Flask:
         from riskcore import countries
         if not pay.configured():
             return jsonify({"ok": False, "error": "payments_disabled"}), 503
+        from . import geo
+        if not geo.sale_allowed(request):
+            return jsonify({"ok": False, "error": "not_on_sale_here"}), 403
         body = request.get_json(silent=True) or request.form
         tier = (body.get("tier") or "").strip()
         period = (body.get("period") or "monthly").strip()

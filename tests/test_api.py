@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_health(client):
     r = client.get("/v1/health")
     assert r.status_code == 200
@@ -1029,3 +1032,88 @@ def test_browse_page_shows_local_pay(client):
     assert '"p": "/uk"' in html and ('return w ? "' + chr(92) + 'u00a3"') in html
     us = client.get("/jobs", headers={"CF-IPCountry": "US"}).get_data(as_text=True)
     assert '"p":' not in us and 'return w ? "$"' in us
+
+
+BARE_PRICE = r"(?<![A-Za-z])\$(?:0\.99|2\.99|4\.99)"
+
+
+def _intro(monkeypatch, on):
+    from server import payments
+    monkeypatch.setattr(payments, "intro_active", lambda *a: on)
+
+
+@pytest.mark.parametrize("intro", [True, False])
+def test_uk_visitor_gets_a_free_level_and_nothing_to_buy(client, monkeypatch, intro):
+    # BB 6 Dec 2026 ("Yes, both"): no sale in the UK until VAT is settled. The level stays free.
+    import re
+    _intro(monkeypatch, intro)
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    monkeypatch.setitem(client.application.jinja_env.globals, "score_free", False)   # free there even if locked elsewhere
+    gb = {"CF-IPCountry": "GB"}
+    soc, _ = _local_soc(client, "uk")
+    html = client.get("/jobs/" + soc, headers=gb).get_data(as_text=True)
+    s3 = html.split('id="s3"')[1].split("<style>")[0]
+    assert "The full plan is not on sale in the UK yet. Your level is free." in s3
+    assert re.search(r'id="s3-num">\d', s3) and "Email me my result &#8250;</button>" in s3
+    for gone in ('id="s3-code"', "no subscription", "Apple Pay", "refund"):
+        assert gone not in s3, gone
+    assert 'id="upsell"' not in html and 'id="rlock"' not in html and "jane-danielle-promo" not in html
+    for path in ("/", "/jobs/" + soc, "/how", "/battle"):
+        page = re.sub(r"(?m)^\s*//.*$|/\*.*?\*/", "", client.get(path, headers=gb).get_data(as_text=True))
+        # the paywall script is still in the page but cannot run (NOSALE); look at what is shown
+        shown = re.sub(r"(?s)<script.*?</script>", "", page)
+        assert not re.search(BARE_PRICE, shown) and "US$" not in shown, path
+
+
+def test_uk_sale_is_refused_at_checkout(client, monkeypatch):
+    from server import payments
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    calls = []
+    monkeypatch.setattr(payments, "create_checkout_session",
+                        lambda *a, **k: (calls.append(k) or ({"url": "https://checkout.test/x"}, None)))
+    buy = lambda h: client.post("/checkout", json={"tier": "tier2", "period": "once"}, headers=h)
+    for h in ({"CF-IPCountry": "GB"}, {"CF-IPCountry": "IM"}, {"Accept-Language": "en-GB"}):
+        r = buy(h)
+        assert r.status_code == 403 and r.get_json()["error"] == "not_on_sale_here" and not calls
+    client.get("/how?country=us", headers={"CF-IPCountry": "GB"})        # picking the US pages changes nothing
+    assert buy({"CF-IPCountry": "GB"}).status_code == 403 and not calls
+    client.get("/how?country=uk", headers={"CF-IPCountry": "US"})        # a US visitor reading UK pages can buy
+    assert buy({"CF-IPCountry": "US"}).get_json()["ok"] and buy({"CF-IPCountry": "CA"}).get_json()["ok"]
+    assert [c["currency"] for c in calls] == ["usd", "usd"]
+
+
+@pytest.mark.parametrize("intro", [True, False])
+def test_canadian_prices_are_marked_us_dollars(client, monkeypatch, intro):
+    import re
+    _intro(monkeypatch, intro)
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    strip = lambda h: re.sub(r"(?m)^\s*//.*$|//[^\n'\"]*$", "", re.sub(r"(?s)/\*.*?\*/", "", h))
+    ca = {"CF-IPCountry": "CA"}
+    price = "US$0.99" if intro else "US$4.99"
+    html = client.get("/jobs/" + soc, headers=ca).get_data(as_text=True)
+    s3 = html.split('id="s3"')[1].split("<style>")[0]
+    assert "<b>%s</b>" % price in s3 and '<span id="s3-go-price">%s</span>' % price in s3 and "Pay data: Canada" in s3
+    for path in ("/", "/jobs/" + soc, "/how", "/battle", "/help"):
+        page = strip(client.get(path, headers=ca).get_data(as_text=True))
+        assert not re.search(BARE_PRICE, page), (path, re.search(".{60}" + BARE_PRICE + ".{20}", page))
+    # The US page is as it was: a bare dollar price and the plain sources line.
+    us = client.get("/jobs/" + soc, headers={"CF-IPCountry": "US"}).get_data(as_text=True)
+    assert "US$" not in us and "Pay data:" not in us and "Sources: BLS, O*NET" in us
+    # And a Canadian after a US visitor still gets US$ (the template must not remember the first visitor).
+    assert "40% off, US$2.99" in client.get("/jobs/" + soc, headers=ca).get_data(as_text=True)
+
+
+def test_result_email_by_country(client, monkeypatch, tmp_path):
+    from server import store, emailer
+    monkeypatch.setattr(store, "_db_path", lambda: tmp_path / "w.db")
+    _intro(monkeypatch, True)
+    sent = []
+    monkeypatch.setattr(emailer, "send", lambda to, subj, text, html="", reply_to="": (sent.append(text + html) or (True, "test")))
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    for i, c in enumerate(("GB", "CA", "US")):
+        assert client.post("/v1/email-link", json={"email": "c%d@example.com" % i, "soc": soc}, headers={"CF-IPCountry": c}).status_code == 200
+    uk, ca, us = sent
+    assert " of 10" in uk and "/unsubscribe?t=" in uk and "$" not in uk and "full plan" not in uk and "refund" not in uk.lower()
+    assert "US$0.99 one time" in ca and "normally US$4.99" in ca
+    assert "$0.99 one time" in us and "US$" not in us and "Full refund within 14 days" in us

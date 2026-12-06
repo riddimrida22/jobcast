@@ -47,6 +47,21 @@ def _language_region(req) -> str:
     return parts[-1].upper() if len(parts) > 1 and len(parts[-1]) == 2 else ""
 
 
+# The plan is not sold to visitors in the UK until UK VAT is settled (BB, 6 Dec 2026): overseas sellers
+# owe it from the first sale. The Isle of Man is in the same VAT area. Goes by where the visitor is, not
+# by the edition on screen, and /checkout enforces it. Empty this set to start selling there.
+NO_SALE = frozenset(("GB", "IM"))
+
+
+def sale_allowed(req) -> bool:
+    return (visitor_country(req) or _language_region(req)) not in NO_SALE
+
+
+def mark_us_dollars(req, shown: str) -> bool:
+    """Write prices as US$ for someone in Canada or reading the Canadian pages (the charge is in USD)."""
+    return shown == "ca" or (visitor_country(req) or _language_region(req)) == "CA"
+
+
 def path_country(path: str) -> Optional[str]:
     """'uk' for /uk/jobs/..., 'ca' for /ca/jobs/..., otherwise None."""
     c = (path or "")[1:].split("/", 1)[0]

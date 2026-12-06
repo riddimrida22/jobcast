@@ -311,7 +311,7 @@
   <a class="hw-cta" href="/">Check my job &#8250;</a>
   <a class="hw-geek" href="/methodology">Read the full technical note: coefficients, caveats and sources &#8250;</a>
   <p class="hw-fine" style="margin-top:14px"><a href="/students/free" style="color:inherit">Students: free plan</a> &middot; <a href="/play" style="color:inherit">Play: guess the Level</a> &middot; <a href="/help" style="color:inherit">Help</a> &middot; <a href="/about" style="color:inherit">About: who built JobBreak</a></p>
-  <p class="hw-fine">Pay figures for: {% for code, name in countries.items() %}{% if code == country %}<b>{{ name }}</b>{% else %}<a href="?country={{ code }}" style="color:inherit">{{ name }}</a>{% endif %}{{ ' &middot; '|safe if not loop.last }}{% endfor %}</p>
+  <p class="hw-fine" id="pay-data">Pay figures for: {% for code, name in countries.items() %}{% if code == country %}<b>{{ name }}</b>{% else %}<a href="?country={{ code }}" style="color:inherit">{{ name }}</a>{% endif %}{{ ' &middot; '|safe if not loop.last }}{% endfor %}</p>
   <p class="hw-fine">Results are ranges, not verdicts: the backtest shows the ranking works across occupations, while any single job's future stays uncertain. The 2020 base year includes the COVID shock, which is why we also test a post-2022 window.</p>
 </section>
 </div>

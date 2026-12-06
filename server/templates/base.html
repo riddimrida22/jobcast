@@ -1488,8 +1488,8 @@
   </div></header>
   {% block promobars %}
   <a class="buybar" href="/?flow=1" aria-label="Check your job and get your plan">
-    <span class="bb-txt"><b>{{ t('bb.q', 'Is your job safe from AI?') }}</b> {% if offer().active %}Intro offer: your full action plan for {{ offer().price }} until {{ offer().ends_label }}{% else %}{{ t('bb.txt', 'Get your full Job Extinction Risk &amp; action plan') }}{% endif %}</span>
-    {% set _o = offer() %}{% if _o.active %}<span class="bb-cta"><s style="opacity:.7">{{ _o.regular }}</s> {{ _o.price }} &#8250;</span>{% else %}<span class="bb-cta">{{ t('bb.cta', '$4.99 &#8250;') }}</span>{% endif %}
+    <span class="bb-txt"><b>{{ t('bb.q', 'Is your job safe from AI?') }}</b> {% if no_sale %}Check your level free.{% elif offer().active %}Intro offer: your full action plan for {{ offer().price }} until {{ offer().ends_label }}{% else %}{{ t('bb.txt', 'Get your full Job Extinction Risk &amp; action plan') | usd }}{% endif %}</span>
+    {% set _o = offer() %}{% if no_sale %}<span class="bb-cta">Check &#8250;</span>{% elif _o.active %}<span class="bb-cta"><s style="opacity:.7">{{ _o.regular }}</s> {{ _o.price }} &#8250;</span>{% else %}<span class="bb-cta">{{ t('bb.cta', '$4.99 &#8250;') | usd }}</span>{% endif %}
   </a>
   {# Student "free" bar removed (BB funnel, 29 Nov): nothing free advertised site-wide; students keep a small link on the landing. #}
   {% endblock %}
