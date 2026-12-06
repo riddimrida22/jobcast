@@ -556,6 +556,39 @@ def receipt_for_session(session_id):
         return None, None
 
 
+def sales_figures(since, cap=500):
+    """Figures only, for the owner's private back office: each successful Stripe charge since `since` (unix time) and how
+    many checkouts were started or finished per UTC day. No name, email, card or Stripe id leaves the server; `ref` is a
+    one-way hash so the same payment is recognised next time. Raises on a Stripe error, so a failure is never
+    read as no sales. `complete` is False when the cap cut the list short."""
+    import hashlib
+    stripe = _client()
+
+    def pull(listing):
+        out = []
+        for obj in listing.auto_paging_iter():
+            if len(out) >= cap:
+                return out, False
+            out.append(obj)
+        return out, True
+
+    charges, ok1 = pull(stripe.Charge.list(limit=100, created={"gte": int(since)}))
+    sessions, ok2 = pull(stripe.checkout.Session.list(limit=100, created={"gte": int(since)}))
+    payments = [{"ref": hashlib.sha256(str(_get(c, "id")).encode()).hexdigest()[:12],
+                 "ts": _get(c, "created"), "cents": _get(c, "amount") or 0,
+                 "refunded_cents": _get(c, "amount_refunded") or 0,
+                 "currency": (_get(c, "currency") or "").upper(),
+                 "disputed": bool(_get(c, "disputed")), "live": bool(_get(c, "livemode"))}
+                for c in charges if _get(c, "status") == "succeeded" and _get(c, "paid")]
+    by_day = {}
+    for s in sessions:
+        day = time.strftime("%Y-%m-%d", time.gmtime(_get(s, "created") or 0))
+        d = by_day.setdefault(day, {"day": day, "started": 0, "finished": 0})
+        d["started"] += 1
+        d["finished"] += _get(s, "status") == "complete"
+    return {"payments": payments, "checkouts": [by_day[k] for k in sorted(by_day)], "complete": ok1 and ok2}
+
+
 def lookup(query):
     """Admin lookup: find the Stripe checkout session for a session id OR an email. Returns a
     plain dict of the fields the admin tool shows, or {'error': ...}. Email search scans the
