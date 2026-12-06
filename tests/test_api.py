@@ -819,6 +819,63 @@ def test_admin_export_is_key_protected(client, monkeypatch):
     assert client.get("/admin/export?key=k_test_export&table=users").status_code == 400
 
 
+def test_private_summary_needs_the_key_in_the_header_and_holds_figures_only(client, monkeypatch):
+    # Read by the owner's private back office (6 Dec 2026).
+    import time
+    from server import analytics_store as an, payments as pay
+    url = "/admin/summary.json?days=7"
+    monkeypatch.delenv("JOBCAST_ADMIN_KEY", raising=False)
+    assert client.get(url, headers={"X-JobBreak-Key": ""}).status_code == 404       # no key set: switched off
+    monkeypatch.setenv("JOBCAST_ADMIN_KEY", "k_test_summary")
+    head = {"X-JobBreak-Key": "k_test_summary"}
+    assert client.get(url).status_code == 404
+    assert client.get(url, headers={"X-JobBreak-Key": "wrong"}).status_code == 404
+    assert client.get(url, headers={"X-JobBreak-Key": "caf\u00e9"}).status_code == 404
+    assert client.get(url + "&key=k_test_summary").status_code == 404               # never from the address
+    monkeypatch.delenv("JOBCAST_STRIPE_SECRET_KEY", raising=False)
+    before = client.get(url, headers=head).get_json()
+    an.record("/", "google.com", "visitor-hash-a", country="US")
+    an.record("/_ev/s3_view", "", "visitor-hash-a", country="US")
+    r = client.get(url, headers=head)
+    assert r.status_code == 200 and r.headers["Cache-Control"] == "no-store"
+    d, text = r.get_json(), r.data.decode()
+    assert "visitor-hash-a" not in text and "k_test_summary" not in text
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    views = lambda x: sum(i["views"] for i in x["traffic"]["days"] if i["day"] == today)    # noqa: E731
+    assert views(d) == views(before) + 2
+    assert any(e["name"] == "s3_view" and e["day"] == today for e in d["traffic"]["events"])
+    assert d["sales"] is None and "sales" in d["errors"]                             # not configured is not "no sales"
+
+    def broken(*a, **k):
+        raise RuntimeError("down")
+    monkeypatch.setattr(an, "daily", broken)
+    d = client.get(url, headers=head).get_json()
+    assert d["traffic"] is None and "traffic" in d["errors"]
+
+
+def test_sales_figures_carry_no_personal_data(monkeypatch):
+    import json
+    from types import SimpleNamespace as NS
+    from server import payments as pay
+
+    class Listing(list):
+        def auto_paging_iter(self):
+            return iter(self)
+    charge = dict(id="ch_secret", created=1765000000, amount=99, amount_refunded=99, currency="usd", paid=True,
+                  status="succeeded", disputed=False, livemode=True,
+                  billing_details={"email": "buyer@example.com", "name": "A Buyer"})
+    charges = Listing([charge, dict(charge, id="ch_failed", status="failed", paid=False)])
+    sessions = Listing([dict(id="cs_1", created=1765000000, status="complete"),
+                        dict(id="cs_2", created=1765000000, status="expired")])
+    fake = NS(Charge=NS(list=lambda **k: charges), checkout=NS(Session=NS(list=lambda **k: sessions)))
+    monkeypatch.setattr(pay, "_client", lambda: fake)
+    out = pay.sales_figures(0)
+    assert len(out["payments"]) == 1 and out["payments"][0]["refunded_cents"] == 99 and out["complete"]
+    assert out["checkouts"][0]["started"] == 2 and out["checkouts"][0]["finished"] == 1
+    assert not any(x in json.dumps(out) for x in ("ch_secret", "buyer@", "A Buyer", "cs_1"))
+    assert pay.sales_figures(0, cap=1)["complete"] is False
+
+
 def test_jobs_list_shows_no_scores(client):
     # BB 1 Dec 2026: the score stays locked, so the Browse all jobs page names jobs without a number.
     import json, re

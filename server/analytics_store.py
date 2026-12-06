@@ -219,6 +219,37 @@ def summary(days: int = 30) -> Dict[str, Any]:
                 "by_day": [], "top_paths": [], "top_refs": [], "events": [], "by_country": []}
 
 
+def daily(days: int = 30) -> Dict[str, Any]:
+    """Whole UTC days (today and the `days` - 1 before it), one row per day and per item, for the owner's private
+    back office. Counts only: no visitor hash leaves the store. The visitor hash changes daily, so adding
+    up days gives the same visitors as summary() over those days. Raises if the store is unavailable, so a
+    failure is never read as a day with no visitors."""
+    now = int(time.time())
+    first = (now // 86400 - (days - 1)) * 86400
+
+    def rows(sql, conn):
+        return [dict(r) for r in conn.execute(sql, (first,)).fetchall()]
+
+    conn = _conn()
+    try:
+        return {
+            "first_day": datetime.fromtimestamp(first, timezone.utc).strftime("%Y-%m-%d"),
+            "days": rows("SELECT day, COUNT(*) views, COUNT(DISTINCT vid) visitors FROM pageviews "
+                         "WHERE ts>=? GROUP BY day ORDER BY day", conn),
+            "events": rows("SELECT day, SUBSTR(path, 6) name, COUNT(*) views, COUNT(DISTINCT vid) visitors FROM pageviews "
+                           "WHERE ts>=? AND path LIKE '/_ev/%' GROUP BY day, path ORDER BY day, path", conn),
+            "countries": rows("SELECT day, country, COUNT(DISTINCT vid) visitors, "
+                              "COUNT(DISTINCT CASE WHEN path='/_ev/s3_view' THEN vid END) scores FROM pageviews "
+                              "WHERE ts>=? AND country<>'' GROUP BY day, country ORDER BY day, country", conn),
+            "sources": rows("SELECT day, ref source, COUNT(*) views, COUNT(DISTINCT vid) visitors FROM pageviews "
+                            "WHERE ts>=? AND ref<>'' GROUP BY day, ref ORDER BY day, ref", conn),
+            "jobs": rows("SELECT day, soc, title, COUNT(*) searches FROM assessments "
+                         "WHERE ts>=? GROUP BY day, soc, title ORDER BY day, title", conn),
+        }
+    finally:
+        conn.close()
+
+
 def recent_checks(hours: int = 24, limit: int = 12) -> List[Dict[str, Any]]:
     """The most recent distinct jobs people checked (job facts only, no personal data), newest
     first, within the last `hours`. Feeds the honest 'someone just checked' ticker."""

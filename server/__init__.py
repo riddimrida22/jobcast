@@ -1773,6 +1773,47 @@ def create_app() -> Flask:
         return Response(buf.getvalue(), mimetype="text/csv",
                         headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
 
+    @app.get("/admin/summary.json")
+    def admin_summary():
+        """The owner's private back office reads this: counts per UTC day and sales figures, with no personal data.
+        The admin key comes in the X-JobBreak-Key header, never in the address, so it stays out of logs and
+        browser history. Without it, 404. ?days=N (1 to 90, default 30). A part that could not be read is null with
+        its name in `errors`, never an empty list."""
+        import hmac
+        from flask import abort
+        admin_key = os.environ.get("JOBCAST_ADMIN_KEY")
+        given = request.headers.get("X-JobBreak-Key", "")
+        if not admin_key or not hmac.compare_digest(given.encode("utf-8"), admin_key.encode("utf-8")):
+            abort(404)
+        from . import analytics_store as an
+        from . import payments as pay
+        from . import store as watchstore
+        days = max(1, min(90, request.args.get("days", 30, type=int)))
+        now = int(time.time())
+        out, errors = {"as_of": now, "version": VERSION, "offer": pay.offer_info()}, []
+        first = (now // 86400 - (days - 1)) * 86400
+
+        def part(name, fn):
+            try:
+                out[name] = fn()
+            except Exception as e:
+                print(f"[summary] {name} failed: {type(e).__name__}", file=sys.stderr, flush=True)
+                out[name] = None
+                errors.append(name)
+
+        part("traffic", lambda: an.daily(days))
+        part("watches", watchstore.counts)
+        if pay.configured():
+            part("sales", lambda: pay.sales_figures(first))
+        else:
+            out["sales"] = None
+            errors.append("sales")
+        out["errors"] = errors
+        resp = jsonify(out)
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["X-Robots-Tag"] = "noindex"
+        return resp
+
     @app.get("/admin/checkouts")
     def admin_checkouts():
         """Diagnostic: the last few real Stripe Checkout sessions and exactly what the
