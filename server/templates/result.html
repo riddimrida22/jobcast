@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {# While the score is locked (screen 3, BB 30 Nov; free again under Plan B, 4 Dec, see score_free) the level stays out of the tab title, link previews and search snippet. #}
-{% block title %}Will AI replace {{ r.occupation.title }}? {% if stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) and not (score_free or r.occupation.soc in free_sample_socs) %}See its AI Resilience Level{% else %}Resilience Level {{ r.base_level }}/10{% endif %} | JobBreak{% endblock %}
-{% block description %}Will AI or robots replace {{ r.occupation.title }}? {% if stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) and not (score_free or r.occupation.soc in free_sample_socs) %}Its AI Resilience Level (1 to 10, 10 = safe), the exposed tasks, a timeline and a safer move on JobBreak.{% else %}AI Resilience Level {{ r.base_level }} of 10 (10 = safe, 1 = extinct) - the exposed tasks, a timeline, and what to do about it. Free check on JobBreak.{% endif %}{% endblock %}
+{% block title %}Will AI replace {{ r.occupation.title }}{{ ' ' ~ loc.place if loc }}? {% if stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) and not (score_free or r.occupation.soc in free_sample_socs) %}See its AI Resilience Level{% else %}Resilience Level {{ r.base_level }}/10{% endif %} | JobBreak{% endblock %}
+{% block description %}Will AI or robots replace {{ r.occupation.title }}{{ ' ' ~ loc.place if loc }}? {% if stripe_enabled and not (entitlement and entitlement not in ('free', 'student')) and not (score_free or r.occupation.soc in free_sample_socs) %}Its AI Resilience Level (1 to 10, 10 = safe), the exposed tasks, a timeline and a safer move on JobBreak.{% else %}AI Resilience Level {{ r.base_level }} of 10 (10 = safe, 1 = extinct){% if loc and loc.pay %}. Median pay {{ loc.place }}: {{ loc.pay }}. See{% else %} -{% endif %} the exposed tasks, a timeline, and what to do about it. Free check on JobBreak.{% endif %}{% endblock %}
 {% block og_media %}
   {% set ogcard = request.host_url ~ 'jobs/' ~ r.occupation.soc ~ '/card.png' %}
   <meta name="twitter:card" content="summary_large_image">
@@ -217,7 +217,7 @@
 <p class="muted">{{ r.occupation.family }} &middot; {{ r.location.metro }}</p>
 {% if closest_match %}<p class="closest-note">{{ t('seo.closest.a', 'You entered') }} <strong>{{ typed_title }}</strong>. {{ t('seo.closest.b', "It's not on our list yet, so this is the closest career we track:") }} <strong>{{ closest_match }}</strong>.</p>{% endif %}
 <h1 style="margin-bottom:2px">{{ disp_title }}</h1>
-<p class="lead" style="margin-top:0">{% if seo %}<strong>{{ t('seo.replace', 'Will AI or robots replace') }} {{ disp_title }}?</strong> {% endif %}{{ t('seo.lead', 'How exposed this work is to automation, shown as ranges with the reasoning and sources.') }}</p>
+<p class="lead" style="margin-top:0">{% if seo %}<strong>{{ t('seo.replace', 'Will AI or robots replace') }} {{ disp_title }}{{ ' ' ~ loc.place if loc and lang == 'en' }}?</strong> {% endif %}{{ t('seo.lead', 'How exposed this work is to automation, shown as ranges with the reasoning and sources.') }}</p>
 
 {% set be = r.base_exposure %}
 {% set bid = r.timeline.band.id %}

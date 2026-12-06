@@ -47,7 +47,7 @@
   var moreEl = document.getElementById('jb-more'), moreBtn = document.getElementById('jb-more-btn');
   var filter = document.getElementById('jb-filter');
   var sort = 'risk', q = '', shown = 0, PAGE = 60, current = [];
-  function money(w) { return w ? '$' + Math.round(w / 1000) + 'k' : ''; }
+  function money(w) { return w ? {{ pay_symbol|tojson }} + Math.round(w / 1000) + 'k' : ''; }
   var SORTS = {
     risk: function (a, b) { return a.r - b.r; },
     safe: function (a, b) { return b.r - a.r; },
@@ -59,7 +59,7 @@
     var slice = current.slice(shown, shown + PAGE);
     var frag = document.createDocumentFragment();
     slice.forEach(function (j) {
-      var a = document.createElement('a'); a.className = 'jb-row'; a.href = '/jobs/' + j.soc;
+      var a = document.createElement('a'); a.className = 'jb-row'; a.href = (j.p || '') + '/jobs/' + j.soc;
       var t = document.createElement('span'); t.className = 'jb-t'; t.textContent = j.title; a.appendChild(t);
       if (j.wage) { var p = document.createElement('span'); p.className = 'jb-pay'; p.textContent = money(j.wage); a.appendChild(p); }
       frag.appendChild(a);
