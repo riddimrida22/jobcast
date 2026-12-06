@@ -49,6 +49,15 @@ plan stays paid. Screen 3 now shows:
 - The switch is `SCORE_FREE` in server/__init__.py (template global `score_free`). Set it False to go
   back to the locked screen described below, which stays here for reference.
 
+**UK and Canada, from 6 Dec 2026 (Bertrand: "Yes, both", on the drawn screens).** US visitors: no change.
+- **Visitors in the UK** see their level free and nothing to buy, until UK VAT is settled. The price,
+  coupon, refund and payment lines are replaced by "The full plan is not on sale in the UK yet. Your level
+  is free." and the main button is "Email me my result", which opens the email box. That email carries the
+  level and no offer. It goes by where the visitor is, not by which country's pay they picked, and
+  /checkout refuses the sale as well. The switch is `NO_SALE` in server/geo.py.
+- **Visitors in Canada, or on the Canadian pages**, see every price marked US$ (the charge is in US dollars).
+- Both get the footer "Pay data: UK (or Canada), change | Sources". "Change" goes to the country line on /how.
+
 The locked version (30 Nov to 4 Dec), kept for reference:
 - **The score, locked** (changed by Bertrand, 30 Nov 2026: "I think that giving away free scores is the
   leak"). The screen says the job's AI resilience level (1 to 10, 10 = safe) is ready, but the number

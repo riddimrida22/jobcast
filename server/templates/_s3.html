@@ -48,8 +48,12 @@
   </div>
 
   <div class="s3-pay">
+    {% if no_sale %}{# UK (BB, 6 Dec 2026): nothing on sale until VAT is settled, so the main button emails the result #}
+    <div class="s3-price">The full plan is not on sale in the UK yet. Your level is free.</div>
+    <button type="button" class="s3-go" id="s3-go">Email me my result &#8250;</button>
+    {% else %}
     <div class="s3-price">
-      {% if offer().active %}<s>{{ offer().regular }}</s> <b>{{ offer().price }}</b>{% else %}<b>$4.99</b>{% endif %}
+      {% if offer().active %}<s>{{ offer().regular }}</s> {% endif %}<b>{{ offer().price }}</b>
       <span>one time &middot; no subscription{% if offer().active %} &middot; intro price until {{ offer().ends_label }}{% endif %}</span>
     </div>
     {% if offer().active and not score_free %}<div class="s3-promo">Free scores are not offered during the 99&cent; promotion.</div>{% endif %}
@@ -58,21 +62,23 @@
       <button type="button" id="s3-code-apply">Apply</button>
     </div>
     <div class="s3-code-note" id="s3-code-note" aria-live="polite"></div>
-    <button type="button" class="s3-go" id="s3-go">{{ 'Get the full plan' if s3_free else 'See my level and plan' }}: <span id="s3-go-price">{{ offer().price if offer().active else '$4.99' }}</span> &#8250;</button>
+    <button type="button" class="s3-go" id="s3-go">{{ 'Get the full plan' if s3_free else 'See my level and plan' }}: <span id="s3-go-price">{{ offer().price }}</span> &#8250;</button>
     <div class="s3-refund">&#10003; Not useful? Full refund within 14 days, no questions asked. <a href="/help#refund">How</a></div>
+    {% endif %}
     <div class="s3-mail" id="s3-mail">
-      <button type="button" class="s3-mail-open" id="s3-mail-open">Not now? <u>{{ 'Email me my result' if (s3_free and score_free) else 'Email me the link' }}</u></button>
+      <button type="button" class="s3-mail-open"{{ ' hidden' if no_sale }} id="s3-mail-open">Not now? <u>{{ 'Email me my result' if (s3_free and score_free) else 'Email me the link' }}</u></button>
       <form class="s3-mail-form" id="s3-mail-form" hidden>
         <input type="email" id="s3-mail-in" placeholder="you@email.com" autocomplete="email" inputmode="email" aria-label="Your email" required>
         <button type="submit" id="s3-mail-go">Send</button>
       </form>
       <div class="s3-mail-note" id="s3-mail-note" aria-live="polite"></div>
     </div>
-    <div class="s3-ways">Apple Pay &middot; Google Pay &middot; Card &middot; Link &middot; secure by Stripe</div>
-    <div class="s3-iab" id="s3-iab" hidden>Apple Pay works best in <span class="iab-b">Safari</span>: <a id="s3-iab-go" href="#">open it there &#8250;</a></div>
+    {% if not no_sale %}<div class="s3-ways">Apple Pay &middot; Google Pay &middot; Card &middot; Link &middot; secure by Stripe</div>
+    <div class="s3-iab" id="s3-iab" hidden>Apple Pay works best in <span class="iab-b">Safari</span>: <a id="s3-iab-go" href="#">open it there &#8250;</a></div>{% endif %}
   </div>
 
-  <a class="s3-src" href="/how#sources">Sources: BLS, O*NET, SEC, Census, research &#8250;</a>
+  {% if country != 'us' or no_sale %}<div class="s3-src">Pay data: {{ {'uk': 'UK', 'ca': 'Canada'}.get(country, 'US') }} &middot; <a href="/how#pay-data">change</a> &nbsp;|&nbsp; <a href="/how#sources">Sources &#8250;</a></div>
+  {% else %}<a class="s3-src" href="/how#sources">Sources: BLS, O*NET, SEC, Census, research &#8250;</a>{% endif %}
 </div>
 {% set jane_ctx = 's3' %}{% include "_jane.html" %}
 <style>
@@ -150,7 +156,8 @@
   .s3-mail-note:empty { display:none; }
   .s3-mail-note.ok { color:#7fe0a5; font-size:12.5px; font-weight:700; }
   .s3-iab { font-size:12.5px; color:#ffd9a8; } .s3-iab a { color:#fff; font-weight:800; }
-  .s3-src { font-size:11px; color:#7f93aa; text-decoration:none; }
+  .s3-src { font-size:11px; color:#7f93aa; text-decoration:none; } .s3-src a { color:inherit; text-decoration:none; }
+  .s3-mail-open[hidden] { display:none; }
   @media (max-height:780px) { .s3 { gap:5px; } .s3-row.r3 { display:none; } .s3-peek { padding:8px 12px; gap:4px; } .s3-code input { padding:7px 12px; } .s3-go { padding:12px; } .s3-free { gap:4px; } }
   @media (max-height:720px) { .s3-ways { display:none; } }
   @media (max-height:680px) { .s3 { gap:4px; padding-top:6px; } .s3-num b { font-size:44px; } .s3-num small { font-size:18px; } .s3-lab { font-size:11.5px; } }
@@ -175,23 +182,26 @@
   var stu; try { stu = sessionStorage.getItem('jb_aud') === 'stu'; } catch (e) {}
   if (stu) { s3.remove(); return; }   // students keep their own free path
   var INTRO = {{ offer().active | tojson }};
+  var NOSALE = {{ no_sale | tojson }};   // not on sale where this visitor is: the main button emails the result
   var MAILRES = {{ (s3_free and score_free) | tojson }};
   var ev = function (n) { try { window.jbEv && window.jbEv(n); } catch (e) {} };
   s3.hidden = false; document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
   window.jbS3 = s3;
   // offer_seen: the paywall is on this screen, so seeing the screen is seeing the offer.
-  ev('offer_seen'); ev('s3_view');
+  if (!NOSALE) ev('offer_seen');
+  ev('s3_view');
   var code = document.getElementById('s3-code'), note = document.getElementById('s3-code-note'), price = document.getElementById('s3-go-price');
   function applyCode() {
     var c = (code.value || '').trim().toUpperCase(); if (!c) { note.textContent = ''; return; }
     ev('s3_code');
     if (INTRO) { note.className = 's3-code-note'; note.textContent = 'The intro price is already the lowest price. Codes work again after the intro ends.'; return; }
-    if (c === 'JOBBREAK') { note.className = 's3-code-note ok'; note.textContent = 'Code JOBBREAK applied: 40% off, $2.99'; price.textContent = '$2.99'; return; }
+    if (c === 'JOBBREAK') { note.className = 's3-code-note ok'; note.textContent = 'Code JOBBREAK applied: 40% off, {{ "$2.99" | usd }}'; price.textContent = '{{ "$2.99" | usd }}'; return; }
     note.className = 's3-code-note'; note.textContent = 'Code added. Your discount shows on the payment screen.';
   }
-  document.getElementById('s3-code-apply').addEventListener('click', applyCode);
-  code.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCode(); } });
+  if (code) document.getElementById('s3-code-apply').addEventListener('click', applyCode);
+  if (code) code.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCode(); } });
   function pay() {
+    if (NOSALE) { openMail(); return; }
     ev('s3_pay');
     window._jbCode = INTRO ? '' : (code.value || '').trim();
     if (window.jbPayNow) window.jbPayNow(); else if (window.jbOpenPaywall) window.jbOpenPaywall();
@@ -199,13 +209,17 @@
   document.getElementById('s3-go').addEventListener('click', pay);
   // "Not now? Email me the link" (BB 1 Dec 2026): a way out of TikTok's browser, where Apple Pay is missing.
   var mo = document.getElementById('s3-mail-open'), mf = document.getElementById('s3-mail-form'),
-      mi = document.getElementById('s3-mail-in'), mn = document.getElementById('s3-mail-note');
-  if (mo && mf) {
-    mo.addEventListener('click', function () {
+      mi = document.getElementById('s3-mail-in'), mn = document.getElementById('s3-mail-note'), mailSent = false;
+  function openMail() {
+      if (!mf || mailSent) return;
       ev('s3_mail_open'); mo.hidden = true; mf.hidden = false; s3.classList.add('s3-mailing');
+      if (NOSALE) document.getElementById('s3-go').style.display = 'none';
       mn.className = 's3-mail-note'; mn.textContent = MAILRES ? 'We email you your result and its link, plus an alert if this job\'s outlook changes. Unsubscribe anytime.' : 'We email you this one link, plus an alert if this job\'s outlook changes. Unsubscribe anytime.';
       setTimeout(function () { try { mi.focus(); } catch (e) {} }, 50);
-    });
+  }
+  window.jbS3Mail = openMail;
+  if (mo && mf) {
+    mo.addEventListener('click', openMail);
     mf.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = (mi.value || '').trim(); if (!v) return;
@@ -215,7 +229,7 @@
         .then(function (r) { return r.json().then(function (d) { return [r.status, d]; }); })
         .then(function (x) {
           var d = x[1];
-          if (d && d.ok) { ev('s3_mail_sent'); mf.hidden = true; s3.classList.remove('s3-mailing'); mn.className = 's3-mail-note ok'; mn.textContent = MAILRES ? 'Sent. Your result is in your inbox.' : 'Sent. Check your inbox and open the link in Safari or Chrome.'; return; }
+          if (d && d.ok) { ev('s3_mail_sent'); mailSent = true; mf.hidden = true; s3.classList.remove('s3-mailing'); mn.className = 's3-mail-note ok'; mn.textContent = MAILRES ? 'Sent. Your result is in your inbox.' : 'Sent. Check your inbox and open the link in Safari or Chrome.'; return; }
           b.disabled = false; ev('s3_mail_err'); mn.className = 's3-mail-note';
           mn.textContent = d && d.error === 'invalid_email' ? 'Please check the email address.' : (d && d.error === 'too_many' ? 'Already sent. Check your inbox.' : 'Could not send right now. Please try again.');
         })

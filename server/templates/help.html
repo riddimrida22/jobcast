@@ -50,7 +50,7 @@
     <input type="text" name="session_id" placeholder="cs_live_..." aria-label="Stripe checkout session id" autocomplete="off">
     <button type="submit">Manage my subscription</button>
   </form>
-  <p class="muted" style="margin-top:8px">A one-time $4.99 purchase is not a subscription, so there is
+  <p class="muted" style="margin-top:8px">A one-time {{ '$4.99' | usd }} purchase is not a subscription, so there is
   nothing recurring to cancel.</p>
 
   <h2 id="refund">Refunds</h2>

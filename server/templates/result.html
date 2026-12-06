@@ -102,6 +102,7 @@
 <script id="tasks-data" type="application/json">[{% for t in r.tasks %}{"name": {{ t.name|tojson }}, "mx": {{ (t.ai if t.ai >= t.robo else t.robo)|round|int }}, "exposed": {{ t.exposed|tojson }}}{{ "," if not loop.last }}{% endfor %}]</script>
 
 <!-- Full-screen upsell: pitch the AI plan, then a demo of the order flow -->
+{% if not no_sale %}
 <div id="upsell" hidden aria-hidden="true">
   <button type="button" class="up-x" id="up-x">{{ t('pay.exit') }}</button>
   <section class="up-step" data-up="ad">
@@ -132,7 +133,7 @@
     </aside>
     <div class="up-buy">
       <h2 class="up-q">{{ t('up.pl.q') }}</h2>
-      <p class="up-sub">{% if offer().active and '$4.99' in t('up.pl.sub') %}{{ offer().price }} one time (normally {{ offer().regular }}) until {{ offer().ends_label }}. No subscription. Apple Pay, Google Pay, card or Link.{% else %}{{ t('up.pl.sub') }}{% endif %}</p>
+      <p class="up-sub">{% if offer().active and '$4.99' in t('up.pl.sub') %}{{ offer().price }} one time (normally {{ offer().regular }}) until {{ offer().ends_label }}. No subscription. Apple Pay, Google Pay, card or Link.{% else %}{{ t('up.pl.sub') | usd }}{% endif %}</p>
       {# Their own plan, previewed right on the price screen (cloned from #pk when the screen opens),
          plus a one-line contents list for phones, where the side panel above is hidden. #}
       <div id="up-peek"></div>
@@ -143,9 +144,9 @@
       <p class="up-returning" role="note" style="margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(25,211,224,.09);border:1px solid rgba(25,211,224,.28);font-size:13.5px;line-height:1.5;color:var(--ink)">&#10003; {{ t('up.pl.returning.a', 'You already unlocked') }} <b>{{ prior_unlocks }}</b> {{ t('up.pl.returning.job', 'job') if prior_unlocks == 1 else t('up.pl.returning.jobs', 'jobs') }}. {{ t('up.pl.returning.b', 'This is a different one. Unlock it below, or subscribe to see them all.') }}</p>
       {% endif %}
       <div class="up-plans">
-        <label class="up-plan feat"><input type="radio" name="up_plan" value="once" checked><span class="up-pn">{{ t('up.pl.once') }}</span><span class="up-price">{% if offer().active %}<s>{{ offer().regular }}</s> {{ offer().price }}{% else %}$4.99{% endif %}</span><span class="up-save">{{ t('up.pl.once.sub') }}</span></label>
+        <label class="up-plan feat"><input type="radio" name="up_plan" value="once" checked><span class="up-pn">{{ t('up.pl.once') }}</span><span class="up-price">{% if offer().active %}<s>{{ offer().regular }}</s> {% endif %}{{ offer().price }}</span><span class="up-save">{{ t('up.pl.once.sub') }}</span></label>
       </div>
-      <button type="button" class="up-cta" data-up-next id="up-go">{% if offer().active %}Get my full plan for {{ offer().price }}{% else %}Get my full plan for $4.99{% endif %} &rsaquo;</button>
+      <button type="button" class="up-cta" data-up-next id="up-go">Get my full plan for {{ offer().price }} &rsaquo;</button>
       <div class="up-iab" id="up-iab" hidden>
         <p class="up-iab-t"><b>Pay in one tap with <span class="iab-w">Apple Pay</span>.</b> It usually doesn't work inside the <span class="iab-app">TikTok</span> app. Open this page in <span class="iab-b">Safari</span> and your plan opens right away.</p>
         <a class="up-iab-go" id="up-iab-go" href="#">Open in <span class="iab-b">Safari</span> &rsaquo;</a>
@@ -156,7 +157,7 @@
         <input type="text" id="up-code" class="up-code" placeholder="{{ t('up.pl.code.ph', 'Promo code') }}" autocomplete="off" autocapitalize="characters" aria-label="{{ t('up.pl.code.ph', 'Promo code') }}">
         <button type="button" class="up-code-apply" id="up-code-apply">{{ t('up.pl.code.apply', 'Apply') }}</button>
       </div>
-      <p class="up-code-note" id="up-code-note">{{ t('up.pl.code.note', 'Use code <b>JOBBREAK</b> for 40% off &mdash; $2.99') }}</p>{% else %}<p class="up-code-note ok" id="up-code-note">Intro offer: {{ offer().price }} instead of {{ offer().regular }}, until {{ offer().ends_label }}. Promo codes are paused while it runs.</p>{% endif %}
+      <p class="up-code-note" id="up-code-note">{{ t('up.pl.code.note', 'Use code <b>JOBBREAK</b> for 40% off &mdash; $2.99') | usd }}</p>{% else %}<p class="up-code-note ok" id="up-code-note">Intro offer: {{ offer().price }} instead of {{ offer().regular }}, until {{ offer().ends_label }}. Promo codes are paused while it runs.</p>{% endif %}
     </div>
   </section>
   <!-- Embedded pay screen: Stripe's secure checkout mounts right here, on our own page (no
@@ -170,7 +171,7 @@
   <section class="up-step" data-up="order">
     <h2 class="up-q">Your order</h2>
     <div class="up-order">
-      <div class="up-row"><span>JobBreak full plan</span><b id="up-ord-plan">{{ offer().price if offer().active else "$4.99" }} one-time</b></div>
+      <div class="up-row"><span>JobBreak full plan</span><b id="up-ord-plan">{{ offer().price }} one-time</b></div>
       <div class="up-field"><label>Email for your plan and alerts</label><input type="email" placeholder="you@example.com"></div>
       <div class="up-field"><label>Payment</label><input type="text" value="Secure checkout by Stripe" readonly></div>
     </div>
@@ -192,14 +193,14 @@
     <span class="rl-ey">{{ t('rl.ey') }}</span>
     <div class="rl-score"><b id="rl-num">0</b><small>/ 10</small></div>
     <h2 class="rl-h">{{ t('rl.h') }}</h2>
-    <p class="rl-sub">{% if offer().active %}{{ t('rl.sub') | replace('One-time $4.99', offer().price ~ ' one time (normally ' ~ offer().regular ~ ', until ' ~ offer().ends_label ~ ')') }}{% else %}{{ t('rl.sub') }}{% endif %}</p>
+    <p class="rl-sub">{% if offer().active %}{{ t('rl.sub') | replace('One-time $4.99', offer().price ~ ' one time (normally ' ~ offer().regular ~ ', until ' ~ offer().ends_label ~ ')') }}{% else %}{{ t('rl.sub') | usd }}{% endif %}</p>
     <ul class="rl-list">
       <li>{{ t('rl.b1') }}</li>
       <li>{{ t('rl.b2') }}</li>
       <li>{{ t('rl.b3') }}</li>
       <li>{{ t('rl.b4') }}</li>
     </ul>
-    <button type="button" class="rl-go" id="rl-go">{% if offer().active %}{{ t('rl.go') | replace('$4.99', offer().price) }}{% else %}{{ t('rl.go') }}{% endif %}</button>
+    <button type="button" class="rl-go" id="rl-go">{% if offer().active %}{{ t('rl.go') | replace('$4.99', offer().price) }}{% else %}{{ t('rl.go') | usd }}{% endif %}</button>
     <p class="rl-express-lab">{{ t('rl.express', 'Check out in one tap') }}</p>
     <div class="pay-badges express">
       <button type="button" class="pb" data-express aria-label="Checkout with Apple Pay">Apple Pay</button>
@@ -210,6 +211,7 @@
     <a class="rl-alt" href="/">{{ t('rl.alt') }}</a>
   </div>
 </div>
+{% endif %}{# not no_sale #}
 
 {# Country-local occupation name (e.g. Canadian-French NOC title), shown only in the matching UI language. English stays for SEO/meta. #}
 {% set disp_title = r.occupation.title_local if (lang == 'fr' and r.occupation.title_local) else r.occupation.title %}
@@ -579,7 +581,7 @@
       <h3 class="go-h">The skills you already have point toward a lower-exposure career direction</h3>
       <p class="go-sub">Tell us what you're good at. We match <b>your</b> skills against the data to find a lower-exposure career direction you could realistically work toward &mdash; and show how many of its core skills you already have, the one or two to add, and how far your risk drops. Not a web search: your skills, computed.</p>
       <button type="button" id="go-start" class="go-cta">{{ 'Add my skills' if paid else 'Show my safer direction' }} &#8250;</button>
-      {% if not paid %}<div class="go-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Part of JobBreak Monitor &mdash; one-time $4.99</div>{% endif %}
+      {% if not paid %}<div class="go-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{% if no_sale %}Not on sale in the UK yet{% else %}Part of JobBreak Monitor &mdash; one-time {{ '$4.99' | usd }}{% endif %}</div>{% endif %}
     </div>
     <div id="go-loading" class="go-reveal" hidden aria-live="polite">
       <div class="gr-ring"><svg viewBox="0 0 54 54" width="54" height="54"><circle class="gr-track" cx="27" cy="27" r="22"/><circle class="gr-arc" cx="27" cy="27" r="22"/></svg></div>
@@ -1901,10 +1903,12 @@
     })();
   </script>
   {% endif %}
-  <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown, a 2-minute skills test that matches you to safer jobs near yours, your safer direction, the timeline and the step-by-step plan.') }} {% if offer().active %}Intro offer: {{ offer().price }} one time (normally {{ offer().regular }}), until {{ offer().ends_label }}.{% else %}{{ t('fo.price', 'One-time $4.99.') }}{% endif %}</p>
+  {% if no_sale %}<p class="muted" style="margin:0 auto 14px;max-width:470px;line-height:1.55">The full plan is not on sale in the UK yet. Your level is free.</p>{% else %}
+  <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown, a 2-minute skills test that matches you to safer jobs near yours, your safer direction, the timeline and the step-by-step plan.') }} {% if offer().active %}Intro offer: {{ offer().price }} one time (normally {{ offer().regular }}), until {{ offer().ends_label }}.{% else %}{{ t('fo.price', 'One-time $4.99.') | usd }}{% endif %}</p>
   {% if offer().active %}<p class="fo-intro" style="margin:-8px auto 12px;max-width:470px;font-size:15.5px;font-weight:800;line-height:1.45;color:var(--ink)">Take advantage of the {{ offer().price }} intro price to get a start on future-proofing your livelihood, <span style="color:var(--alarm,#e0262b)">for you and your family</span>.</p>{% endif %}
   <p class="fo-fomo" style="margin:-6px auto 14px;font-size:14.5px;color:var(--ink)">Others are already checking their jobs. <b>Don&#39;t get left behind.</b></p>
   <button type="button" class="fo-cta" onclick="if(window.jbOpenPaywall){window.jbOpenPaywall();}" style="background:var(--accent);color:#2a1708;border:none;border-radius:999px;padding:15px 34px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 8px 24px rgba(243,163,95,.32)">{{ t('fo.cta', 'See what to do') }} &rsaquo;</button>
+  {% endif %}
   <div style="margin-top:14px"><a href="#" onclick="event.preventDefault(); var u=location.href; if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u); this.textContent='Link copied';}" style="color:var(--muted);font-size:13px;text-decoration:none">{{ t('fo.share', 'Share my result') }}</a></div>
 </div>
 <script>
@@ -2367,7 +2371,9 @@
     });
   }
   var _upInit = false;
+  var NOSALE = {{ no_sale | tojson }};   // UK: no paywall at all; the score screen emails the result instead
   function openUpsell(onComplete) {
+    if (NOSALE) { if (window.jbS3 && window.jbS3Mail) window.jbS3Mail(); return; }
     var up = document.getElementById('upsell'); if (!up) return;
     window.jbEv && window.jbEv('paywall');
     up._onComplete = onComplete || null;
@@ -2511,7 +2517,7 @@
       // monthly subscriptions stay tucked away until asked for, so the first decision is
       // just yes/no on one low price.
       var upGo = document.getElementById('up-go');
-      var GO_LABEL = { once: {{ ('Get my full plan for ' ~ (offer().price if offer().active else '$4.99')) | tojson }},
+      var GO_LABEL = { once: {{ ('Get my full plan for ' ~ offer().price) | tojson }},
                        yearly: 'Start Monitor for $12 a year', monthly: 'Start Monitor for $1.99 a month' };
       if (plansStep && upGo) plansStep.querySelectorAll('.up-plan').forEach(function (lab) {
         var inp = lab.querySelector('input');
@@ -2538,8 +2544,8 @@
         var c = (codeInput && codeInput.value || '').trim().toUpperCase();
         if (!c) return;
         if (c === 'JOBBREAK') {
-          if (featPrice) featPrice.innerHTML = '<s>$4.99</s> $2.99';
-          codeNote.innerHTML = 'Code <b>JOBBREAK</b> applied — 40% off, $2.99';
+          if (featPrice) featPrice.innerHTML = '<s>{{ "$4.99" | usd }}</s> {{ "$2.99" | usd }}';
+          codeNote.innerHTML = 'Code <b>JOBBREAK</b> applied — 40% off, {{ "$2.99" | usd }}';
           codeNote.classList.add('ok');
         } else {
           codeNote.textContent = 'Code added — your discount shows at payment.';
@@ -2567,7 +2573,7 @@
   // checkout (the one-time $4.99 plan) - Apple Pay, Google Pay, card and Link all appear
   // there. Preview mode (Stripe off) falls back to the normal upsell flow.
   function directCheckout(el) {
-    if (typeof STRIPE !== 'undefined' && !STRIPE) { openUpsell(unlockBreakdown); return; }
+    if (NOSALE || (typeof STRIPE !== 'undefined' && !STRIPE)) { openUpsell(unlockBreakdown); return; }
     window.jbEv && window.jbEv('checkout');
     if (el) { el.style.pointerEvents = 'none'; el.style.opacity = '.65'; }
     fetch('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2727,7 +2733,7 @@
     if (q.get('pay') === '1') {
       q.delete('pay');
       try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); } catch (e) {}
-      if (!m) {
+      if (!m && !NOSALE) {
         ev('iab_landed');
         // this script sits at the end of the page, so the paywall is ready now; no need to wait for images
         setTimeout(function () { if (window.jbOpenPaywall) window.jbOpenPaywall(); }, 400);
