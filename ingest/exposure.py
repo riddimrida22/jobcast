@@ -23,7 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ELOUNDOU_CSV = ROOT / "data" / "cache" / "eloundou_occ_level.csv"
 ONET_ZIP = ROOT / "data" / "cache" / "onet_db_29_1_text.zip"
 TASK_LABELS = ROOT / "data" / "cache" / "exposure" / "task_labels.tsv"
-_LABEL_TO_AI = {"T0": 0.0, "T1": 1.0, "T2": 0.5}   # E1 direct LLM exposure; E2 exposed only with extra tools (beta weights it 0.5)
+# The task file holds the researchers' AUTOMATION scale, not E0/E1/E2: T0 = none of the task can be automated,
+# T4 = all of it. Values follow the numeric "automation" column in their full_labelset.tsv.
+_LABEL_TO_AI = {"T0": 0.0, "T1": 0.25, "T2": 0.5, "T3": 0.75, "T4": 1.0}
 
 # O*NET Work Context elements for the robotics proxy, grouped by how they relate to robot
 # automatability (Frey & Osborne 2017 "engineering bottlenecks"). Structured, repetitive
@@ -151,7 +153,8 @@ def load_work_design(zip_path: Path = ONET_ZIP) -> Dict[str, Dict[str, float]]:
 
 
 def load_task_ai(path: Path = TASK_LABELS) -> Dict[str, float]:
-    """Task ID -> AI exposure (0..1) from Eloundou's per-task labels (human preferred)."""
+    """Task ID -> share of the task software could automate (0..1), from Eloundou's per-task
+    automation labels. A human label is used where there is one (100 tasks); the rest are GPT-4's."""
     import csv
     out: Dict[str, float] = {}
     if not path.exists():

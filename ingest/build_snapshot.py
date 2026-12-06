@@ -58,7 +58,7 @@ SOURCES = [
     {"id": "onet", "name": "O*NET", "version": "29.1",
      "use": "Occupation titles, SOC codes, tasks, work context, job zones, related occupations."},
     {"id": "eloundou_2023", "name": "Eloundou et al. (2023), GPTs are GPTs", "version": "2023",
-     "use": "AI/software task exposure (measure beta), human annotators."},
+     "use": "AI/software exposure of each occupation (measure beta, human annotators); task automation ratings (nearly all rated by GPT-4)."},
     {"id": "onet_work_context", "name": "O*NET Work Context", "version": "29.1",
      "use": "Physical/manual variables for the robotics proxy; routine/structured-work factor."},
     {"id": "onet_work_activities", "name": "O*NET Work Activities", "version": "29.1",
