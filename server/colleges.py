@@ -1,0 +1,294 @@
+"""Pages for partner colleges: /college/<slug> and /college/<slug>/<soc>.
+
+A college links to its own page. Its students pick a career and see everything the full plan holds for it, free
+until the date agreed. The pages stand apart from the public site: no payment, no prices, no advertising tags, no
+accounts and no email field. Every figure comes from the same engine and data as the rest of the site, and no
+language model is called.
+
+Colleges are listed in the JOBCAST_COLLEGES environment variable (JSON, never in this public repository):
+  {"<slug>": {"name": "...", "ends": "2027-06-30", "office": "Career Services", "color": "#1f3a5f",
+              "groups": [["Health", ["29-1141.00", ...]], ...]}}
+JOBCAST_COLLEGE_SAMPLE=1 adds /college/sample, a made-up college to show on calls.
+
+What is counted: a random number in a cookie limited to /college, the day, the college and the career looked at. It
+holds nothing about the person. Reports to a college are totals, and careers seen by fewer than five are grouped."""
+
+import json
+import os
+import re
+import secrets
+import sqlite3
+import sys
+import time
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+SLUG = re.compile(r"[a-z0-9][a-z0-9-]{1,39}")
+COLOR = "#1f3a5f"
+COOKIE = "jb_cv"
+MIN_GROUP = 5
+BOTS = ("bot", "spider", "crawl", "slurp", "bingpreview", "facebookexternalhit", "headless", "python-", "curl", "wget")
+
+GROUPS = [
+    ["Health", ["29-1141.00", "31-9092.00", "29-2034.00", "29-2056.00"]],
+    ["Business and law", ["11-1021.00", "13-2011.00", "43-3031.00", "23-2011.00"]],
+    ["Technology and design", ["15-1252.00", "15-1254.00", "49-2011.00", "27-1024.00"]],
+    ["Skilled trades", ["47-2111.00", "49-9021.00", "49-3023.00", "51-4121.00"]],
+    ["Education and public service", ["25-2011.00", "21-1093.00", "33-3051.00", "25-2021.00"]],
+]
+SAMPLE = {"name": "Example City College", "office": "Career Services", "ends": "2027-06-30", "sample": True}
+
+# Shorter names for the cards. The career page also gives the official title.
+SHORT = {"49-2011.00": "Computer and Office Machine Repairers", "49-9021.00": "Heating and Cooling Technicians", "43-3031.00": "Bookkeeping and Accounting Clerks",
+         "29-2034.00": "Radiologic Technologists", "29-2056.00": "Veterinary Technologists", "23-2011.00": "Paralegals", "49-3023.00": "Automotive Technicians",
+         "33-3051.00": "Police Officers", "25-2011.00": "Preschool Teachers", "25-2021.00": "Elementary School Teachers", "51-4121.00": "Welders", "29-2061.00": "Licensed Practical Nurses", "43-4061.00": "Government Benefits Interviewers",
+         "49-2097.00": "Audiovisual Equipment Installers", "49-2021.00": "Radio and Cell Tower Technicians"}
+
+# Safer careers picked by hand from the ones that pass the tests in moves(). An empty list means: looked, none was good enough.
+PICKED = {"11-1021.00": ["11-9151.00", "11-9161.00"], "43-3031.00": [], "49-2011.00": ["49-2097.00", "49-2021.00"], "27-1013.00": ["27-1025.00"], "29-2061.00": ["29-1141.00"],
+          "27-2012.00": ["27-4031.00"], "23-2011.00": ["43-4061.00"], "11-9051.00": ["11-9179.02"], "17-3023.00": [], "17-3011.00": ["17-2051.01", "17-1022.00"],
+          "27-1024.00": ["27-1025.00", "27-3031.00"], "15-1255.00": ["15-1299.09"], "49-3011.00": [], "47-2111.00": [], "13-2011.00": ["13-1111.00", "13-2052.00"],
+          "27-4011.00": ["27-4031.00", "49-2097.00"], "49-3023.00": ["49-2021.00", "49-3092.00"], "15-1211.00": [], "17-3013.00": ["17-3022.00", "17-2051.02"],
+          "37-3011.00": ["47-4051.00"], "47-2031.00": [], "49-3021.00": ["49-2021.00"], "51-4041.00": [], "15-1231.00": [], "51-4121.00": [], "49-9021.00": ["49-2021.00"]}
+
+
+# ---------------------------------------------------------------- the colleges
+def _contrast_with_white(c: str) -> float:
+    v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05)
+
+
+def _clean(slug: str, c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The college's settings, or None if something needed is missing or wrong (the page then does not exist)."""
+    try:
+        if not SLUG.fullmatch(slug) or not str(c["name"]).strip():
+            return None
+        color = str(c.get("color") or COLOR).lower()
+        if not re.fullmatch(r"#[0-9a-f]{6}", color) or _contrast_with_white(color) < 4.5:
+            color = COLOR                           # white text must stay readable on it
+        groups = [[str(n), [str(s) for s in socs]] for n, socs in (c.get("groups") or GROUPS)]
+        return {"slug": slug, "name": str(c["name"]).strip()[:80], "office": str(c.get("office") or "Career Services").strip()[:60],
+                "ends": date.fromisoformat(c["ends"]), "color": color, "groups": groups, "sample": bool(c.get("sample"))}
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+
+
+def load() -> Dict[str, Dict[str, Any]]:
+    try:
+        raw = json.loads(os.environ.get("JOBCAST_COLLEGES") or "{}")
+        raw = dict(raw) if isinstance(raw, dict) else {}
+    except ValueError:
+        print("[colleges] JOBCAST_COLLEGES is not valid JSON; no college pages", file=sys.stderr, flush=True)
+        raw = {}
+    raw.pop("sample", None)
+    if os.environ.get("JOBCAST_COLLEGE_SAMPLE") == "1":
+        raw["sample"] = SAMPLE
+    out = {}
+    for slug, c in raw.items():
+        ok = _clean(slug, c)
+        if ok:
+            out[slug] = ok
+        else:
+            print(f"[colleges] settings not usable for {str(slug)[:40]!r}; page left out", file=sys.stderr, flush=True)
+    return out
+
+
+# ---------------------------------------------------------------- the career page
+def incomplete(o: Dict[str, Any]) -> bool:
+    """Two inputs of the level are missing from the federal release for this job, so its level is not firm."""
+    return o.get("interpersonal") is None or o.get("routine_structured") is None
+
+
+def level_word(low: int, high: int) -> str:
+    if low != high:
+        return "Not settled"
+    return "More exposed than most" if low <= 4 else "In the middle" if low <= 7 else "Safer than most"
+
+
+def tone(low: int, high: int) -> str:
+    return "open" if low != high else "low" if low <= 4 else "mid" if low <= 7 else "high"
+
+
+class Careers:
+    """What the pages say about each career. Kept for the life of the process: the data is fixed."""
+
+    def __init__(self, engine):
+        self.e, self.seen, self.levels = engine, {}, {}
+
+    def level(self, o) -> tuple:
+        """(low, high). Where inputs are missing, the job is scored again with the values of each job in the same
+        family and the whole range is given, as in our printed reports."""
+        soc = o["soc"]
+        if soc not in self.levels:
+            own = self.e.resilience_level(self.e.display_exposure(o))
+            got = [own]
+            if incomplete(o):
+                kin = [k for k in self.e.snapshot.all_occupations() if k["soc"][:5] == soc[:5] and not incomplete(k)]
+                got += [self.e.resilience_level(self.e.display_exposure({**o, "interpersonal": k["interpersonal"], "routine_structured": k["routine_structured"],
+                                                                        "robo": o.get("robo") or k.get("robo")})) for k in kin]
+                if len(kin) < 3:
+                    got = [1, 10]                   # nothing to compare it with
+            self.levels[soc] = (min(got), max(got))
+        return self.levels[soc]
+
+    def card(self, soc) -> Optional[Dict[str, Any]]:
+        o = self.e.snapshot.occupation(soc)
+        if not o:
+            return None
+        low, high = self.level(o)
+        return {"soc": soc, "title": SHORT.get(soc, o["title"]), "official": o["title"], "low": low, "high": high, "word": level_word(low, high), "tone": tone(low, high)}
+
+    def moves(self, o, low) -> List[Dict[str, Any]]:
+        """Safer careers nearby. Each shares at least three core tasks, has a firm and higher level, and is not expected
+        to shrink. Unless picked by hand it must also be related in O*NET, pay about the same or more, and need no
+        more than one further step of education."""
+        from riskcore import Profile
+        out = {}
+        pay, zone = o.get("median_wage_national"), o.get("job_zone") or 5
+        hand = PICKED.get(o["soc"])
+        for t in self.e.green_option(Profile(title=o["title"]), n=400).get("targets", []):
+            c = self.e.snapshot.occupation(t["soc"])
+            if not c or incomplete(c) or t["max_level"] <= low or t["growth"] is None or t["growth"] < 0 or t["qualified_k"] < 3 or not t["median_wage"]:
+                continue
+            if hand is None and (not t["adjacent"] or t["title"].startswith("First-Line") or t["title"] == "Chief Executives" or t["max_level"] < low + 2
+                                 or (pay and t["median_wage"] < 0.9 * pay) or (t["job_zone"] or 9) > zone + 1):
+                continue
+            out[t["soc"]] = {"soc": t["soc"], "title": SHORT.get(t["soc"], t["title"]), "level": t["max_level"], "pay": t["median_wage"], "growth": t["growth"],
+                             "k": t["qualified_k"], "m": t["qualified_m"], "more_school": (t["job_zone"] or 0) > zone}
+        if hand is not None:
+            return [out[s] for s in hand if s in out]
+        return list(out.values())[:2]
+
+    def career(self, soc) -> Optional[Dict[str, Any]]:
+        if soc in self.seen:
+            return self.seen[soc]
+        from riskcore import Profile
+        o = self.e.snapshot.occupation(soc)
+        a = self.e.assess(Profile(title=o["title"])) if o else {}
+        if not a.get("ok") or a["occupation"]["soc"] != soc:
+            return None
+        r = self.card(soc)
+        firm = r["low"] == r["high"]
+        tasks = [{"name": t["name"].rstrip("."), "ai": round(t["ai"]), "much": "Most of it" if t["ai"] > 60 else "About half" if t["ai"] > 30 else "Little of it"}
+                 for t in sorted(a["tasks"], key=lambda t: -t["ai"])]
+        spread = bool(tasks) and tasks[0]["ai"] - tasks[-1]["ai"] >= 20
+        band = a["timeline"]["band"]["id"]
+
+        def quote(ts):
+            """Short tasks, only ones that read well whole inside a sentence. Others are left to the list."""
+            return [x[0].lower() + x[1:] for x in (t["name"] for t in ts) if not re.search(r"[,;:]", x) and len(x.split()) <= 16]
+
+        r.update({
+            "firm": firm, "tasks": tasks, "spread": spread, "pay": o.get("median_wage_national"), "growth": o.get("projection_pct"), "people": o.get("employment_national"),
+            "when": None if not firm else {"near_term_high": 0, "partial_5_10yr": 1}.get(band, 2),
+            "most": quote([t for t in tasks if t["ai"] >= 45]) if spread else [], "least": quote([t for t in tasks[::-1] if t["ai"] <= 30]) if spread else [],
+            "moves": self.moves(o, r["low"]) if firm and r["low"] <= 7 else [], "look": firm and r["low"] <= 7})
+        self.seen[soc] = r
+        return r
+
+
+# ---------------------------------------------------------------- counting
+def _conn() -> sqlite3.Connection:
+    from .datadir import data_dir
+    c = sqlite3.connect(str(data_dir() / "colleges.db"), timeout=5.0)
+    c.execute("CREATE TABLE IF NOT EXISTS college_use (day TEXT NOT NULL, slug TEXT NOT NULL, visitor TEXT NOT NULL, soc TEXT NOT NULL DEFAULT '', "
+              "PRIMARY KEY (day, slug, visitor, soc))")
+    return c
+
+
+def count(slug: str, visitor: str, soc: str = "") -> None:
+    """Best effort: a page never fails because it could not be counted."""
+    try:
+        c = _conn()
+        try:
+            with c:
+                c.execute("INSERT OR IGNORE INTO college_use VALUES (?,?,?,?)", (datetime.now(timezone.utc).strftime("%Y-%m-%d"), slug, visitor, soc))
+        finally:
+            c.close()
+    except sqlite3.Error as e:
+        print(f"[colleges] count failed: {type(e).__name__}", file=sys.stderr, flush=True)
+
+
+def usage(slug: str, title=lambda soc: soc) -> Dict[str, Any]:
+    """The summary a college gets: totals only. Raises if the store cannot be read, so a failure never looks like no use."""
+    c = _conn()
+    try:
+        people = c.execute("SELECT COUNT(DISTINCT visitor) FROM college_use WHERE slug=?", (slug,)).fetchone()[0]
+        looked = c.execute("SELECT COUNT(DISTINCT visitor) FROM college_use WHERE slug=? AND soc<>''", (slug,)).fetchone()[0]
+        rows = c.execute("SELECT soc, COUNT(DISTINCT visitor) n FROM college_use WHERE slug=? AND soc<>'' GROUP BY soc ORDER BY n DESC, soc", (slug,)).fetchall()
+        months = c.execute("SELECT SUBSTR(day,1,7) m, COUNT(DISTINCT visitor) FROM college_use WHERE slug=? GROUP BY m ORDER BY m", (slug,)).fetchall()
+    finally:
+        c.close()
+    return {"visitors": people, "looked_at_a_career": looked, "careers": [{"title": title(s), "visitors": n} for s, n in rows if n >= MIN_GROUP],
+            "careers_seen_by_fewer_than_5": sum(n < MIN_GROUP for _, n in rows), "months": [{"month": m, "visitors": n} for m, n in months],
+            "note": "A visitor is one browser. The same person on a phone and a computer counts twice."}
+
+
+# ---------------------------------------------------------------- the pages
+def today() -> date:
+    """The date in the western US, so the last day runs to its end in every mainland state."""
+    return (datetime.now(timezone.utc) - timedelta(hours=8)).date()
+
+
+def register(app, engine) -> None:
+    from flask import abort, jsonify, make_response, redirect, render_template, request
+    colleges, careers = load(), Careers(engine)
+    app.extensions["jb_colleges"] = colleges
+
+    def page(c, template, soc="", status=200, **ctx):
+        over = today() > c["ends"]
+        resp = make_response(render_template("college_over.html" if over else template, c=c, over=over, **ctx), 200 if over else status)
+        resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+        resp.headers["Cache-Control"] = "private, no-store"
+        resp.headers["Referrer-Policy"] = "same-origin"
+        ua = request.headers.get("User-Agent", "").lower()
+        if not over and status == 200 and request.method == "GET" and ua and not any(b in ua for b in BOTS):
+            v = request.cookies.get(COOKIE, "")
+            if not re.fullmatch(r"[0-9a-f]{32}", v):
+                v = secrets.token_hex(16)
+                left = max(1, (c["ends"] - today()).days + 1)
+                resp.set_cookie(COOKIE, v, max_age=86400 * left, path="/college", httponly=True, samesite="Lax", secure=request.is_secure or request.headers.get("X-Forwarded-Proto") == "https")
+            count(c["slug"], v, soc)
+        return resp
+
+    def college(slug):
+        return colleges.get(slug) or abort(404)
+
+    @app.get("/college/<slug>")
+    def college_home(slug):
+        c = college(slug)
+        q = (request.args.get("q") or "").strip()[:80]
+        found = None
+        if q:
+            hit = [s["soc"] for s in engine.snapshot.suggest_titles(q)]
+            found = [k for k in (careers.card(s) for s in hit) if k]
+            exact = [k for k in found if q.lower() in (k["title"].lower(), k["official"].lower())]
+            if len(exact) == 1 or len(found) == 1:
+                return redirect(f"/college/{slug}/{(exact or found)[0]['soc']}")
+        groups = [(n, [k for k in (careers.card(s) for s in socs) if k]) for n, socs in c["groups"]]
+        return page(c, "college_home.html", groups=groups, q=q, found=found)
+
+    @app.get("/college/<slug>/<soc>")
+    def college_career(slug, soc):
+        c = college(slug)
+        r = careers.career(soc) if re.fullmatch(r"\d\d-\d{4}\.\d\d", soc) else None
+        if not r:
+            return redirect(f"/college/{slug}")
+        return page(c, "college_career.html", soc=soc, r=r)
+
+    @app.get("/admin/colleges.json")
+    def admin_colleges():
+        """The owner's totals per college. The key comes in the X-JobBreak-Key header, as for /admin/summary.json."""
+        import hmac
+        key, given = os.environ.get("JOBCAST_ADMIN_KEY"), request.headers.get("X-JobBreak-Key", "")
+        if not key or not hmac.compare_digest(given.encode("utf-8"), key.encode("utf-8")):
+            abort(404)
+
+        def title(soc):
+            k = careers.card(soc)
+            return k["title"] if k else soc
+        resp = jsonify({"as_of": int(time.time()), "colleges": [{"slug": s, "name": c["name"], "ends": c["ends"].isoformat(), **usage(s, title)} for s, c in colleges.items()]})
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["X-Robots-Tag"] = "noindex"
+        return resp
