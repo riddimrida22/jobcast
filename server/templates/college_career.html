@@ -1,0 +1,58 @@
+{% extends "college_base.html" %}
+{% macro pct(v) %}{{ '+' if v > 0 }}{{ '%.1f' % v }}%{% endmacro %}
+{% macro usd(v) %}${{ '{:,.0f}'.format(v) }}{% endmacro %}
+{% block title %}{{ r.title }}: AI and this career{% endblock %}
+{% block css %}
+    .back { display:inline-block; margin-bottom:8px; font-size:15.5px; }
+    .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:18px; margin-top:16px; align-items:start; } .col { display:grid; gap:18px; }
+    .box { border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+    .head { display:flex; align-items:center; gap:18px; } .num { font-size:60px; font-weight:800; line-height:1; white-space:nowrap; } .num small { font-size:20px; font-weight:600; }
+    .c-low { color:var(--low); } .c-mid { color:var(--mid); } .c-high { color:var(--high); } .c-open { color:var(--open); }
+    .head b { font-size:21px; display:block; line-height:1.25; } .head .small { display:block; line-height:1.4; } .scale { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin:14px 0 5px; } .scale i { height:13px; border-radius:3px; background:#dde4ec; }
+    .scale i.on { background:currentColor; } .ends { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); }
+    .when { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 0 10px; padding:0; list-style:none; } .when li { text-align:center; padding:10px 6px; border-radius:8px; background:var(--soft); color:var(--muted); font-size:15.5px; line-height:1.25; }
+    .when li[aria-current] { background:var(--brand); color:#fff; font-weight:700; }
+    .facts { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:0; } .facts div { background:var(--soft); border-radius:9px; padding:10px 13px; } .facts dt { font-size:14.5px; color:var(--muted); } .facts dd { margin:0; font-size:21px; font-weight:700; }
+    .tk { list-style:none; margin:0; padding:0; } .tk li { padding:8px 0; border-top:1px solid #e4eaf0; display:grid; grid-template-columns:minmax(0,1fr) 120px; gap:16px; align-items:center; font-size:15.5px; line-height:1.35; } .tk li:first-child { border-top:0; padding-top:2px; }
+    .bar { height:9px; border-radius:5px; background:#dde4ec; overflow:hidden; margin-bottom:3px; } .bar i { display:block; height:100%; background:var(--mid); } .tk span { font-size:14px; color:var(--muted); }
+    .mv { border-top:1px solid #e4eaf0; padding:12px 0; } .mv:first-of-type { border-top:0; padding-top:0; } .mv h3 { margin:0 0 3px; font-size:17.5px; display:flex; justify-content:space-between; gap:10px; align-items:center; } .mv p { margin:0; font-size:15.5px; }
+    ol.do { margin:0; padding-left:22px; } ol.do li { margin-bottom:9px; } ol.do li:last-child { margin-bottom:0; }
+    .pr { font:inherit; font-weight:600; font-size:15.5px; padding:9px 16px; border-radius:8px; border:1.5px solid var(--brand); background:#fff; color:var(--brand); cursor:pointer; }
+    .t { display:flex; justify-content:space-between; gap:16px; align-items:flex-end; } .t .small { margin:0; }
+    @media (max-width:900px) { .grid { grid-template-columns:minmax(0,1fr); } } @media (max-width:560px) { .box { padding:15px; } .num { font-size:48px; } .tk li { grid-template-columns:minmax(0,1fr) 92px; gap:10px; } .t .pr { display:none; } }
+    @media print { .grid { display:block; } .col { display:block; } .box { break-inside:avoid; margin-bottom:10px; } }
+{% endblock %}
+{% block content %}
+<a class="back noprint" href="/college/{{ c.slug }}">Choose another career</a>
+<div class="t"><div><h1>{{ r.title }}</h1>{% if r.title != r.official %}<p class="small">Official title: {{ r.official }}</p>{% endif %}</div>
+  <button type="button" class="pr noprint" onclick="window.print()">Print for my advisor</button></div>
+<div class="grid"><div class="col">
+  <section class="box" aria-labelledby="h-level"><h2 id="h-level" class="vh">Level</h2>
+    <div class="head"><div class="num c-{{ r.tone }}">{{ r.low if r.firm else r.low ~ ' to ' ~ r.high }}<small> of 10</small></div>
+      <div><b class="c-{{ r.tone }}">{{ r.word }}</b><span class="small">{% if r.firm %}Compared with all careers. One level apart is about equal.{% else %}Some federal data for this career is missing, so we show a range.{% endif %}</span></div></div>
+    <div class="scale c-{{ r.tone }}" aria-hidden="true">{% for i in range(1, 11) %}<i{{ ' class="on"'|safe if (r.firm and i <= r.low) or (not r.firm and r.low <= i <= r.high) }}></i>{% endfor %}</div>
+    <div class="ends"><span>1: most exposed to AI</span><span>10: safest</span></div>
+  </section>
+  {% if r.when is not none %}<section class="box" aria-labelledby="h-when"><h2 id="h-when">When a large part of the work is likely to change</h2>
+    <ul class="when">{% for w in ('Near term', '5 to 10 years', 'Later, if at all') %}<li{{ ' aria-current="true"'|safe if loop.index0 == r.when }}>{{ w }}</li>{% endfor %}</ul>
+    <p class="small" style="margin:0">An estimate from the level and the government's job outlook, not a date.</p></section>{% endif %}
+  {% if r.look %}<section class="box" aria-labelledby="h-moves"><h2 id="h-moves">Safer careers that use similar skills</h2>
+    {% for m in r.moves %}<div class="mv"><h3><a href="/college/{{ c.slug }}/{{ m.soc }}">{{ m.title }}</a><span class="lv {{ 't-high' if m.level >= 8 else 't-mid' if m.level >= 5 else 't-low' }}">Level {{ m.level }}</span></h3>
+      <p>{{ usd(m.pay) }} median pay. Jobs {{ pct(m.growth) }} by 2035. Shares {{ m.k }} of {{ m.m }} main tasks.{% if m.more_school %} Usually needs more education.{% endif %}</p></div>
+    {% else %}<p style="margin:0">We looked and did not find one that shares enough of the work, is safer and is not expected to shrink. An advisor can help you look more widely.</p>{% endfor %}
+    {% if r.moves %}<p class="small" style="margin:6px 0 0">Please check training, licenses and local openings with your advisor.</p>{% endif %}</section>{% endif %}
+  <section class="box" aria-labelledby="h-do"><h2 id="h-do">What you can do now</h2>
+    <ol class="do">
+      {% if r.least %}<li><b>Build the parts AI does least.</b> Look for courses, internships and first jobs where you {{ r.least[0] }}.</li>{% elif r.spread %}<li><b>Build the parts AI does least.</b> They are at the bottom of the task list on this page. Look for courses, internships and first jobs that give you more of them.</li>{% else %}<li><b>Get hands-on experience early.</b> Internships and first jobs show you which parts of the work still need a person.</li>{% endif %}
+      {% if r.most %}<li><b>Learn to use AI for the rest.</b> It is most likely to help people {{ r.most[0] }}. Know how to check its work.</li>{% elif r.spread %}<li><b>Learn to use AI for the rest.</b> Start with the tasks at the top of the list on this page. Know how to check its work.</li>{% else %}<li><b>Learn the AI tools used in this field.</b> Know how to check their work.</li>{% endif %}
+      <li><b>Talk to {{ c.office }}.</b> {% if r.moves %}Ask which of your courses would also count toward {{ r.moves[0].title }}.{% else %}Bring this page and ask which courses keep the most options open.{% endif %}</li>
+    </ol></section>
+</div><div class="col">
+  {% if r.tasks %}<section class="box" aria-labelledby="h-tasks"><h2 id="h-tasks">How much of each task AI could do</h2>
+    <ul class="tk">{% for t in r.tasks %}<li><div>{{ t.name }}</div><div><div class="bar" aria-hidden="true"><i style="width:{{ [t.ai, 3]|max }}%"></i></div><span>{{ t.much }}</span></div></li>{% endfor %}</ul>
+    <p class="small" style="margin:8px 0 0">The main tasks in the federal description of this career. The ratings come from a 2023 study and nearly all were made with a language model. Use them to see which parts of the work to discuss.</p>
+  </section>{% endif %}
+  <section class="box" aria-labelledby="h-jobs"><h2 id="h-jobs">Pay and jobs in the US</h2>
+    <dl class="facts"><div><dt>Median pay, all workers</dt><dd>{{ usd(r.pay) if r.pay else 'Not published' }}</dd></div><div><dt>Number of jobs, 2025 to 2035</dt><dd>{{ pct(r.growth) if r.growth is not none else 'Not published' }}</dd></div></dl></section>
+</div></div>
+{% endblock %}

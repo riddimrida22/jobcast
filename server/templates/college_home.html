@@ -1,0 +1,74 @@
+{% extends "college_base.html" %}
+{% block title %}Will AI change the career you are studying for?{% endblock %}
+{% block css %}
+    .find { display:flex; gap:10px; margin:18px 0 22px; max-width:760px; position:relative; }
+    .find .box { flex:1; position:relative; } .find label { display:block; font-weight:600; margin-bottom:5px; font-size:15.5px; }
+    .find input { width:100%; font:inherit; font-size:18px; padding:11px 14px; border:2px solid #7d8da0; border-radius:9px; color:var(--ink); background:#fff; }
+    .find button { align-self:flex-end; font:inherit; font-weight:700; font-size:17px; padding:12px 22px; border:0; border-radius:9px; color:#fff; background:var(--brand); cursor:pointer; min-height:50px; }
+    .opts { position:absolute; left:0; right:0; top:100%; z-index:5; margin:4px 0 0; padding:4px; list-style:none; background:#fff; border:1px solid #7d8da0; border-radius:9px; box-shadow:0 10px 26px rgba(20,40,70,.18); max-height:330px; overflow:auto; }
+    .opts[hidden] { display:none; } .opts li { padding:9px 11px; border-radius:6px; cursor:pointer; } .opts li[aria-selected=true], .opts li:hover { background:var(--mid-bg); }
+    .groups { display:grid; grid-template-columns:repeat({{ [groups|length, 5]|min }}, minmax(0,1fr)); gap:14px; }
+    .groups summary { list-style:none; font-weight:700; font-size:15.5px; margin-bottom:8px; } .groups summary::-webkit-details-marker { display:none; }
+    .card { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:58px; padding:8px 11px; margin-bottom:8px; border:1px solid var(--line); border-radius:9px; text-decoration:none; color:var(--ink); font-size:15.5px; line-height:1.28; }
+    .card:hover { border-color:var(--brand); background:var(--soft); }
+    .hits { max-width:760px; margin-bottom:24px; }
+    .key { margin:10px 0 0; } .key .lv { height:22px; font-size:13px; min-width:0; }
+    @media (max-width:900px) { .groups { grid-template-columns:1fr; gap:8px; } .groups details { border:1px solid var(--line); border-radius:9px; }
+      .groups summary { margin:0; padding:13px 14px; cursor:pointer; display:flex; justify-content:space-between; font-size:16.5px; } .groups summary::after { content:"+"; font-size:20px; line-height:1; color:var(--muted); } .groups details[open] summary::after { content:"-"; }
+      .groups .in { padding:0 10px 4px; } .find { margin:14px 0 18px; } .find button { padding:12px 16px; } }
+{% endblock %}
+{% block content %}
+<h1>Will AI change the career you are studying for?</h1>
+<p class="lead">Pick a career to see how exposed it is, which tasks are likely to change, and where the same skills could take you. Free for {{ c.name }} students.</p>
+<form class="find" method="get" action="/college/{{ c.slug }}" role="search" autocomplete="off">
+  <div class="box"><label for="q">Type a career</label>
+    <input id="q" name="q" type="text" maxlength="80" value="{{ q }}" placeholder="For example: nurse" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list">
+    <ul class="opts" id="opts" role="listbox" aria-label="Matching careers" hidden></ul></div>
+  <button type="submit">Show</button>
+</form>
+{% if found is not none %}
+<div class="hits" role="status">
+  {% if found %}<h2>Careers that match "{{ q }}"</h2>{% for k in found %}<a class="card" href="/college/{{ c.slug }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}
+  {% else %}<h2>No career matches "{{ q }}"</h2><p class="small">Please try a shorter or more common name, or pick one below.</p>{% endif %}
+</div>
+{% endif %}
+<h2>Or start with one of these</h2>
+<div class="groups">
+  {% for name, cards in groups %}<details open><summary>{{ name }}</summary><div class="in">
+    {% for k in cards %}<a class="card" href="/college/{{ c.slug }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}"><span class="vh">Level </span>{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>
+    {% endfor %}</div></details>{% endfor %}
+</div>
+<p class="small key">Levels run from 1 (most exposed to AI and automation) to 10 (safest). They compare one career with all others. They are not the chance of losing a job.</p>
+<script>
+(function () {
+  var narrow = window.matchMedia('(max-width:900px)'), ds = document.querySelectorAll('.groups details');
+  function fit() { ds.forEach(function (d) { d.open = !narrow.matches; d.firstElementChild.tabIndex = narrow.matches ? 0 : -1; }); }
+  fit(); narrow.addEventListener('change', fit);
+  ds.forEach(function (d) { d.firstElementChild.addEventListener('click', function (e) { if (!narrow.matches) e.preventDefault(); }); });
+  var q = document.getElementById('q'), ul = document.getElementById('opts'), items = [], at = -1, wait, turn = 0;
+  function close() { ul.hidden = true; at = -1; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); }
+  function go(i) { window.location.href = '/college/{{ c.slug }}/' + items[i].soc; }
+  function mark(i) { at = i; [].forEach.call(ul.children, function (li, j) { li.setAttribute('aria-selected', j === i ? 'true' : 'false'); if (j === i) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } }); }
+  q.addEventListener('input', function () {
+    clearTimeout(wait); var v = q.value.trim(), mine = ++turn; if (v.length < 2) { close(); return; }
+    wait = setTimeout(function () {
+      fetch('/v1/suggest?q=' + encodeURIComponent(v)).then(function (r) { return r.json(); }).then(function (d) {
+        if (mine !== turn) return;
+        items = d.suggestions || []; ul.textContent = ''; at = -1;
+        items.forEach(function (s, i) { var li = document.createElement('li'); li.id = 'o' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); li.textContent = s.title;
+          li.addEventListener('mousedown', function (e) { e.preventDefault(); go(i); }); ul.appendChild(li); });
+        ul.hidden = !items.length; q.setAttribute('aria-expanded', items.length ? 'true' : 'false');
+      }).catch(close);
+    }, 140);
+  });
+  q.addEventListener('keydown', function (e) {
+    if (ul.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); mark((at + 1) % items.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); mark((at - 1 + items.length) % items.length); }
+    else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); go(at); }
+    else if (e.key === 'Escape') close();
+  });
+  q.addEventListener('blur', function () { setTimeout(close, 120); });
+})();
+</script>
+{% endblock %}

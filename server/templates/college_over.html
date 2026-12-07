@@ -1,0 +1,6 @@
+{% extends "college_base.html" %}
+{% block title %}This page has closed{% endblock %}
+{% block content %}
+<h1>This page has closed</h1>
+<p class="lead">The JobBreak pilot for {{ c.name }} ended on {{ c.ends.strftime("%B") }} {{ c.ends.day }}, {{ c.ends.year }}. Please ask {{ c.office }} what is available now.</p>
+{% endblock %}

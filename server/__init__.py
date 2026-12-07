@@ -291,6 +291,7 @@ def create_app() -> Flask:
         from . import payments as pay
         from . import geo
         ads = geo.pixels_allowed(request)     # no advertising pixel in the UK or EEA (consent rules)
+        ads = ads and request.args.get("from") != "college"     # nor on Privacy, Terms or Methodology opened from a college page
         no_sale = not geo.sale_allowed(request)
         return {"noindex": noindex, "no_sale": no_sale,
                 # With nothing on sale there (the UK), the level is always free.
@@ -324,7 +325,7 @@ def create_app() -> Flask:
             if not (resp.content_type or "").startswith("text/html"):
                 return resp
             p = request.path or "/"
-            if (p.startswith(("/static", "/webhooks", "/tasks", "/v1", "/admin"))
+            if (p.startswith(("/static", "/webhooks", "/tasks", "/v1", "/admin", "/college/"))   # colleges count their own use
                     or p in ("/robots.txt", "/sitemap.xml", "/sw.js", "/manifest.webmanifest", "/login")
                     or p.endswith("card.png")):
                 return resp
@@ -2127,6 +2128,9 @@ def create_app() -> Flask:
         from urllib.parse import quote
         return redirect("/admin/support?key=" + quote(admin_key) + "&q=" + quote(sid)
                         + "&ok=" + ("1" if ok else "0") + "&msg=" + quote(msg))
+
+    from . import colleges
+    colleges.register(app, engine)
 
     return app
 
