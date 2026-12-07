@@ -1,0 +1,26 @@
+{% extends c.layout %}
+{% block title %}About this page{% endblock %}
+{% block css %}
+    .txt { max-width:800px; } .txt h2 { margin-top:24px; } .txt p { margin:0 0 10px; }
+{% endblock %}
+{% block content %}
+<a class="noprint" href="{{ c.base }}">Back to the careers</a>
+<div class="txt"><h1 style="margin-top:8px">About this page</h1>
+<p class="lead">For students, families and staff of {{ c.name }}.</p>
+<h2>Your privacy</h2>
+<p>We do not ask for your name, email, age, grades or anything else about you. There are no accounts. These pages load nothing from other companies, show no ads and sell nothing.</p>
+<p>{% if c.sample %}This sample sets no cookies. On a school's own page, one{% else %}One{% endif %} cookie remembers that the school code was typed, so you do not have to type it each time. It is the same for everyone at the school and cannot tell one person from another.</p>
+<p>We do not count visits or record which careers are looked at, so we hold nothing about any student to share with the school or anyone else. The word typed into the search box is used to find the career and is not stored by us.</p>
+<p>Like any website, the page is delivered by a hosting company, which keeps standard technical logs such as the internet address that asked for a page.</p>
+<h2>What a level means</h2>
+<p>Levels run from 1 (most exposed to AI and automation) to 10 (safest). A level compares one career with all others. It is not the chance that a person loses a job.</p>
+<p>Four things go into it: how much of the work AI software could speed up, how much is repeated physical work, how repetitive the work is, and how much it involves caring for and dealing with people. The last one counts most. The same fixed formula is used for every career.</p>
+<h2>How far to trust it</h2>
+<p>We compared the scores with what happened to 702 occupations from 2020 to 2025. Given one that shrank and one that grew, the score put the shrinking one as more exposed 69% of the time. A coin toss would give 50%. So the levels are useful for comparing careers and weak for predicting any single one. Treat careers one level apart as equal.</p>
+<p>The timing is an estimate from the score and the government's job outlook, not a date. The task ratings come from a 2023 study, and nearly all of them were made with a language model. Where federal data is missing, we show a range.</p>
+<p>Safer careers are found by comparing the government's task lists. Licenses, degrees and local openings still need to be checked.</p>
+<h2>Where the figures come from</h2>
+<p>Tasks: O*NET, U.S. Department of Labor. Task ratings: Eloundou and others, 2023. Schooling, pay and job outlook: U.S. Bureau of Labor Statistics.{% if c.area %} Local pay is for the federal {{ c.area_name }} pay region.{% endif %}</p>
+<h2>Questions</h2>
+<p>Please ask {{ c.office }}, or write to JobBreak at {{ support_email }}. JobBreak is run by Bertrand Byrne, an individual based in New York.</p></div>
+{% endblock %}

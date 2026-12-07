@@ -36,20 +36,25 @@ GROUPS = [
     ["Skilled trades", ["47-2111.00", "49-9021.00", "49-3023.00", "51-4121.00"]],
     ["Education and public service", ["25-2011.00", "21-1093.00", "33-3051.00", "25-2021.00"]],
 ]
-SAMPLE = {"name": "Example City College", "office": "Career Services", "ends": "2027-06-30", "sample": True}
+# A sample opens only these careers in full. The others say that they open on a partner's own page, so the sample cannot stand in for one.
+SAMPLE = {"name": "Example City College", "office": "Career Services", "ends": "2027-06-30", "sample": True,
+          "open": ["29-1141.00", "13-2011.00", "15-1252.00", "49-9021.00", "25-2021.00"]}
 
 # Shorter names for the cards. The career page also gives the official title.
 SHORT = {"49-2011.00": "Computer and Office Machine Repairers", "49-9021.00": "Heating and Cooling Technicians", "43-3031.00": "Bookkeeping and Accounting Clerks",
          "29-2034.00": "Radiologic Technologists", "29-2056.00": "Veterinary Technologists", "23-2011.00": "Paralegals", "49-3023.00": "Automotive Technicians",
          "33-3051.00": "Police Officers", "25-2011.00": "Preschool Teachers", "25-2021.00": "Elementary School Teachers", "51-4121.00": "Welders", "29-2061.00": "Licensed Practical Nurses", "43-4061.00": "Government Benefits Interviewers",
-         "49-2097.00": "Audiovisual Equipment Installers", "49-2021.00": "Radio and Cell Tower Technicians"}
+         "49-2097.00": "Audiovisual Equipment Installers", "49-2021.00": "Radio and Cell Tower Technicians",
+         "13-1161.00": "Marketing Specialists", "13-1121.00": "Event Planners"}
 
 # Safer careers picked by hand from the ones that pass the tests in moves(). An empty list means: looked, none was good enough.
 PICKED = {"11-1021.00": ["11-9151.00", "11-9161.00"], "43-3031.00": [], "49-2011.00": ["49-2097.00", "49-2021.00"], "27-1013.00": ["27-1025.00"], "29-2061.00": ["29-1141.00"],
           "27-2012.00": ["27-4031.00"], "23-2011.00": ["43-4061.00"], "11-9051.00": ["11-9179.02"], "17-3023.00": [], "17-3011.00": ["17-2051.01", "17-1022.00"],
           "27-1024.00": ["27-1025.00", "27-3031.00"], "15-1255.00": ["15-1299.09"], "49-3011.00": [], "47-2111.00": [], "13-2011.00": ["13-1111.00", "13-2052.00"],
           "27-4011.00": ["27-4031.00", "49-2097.00"], "49-3023.00": ["49-2021.00", "49-3092.00"], "15-1211.00": [], "17-3013.00": ["17-3022.00", "17-2051.02"],
-          "37-3011.00": ["47-4051.00"], "47-2031.00": [], "49-3021.00": ["49-2021.00"], "51-4041.00": [], "15-1231.00": [], "51-4121.00": [], "49-9021.00": ["49-2021.00"]}
+          "37-3011.00": ["47-4051.00"], "47-2031.00": [], "49-3021.00": ["49-2021.00"], "51-4041.00": [], "15-1231.00": [], "51-4121.00": [], "49-9021.00": ["49-2021.00"],
+          "13-1161.00": ["13-1111.00", "11-2022.00"], "17-2141.00": ["17-2199.11", "17-2051.02"], "17-2071.00": ["17-2199.11"], "27-3041.00": ["27-2012.00"], "15-2051.00": [], "23-1011.00": [],
+          "35-2014.00": [], "33-3012.00": []}
 
 
 # ---------------------------------------------------------------- the colleges
@@ -69,7 +74,8 @@ def _clean(slug: str, c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             color = COLOR                           # white text must stay readable on it
         groups = [[str(n), [str(s) for s in socs]] for n, socs in (c.get("groups") or GROUPS)]
         return {"slug": slug, "name": str(c["name"]).strip()[:80], "office": str(c.get("office") or "Career Services").strip()[:60],
-                "ends": date.fromisoformat(c["ends"]), "color": color, "groups": groups, "sample": bool(c.get("sample"))}
+                "ends": date.fromisoformat(c["ends"]), "color": color, "groups": groups, "sample": bool(c.get("sample")), "open": list(c["open"]) if c.get("sample") else None,
+                "kind": "college", "base": f"/college/{slug}", "find": "/v1/suggest", "layout": "college_base.html", "advisor": "advisor"}
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
 
@@ -231,7 +237,7 @@ def today() -> date:
     return (datetime.now(timezone.utc) - timedelta(hours=8)).date()
 
 
-def register(app, engine) -> None:
+def register(app, engine) -> Careers:
     from flask import abort, jsonify, make_response, redirect, render_template, request
     colleges, careers = load(), Careers(engine)
     app.extensions["jb_colleges"] = colleges
@@ -275,6 +281,8 @@ def register(app, engine) -> None:
         r = careers.career(soc) if re.fullmatch(r"\d\d-\d{4}\.\d\d", soc) else None
         if not r:
             return redirect(f"/college/{slug}")
+        if c["open"] and soc not in c["open"]:
+            return page(c, "sample_career.html", r=r, opens=[careers.card(s) for s in c["open"]])
         return page(c, "college_career.html", soc=soc, r=r)
 
     @app.get("/admin/colleges.json")
@@ -292,3 +300,5 @@ def register(app, engine) -> None:
         resp.headers["Cache-Control"] = "no-store"
         resp.headers["X-Robots-Tag"] = "noindex"
         return resp
+
+    return careers

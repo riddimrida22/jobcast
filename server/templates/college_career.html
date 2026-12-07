@@ -1,6 +1,5 @@
-{% extends "college_base.html" %}
-{% macro pct(v) %}{{ '+' if v > 0 }}{{ '%.1f' % v }}%{% endmacro %}
-{% macro usd(v) %}${{ '{:,.0f}'.format(v) }}{% endmacro %}
+{% extends c.layout %}
+{% from "college_figures.html" import pct, usd %}
 {% block title %}{{ r.title }}: AI and this career{% endblock %}
 {% block css %}
     .back { display:inline-block; margin-bottom:8px; font-size:15.5px; }
@@ -23,9 +22,9 @@
     @media print { .grid { display:block; } .col { display:block; } .box { break-inside:avoid; margin-bottom:10px; } }
 {% endblock %}
 {% block content %}
-<a class="back noprint" href="/college/{{ c.slug }}">Choose another career</a>
+<a class="back noprint" href="{{ c.base }}">Choose another career</a>
 <div class="t"><div><h1>{{ r.title }}</h1>{% if r.title != r.official %}<p class="small">Official title: {{ r.official }}</p>{% endif %}</div>
-  <button type="button" class="pr noprint" onclick="window.print()">Print for my advisor</button></div>
+  <button type="button" class="pr noprint" onclick="window.print()">Print for my {{ c.advisor }}</button></div>
 <div class="grid"><div class="col">
   <section class="box" aria-labelledby="h-level"><h2 id="h-level" class="vh">Level</h2>
     <div class="head"><div class="num c-{{ r.tone }}">{{ r.low if r.firm else r.low ~ ' to ' ~ r.high }}<small> of 10</small></div>
@@ -37,22 +36,22 @@
     <ul class="when">{% for w in ('Near term', '5 to 10 years', 'Later, if at all') %}<li{{ ' aria-current="true"'|safe if loop.index0 == r.when }}>{{ w }}</li>{% endfor %}</ul>
     <p class="small" style="margin:0">An estimate from the level and the government's job outlook, not a date.</p></section>{% endif %}
   {% if r.look %}<section class="box" aria-labelledby="h-moves"><h2 id="h-moves">Safer careers that use similar skills</h2>
-    {% for m in r.moves %}<div class="mv"><h3><a href="/college/{{ c.slug }}/{{ m.soc }}">{{ m.title }}</a><span class="lv {{ 't-high' if m.level >= 8 else 't-mid' if m.level >= 5 else 't-low' }}">Level {{ m.level }}</span></h3>
-      <p>{{ usd(m.pay) }} median pay. Jobs {{ pct(m.growth) }} by 2035. Shares {{ m.k }} of {{ m.m }} main tasks.{% if m.more_school %} Usually needs more education.{% endif %}</p></div>
-    {% else %}<p style="margin:0">We looked and did not find one that shares enough of the work, is safer and is not expected to shrink. An advisor can help you look more widely.</p>{% endfor %}
-    {% if r.moves %}<p class="small" style="margin:6px 0 0">Please check training, licenses and local openings with your advisor.</p>{% endif %}</section>{% endif %}
+    {% for m in r.moves %}<div class="mv"><h3><a href="{{ c.base }}/{{ m.soc }}">{{ m.title }}</a><span class="lv {{ 't-high' if m.level >= 8 else 't-mid' if m.level >= 5 else 't-low' }}">Level {{ m.level }}</span></h3>
+      <p>{{ usd(m.pay) }} median pay. Jobs {{ pct(m.growth) }} by 2035. Shares {{ m.k }} of {{ m.m }} main tasks.{% if c.kind == 'school' %} To start: {{ m.school|lower }}.{% elif m.more_school %} Usually needs more education.{% endif %}</p></div>
+    {% else %}<p style="margin:0">We looked and did not find one that shares enough of the work, is safer and is not expected to shrink. {{ 'A' if c.advisor == 'counselor' else 'An' }} {{ c.advisor }} can help you look more widely.</p>{% endfor %}
+    {% if r.moves %}<p class="small" style="margin:6px 0 0">Please check training, licenses and local openings with your {{ c.advisor }}.</p>{% endif %}</section>{% endif %}
   <section class="box" aria-labelledby="h-do"><h2 id="h-do">What you can do now</h2>
-    <ol class="do">
+    <ol class="do">{% block steps %}
       {% if r.least %}<li><b>Build the parts AI does least.</b> Look for courses, internships and first jobs where you {{ r.least[0] }}.</li>{% elif r.spread %}<li><b>Build the parts AI does least.</b> They are at the bottom of the task list on this page. Look for courses, internships and first jobs that give you more of them.</li>{% else %}<li><b>Get hands-on experience early.</b> Internships and first jobs show you which parts of the work still need a person.</li>{% endif %}
       {% if r.most %}<li><b>Learn to use AI for the rest.</b> It is most likely to help people {{ r.most[0] }}. Know how to check its work.</li>{% elif r.spread %}<li><b>Learn to use AI for the rest.</b> Start with the tasks at the top of the list on this page. Know how to check its work.</li>{% else %}<li><b>Learn the AI tools used in this field.</b> Know how to check their work.</li>{% endif %}
       <li><b>Talk to {{ c.office }}.</b> {% if r.moves %}Ask which of your courses would also count toward {{ r.moves[0].title }}.{% else %}Bring this page and ask which courses keep the most options open.{% endif %}</li>
-    </ol></section>
+    {% endblock %}</ol></section>
 </div><div class="col">
   {% if r.tasks %}<section class="box" aria-labelledby="h-tasks"><h2 id="h-tasks">How much of each task AI could do</h2>
     <ul class="tk">{% for t in r.tasks %}<li><div>{{ t.name }}</div><div><div class="bar" aria-hidden="true"><i style="width:{{ [t.ai, 3]|max }}%"></i></div><span>{{ t.much }}</span></div></li>{% endfor %}</ul>
     <p class="small" style="margin:8px 0 0">The main tasks in the federal description of this career. The ratings come from a 2023 study and nearly all were made with a language model. Use them to see which parts of the work to discuss.</p>
   </section>{% endif %}
-  <section class="box" aria-labelledby="h-jobs"><h2 id="h-jobs">Pay and jobs in the US</h2>
-    <dl class="facts"><div><dt>Median pay, all workers</dt><dd>{{ usd(r.pay) if r.pay else 'Not published' }}</dd></div><div><dt>Number of jobs, 2025 to 2035</dt><dd>{{ pct(r.growth) if r.growth is not none else 'Not published' }}</dd></div></dl></section>
+  {% block jobs %}<section class="box" aria-labelledby="h-jobs"><h2 id="h-jobs">Pay and jobs in the US</h2>
+    <dl class="facts"><div><dt>Median pay, all workers</dt><dd>{{ usd(r.pay) if r.pay else 'Not published' }}</dd></div><div><dt>Number of jobs, 2025 to 2035</dt><dd>{{ pct(r.growth) if r.growth is not none else 'Not published' }}</dd></div></dl></section>{% endblock %}
 </div></div>
 {% endblock %}

@@ -1,0 +1,2 @@
+{% macro pct(v) %}{{ '+' if v > 0 }}{{ '%.1f' % v }}%{% endmacro %}
+{% macro usd(v) %}${{ '{:,.0f}'.format(v) }}{% endmacro %}

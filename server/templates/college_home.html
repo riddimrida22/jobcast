@@ -1,4 +1,4 @@
-{% extends "college_base.html" %}
+{% extends c.layout %}
 {% block title %}Will AI change the career you are studying for?{% endblock %}
 {% block css %}
     .find { display:flex; gap:10px; margin:18px 0 22px; max-width:760px; position:relative; }
@@ -10,6 +10,7 @@
     .groups { display:grid; grid-template-columns:repeat({{ [groups|length, 5]|min }}, minmax(0,1fr)); gap:14px; }
     .groups summary { list-style:none; font-weight:700; font-size:15.5px; margin-bottom:8px; } .groups summary::-webkit-details-marker { display:none; }
     .card { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:58px; padding:8px 11px; margin-bottom:8px; border:1px solid var(--line); border-radius:9px; text-decoration:none; color:var(--ink); font-size:15.5px; line-height:1.28; }
+    .card.full { border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand); font-weight:600; }
     .card:hover { border-color:var(--brand); background:var(--soft); }
     .hits { max-width:760px; margin-bottom:24px; }
     .key { margin:10px 0 0; } .key .lv { height:22px; font-size:13px; min-width:0; }
@@ -18,9 +19,9 @@
       .groups .in { padding:0 10px 4px; } .find { margin:14px 0 18px; } .find button { padding:12px 16px; } }
 {% endblock %}
 {% block content %}
-<h1>Will AI change the career you are studying for?</h1>
-<p class="lead">Pick a career to see how exposed it is, which tasks are likely to change, and where the same skills could take you. Free for {{ c.name }} students.</p>
-<form class="find" method="get" action="/college/{{ c.slug }}" role="search" autocomplete="off">
+{% block intro %}<h1>Will AI change the career you are studying for?</h1>
+<p class="lead">Pick a career to see how exposed it is, which tasks are likely to change, and where the same skills could take you. Free for {{ c.name }} students.</p>{% endblock %}
+<form class="find" method="get" action="{{ c.base }}" role="search" autocomplete="off">
   <div class="box"><label for="q">Type a career</label>
     <input id="q" name="q" type="text" maxlength="80" value="{{ q }}" placeholder="For example: nurse" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list">
     <ul class="opts" id="opts" role="listbox" aria-label="Matching careers" hidden></ul></div>
@@ -28,17 +29,19 @@
 </form>
 {% if found is not none %}
 <div class="hits" role="status">
-  {% if found %}<h2>Careers that match "{{ q }}"</h2>{% for k in found %}<a class="card" href="/college/{{ c.slug }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}
+  {% if found %}<h2>Careers that match "{{ q }}"</h2>{% for k in found %}<a class="card" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}
   {% else %}<h2>No career matches "{{ q }}"</h2><p class="small">Please try a shorter or more common name, or pick one below.</p>{% endif %}
 </div>
 {% endif %}
 <h2>Or start with one of these</h2>
+{% if c.open %}<p class="small" style="margin:-4px 0 12px">In this sample, the {{ c.open|length }} outlined careers open in full. {{ 'A school' if c.kind == 'school' else 'A college' }}'s own page opens more than 1,000.</p>{% endif %}
 <div class="groups">
   {% for name, cards in groups %}<details open><summary>{{ name }}</summary><div class="in">
-    {% for k in cards %}<a class="card" href="/college/{{ c.slug }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}"><span class="vh">Level </span>{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>
+    {% for k in cards %}<a class="card{{ ' full' if c.open and k.soc in c.open }}" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}"><span class="vh">Level </span>{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>
     {% endfor %}</div></details>{% endfor %}
 </div>
 <p class="small key">Levels run from 1 (most exposed to AI and automation) to 10 (safest). They compare one career with all others. They are not the chance of losing a job.</p>
+{% block after %}{% endblock %}
 <script>
 (function () {
   var narrow = window.matchMedia('(max-width:900px)'), ds = document.querySelectorAll('.groups details');
@@ -47,12 +50,12 @@
   ds.forEach(function (d) { d.firstElementChild.addEventListener('click', function (e) { if (!narrow.matches) e.preventDefault(); }); });
   var q = document.getElementById('q'), ul = document.getElementById('opts'), items = [], at = -1, wait, turn = 0;
   function close() { ul.hidden = true; at = -1; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); }
-  function go(i) { window.location.href = '/college/{{ c.slug }}/' + items[i].soc; }
+  function go(i) { window.location.href = '{{ c.base }}/' + items[i].soc; }
   function mark(i) { at = i; [].forEach.call(ul.children, function (li, j) { li.setAttribute('aria-selected', j === i ? 'true' : 'false'); if (j === i) { q.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } }); }
   q.addEventListener('input', function () {
     clearTimeout(wait); var v = q.value.trim(), mine = ++turn; if (v.length < 2) { close(); return; }
     wait = setTimeout(function () {
-      fetch('/v1/suggest?q=' + encodeURIComponent(v)).then(function (r) { return r.json(); }).then(function (d) {
+      fetch('{{ c.find }}?q=' + encodeURIComponent(v)).then(function (r) { return r.json(); }).then(function (d) {
         if (mine !== turn) return;
         items = d.suggestions || []; ul.textContent = ''; at = -1;
         items.forEach(function (s, i) { var li = document.createElement('li'); li.id = 'o' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); li.textContent = s.title;

@@ -1,0 +1,26 @@
+{% extends c.layout %}
+{% set place = 'school' if c.kind == 'school' else 'college' %}
+{% block title %}{{ r.title }}{% endblock %}
+{% block css %}
+    .two { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:18px; margin-top:18px; align-items:start; } .box { border:1px solid var(--line); border-radius:12px; padding:18px 20px; } .box ul { margin:0; padding-left:20px; } .box li { margin-bottom:7px; }
+    .card { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; margin-bottom:8px; border:1px solid var(--line); border-radius:9px; text-decoration:none; color:var(--ink); } .card:hover { border-color:var(--brand); background:var(--soft); }
+    @media (max-width:900px) { .two { grid-template-columns:minmax(0,1fr); } }
+{% endblock %}
+{% block content %}
+<a class="noprint" href="{{ c.base }}">Choose another career</a>
+<h1 style="margin-top:8px">{{ r.title }} <span class="lv t-{{ r.tone }}" style="font-size:18px;height:34px;vertical-align:middle">Level {{ r.low if r.firm else r.low ~ ' to ' ~ r.high }}</span></h1>
+<p class="lead">This is a sample. This career opens in full on a {{ place }}'s own page.</p>
+<div class="two">
+  <section class="box"><h2>What a {{ place }}'s own page has</h2><ul>
+    <li>The {{ place }}'s name and color{{ ', and its logo if it wishes' if c.kind == 'school' }}</li>
+    <li>More than 1,000 careers, grouped to match its own programs</li>
+    {% if c.kind == 'school' %}<li>Local pay next to US pay</li>
+    <li>A note and links from its counselors</li>
+    <li>A sheet for counselors with all its careers side by side</li>
+    <li>A school code, so it is only for its own students, families and staff</li>
+    <li>No ads or accounts, and nothing collected about students</li>{% else %}<li>No ads, prices or sign-up for students</li>
+    <li>Totals of which careers students look at, and nothing about any one student</li>{% endif %}</ul>
+    <p style="margin:12px 0 0">To ask about a page for your {{ place }}, please write to {{ support_email }}.</p></section>
+  <section class="box"><h2>Open in this sample</h2>{% for k in opens %}<a class="card" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}</section>
+</div>
+{% endblock %}
