@@ -9,9 +9,9 @@
 {% block content %}
 <a class="noprint" href="{{ c.base }}">Choose another career</a>
 <h1 style="margin-top:8px">{{ r.title }} <span class="lv t-{{ r.tone }}" style="font-size:18px;height:34px;vertical-align:middle">Level {{ r.low if r.firm else r.low ~ ' to ' ~ r.high }}</span></h1>
-<p class="lead">This is a sample. This career opens in full on a {{ place }}'s own page.</p>
+<p class="lead"><b>Not open in this demo.</b> This career opens in the full portal. In the demo you see only its level.</p>
 <div class="two">
-  <section class="box"><h2>What a {{ place }}'s own page has</h2><ul>
+  <section class="box"><h2>What the full portal has</h2><ul>
     <li>The {{ place }}'s name and color{{ ', and its logo if it wishes' if c.kind == 'school' }}</li>
     <li>More than 1,000 careers, grouped to match its own programs</li>
     {% if c.kind == 'school' %}<li>Local pay next to US pay</li>
@@ -21,7 +21,7 @@
     <li>No ads or accounts, and nothing collected about students</li>{% else %}<li>Sign-in with the college's own email addresses, so it is only for its students and staff</li>
     <li>No ads, prices or accounts</li>
     <li>Totals of which careers students look at, and nothing about any one student</li>{% endif %}</ul>
-    <p style="margin:12px 0 0">To ask about a page for your {{ place }}, please write to {{ support_email }}.</p></section>
-  <section class="box"><h2>Open in this sample</h2>{% for k in opens %}<a class="card" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}</section>
+    <p style="margin:12px 0 0">To ask about a portal for your {{ place }}, please write to {{ support_email }}.</p></section>
+  <section class="box"><h2>Open in this demo</h2>{% for k in opens %}<a class="card" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}</section>
 </div>
 {% endblock %}

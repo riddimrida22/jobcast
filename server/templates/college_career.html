@@ -36,7 +36,7 @@
     <ul class="when">{% for w in ('Near term', '5 to 10 years', 'Later, if at all') %}<li{{ ' aria-current="true"'|safe if loop.index0 == r.when }}>{{ w }}</li>{% endfor %}</ul>
     <p class="small" style="margin:0">An estimate from the level and the government's job outlook, not a date.</p></section>{% endif %}
   {% if r.look %}<section class="box" aria-labelledby="h-moves"><h2 id="h-moves">Safer careers that use similar skills</h2>
-    {% for m in r.moves %}<div class="mv"><h3><a href="{{ c.base }}/{{ m.soc }}">{{ m.title }}</a><span class="lv {{ 't-high' if m.level >= 8 else 't-mid' if m.level >= 5 else 't-low' }}">Level {{ m.level }}</span></h3>
+    {% for m in r.moves %}<div class="mv"><h3><span><a href="{{ c.base }}/{{ m.soc }}">{{ m.title }}</a>{% if c.open and m.soc not in c.open %} <span class="tag">Full portal only</span>{% endif %}</span><span class="lv {{ 't-high' if m.level >= 8 else 't-mid' if m.level >= 5 else 't-low' }}">Level {{ m.level }}</span></h3>
       <p>{{ usd(m.pay) }} median pay. Jobs {{ pct(m.growth) }} by 2035. Shares {{ m.k }} of {{ m.m }} main tasks.{% if c.kind == 'school' %} To start: {{ m.school|lower }}.{% elif m.more_school %} Usually needs more education.{% endif %}</p></div>
     {% else %}<p style="margin:0">We looked and did not find one that shares enough of the work, is safer and is not expected to shrink. {{ 'A' if c.advisor == 'counselor' else 'An' }} {{ c.advisor }} can help you look more widely.</p>{% endfor %}
     {% if r.moves %}<p class="small" style="margin:6px 0 0">Please check training, licenses and local openings with your {{ c.advisor }}.</p>{% endif %}</section>{% endif %}

@@ -203,10 +203,18 @@ def test_sample_opens_five_careers_and_a_real_page_opens_all(make, monkeypatch):
     monkeypatch.setenv("JOBCAST_COLLEGE_SAMPLE", "1")
     c = enter(make(one(open=["29-1141.00"]), sample=True))
     for base, opens in (("/school/sample/", schools.SAMPLE["open"]), ("/college/sample/", colleges.SAMPLE["open"])):
-        assert len(opens) == 5 and text(c, base[:-1]).count('class="card full"') == 5
+        home = text(c, base[:-1])
+        now, later = home.split("Only in the full portal</h2>")
+        assert len(opens) == 5 and now.count('class="card full"') == 5 and "card later" not in now
+        assert later.count('class="card later"') == 15 and "card full" not in later and later.count("Full portal only</span>") == 15
+        assert "This is a demo" in home and "sample" not in home.replace(base[1:-1], "").lower()
+        found = text(c, base[:-1] + "?q=engineer")
+        assert "Full portal only" in found.split("Open in this demo: try these")[0]
         for soc in opens:
             assert "How much of each task AI could do" in text(c, base + soc) or "What you can do now" in text(c, base + soc)
         h = text(c, base + "47-2111.00")
-        assert "This is a sample" in h and "What you can do now" not in h and "How much of each task" not in h
+        assert "Not open in this demo" in h and "What you can do now" not in h and "How much of each task" not in h
     assert text(c, "/school/sample/counselors").count('<th scope="row">') == 5
     assert "What you can do now" in text(c, "/school/north/47-2111.00") and "card full" not in text(c, "/school/north")
+    real = text(c, "/school/north") + text(c, "/school/north/13-2011.00") + text(c, "/school/north/counselors")
+    assert "demo" not in real.lower() and "full portal" not in real.lower() and "Or start with one of these" in real
