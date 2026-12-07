@@ -1,0 +1,34 @@
+{% extends c.layout %}
+{% from "college_figures.html" import pct, usd %}
+{% block title %}For counselors{% endblock %}
+{% block css %}
+    .t { display:flex; justify-content:space-between; gap:16px; align-items:flex-end; } .pr { font:inherit; font-weight:600; font-size:15.5px; padding:9px 16px; border-radius:8px; border:1.5px solid var(--brand); background:#fff; color:var(--brand); cursor:pointer; white-space:nowrap; }
+    .scroll { overflow-x:auto; margin:18px 0 8px; } table { border-collapse:collapse; width:100%; font-size:15px; line-height:1.3; } th, td { text-align:left; padding:7px 10px 7px 0; border-bottom:1px solid #e4eaf0; vertical-align:top; }
+    thead th { font-size:13.5px; color:var(--muted); font-weight:600; border-bottom:2px solid var(--line); vertical-align:bottom; } tbody th[colspan] { padding-top:14px; font-size:15.5px; border-bottom:1px solid var(--line); } tbody th[scope=row] { font-weight:400; } .n { text-align:right; white-space:nowrap; padding-right:18px; }
+    .mv { display:block; } ul.tips { margin:0; padding-left:20px; max-width:860px; } ul.tips li { margin-bottom:8px; }
+    @media (max-width:900px) { table { min-width:860px; } } @media (max-width:560px) { .pr { display:none; } }
+    @page { size:landscape; margin:11mm; } @media print { .scroll { overflow:visible; margin:8px 0; } table { font-size:11.5px; } th, td { padding:3px 8px 3px 0; } tbody th[colspan] { padding-top:7px; font-size:12px; } thead th { font-size:11px; } tr { break-inside:avoid; } a { color:inherit; text-decoration:none; } .lv { height:18px; font-size:12px; } h1 { font-size:22px; } h2 { font-size:15px; break-after:avoid; } .lead { font-size:14px; } ul.tips { font-size:12.5px; } ul.tips li { margin-bottom:3px; } }
+{% endblock %}
+{% block content %}
+<a class="noprint" href="{{ c.base }}">Back to the careers</a>
+<div class="t"><div><h1 style="margin-top:8px">For counselors</h1><p class="lead">{% if c.open %}The {{ c.open|length }} careers open in this sample, side by side. A school's own sheet lists all the careers it chose.{% else %}Every career on the {{ c.name }} page, side by side.{% endif %}</p></div>
+  <button type="button" class="pr noprint" onclick="window.print()">Print this page</button></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Careers side by side"><table>
+  <thead><tr><th scope="col">Career</th><th scope="col">Level</th><th scope="col">Large change likely</th><th scope="col">Schooling to start</th>{% if c.area %}<th scope="col" class="n">Median pay,<br>{{ c.area_name }}</th>{% endif %}<th scope="col" class="n">Median pay,<br>US</th><th scope="col" class="n">US jobs,<br>2025 to 2035</th><th scope="col">Safer careers with similar skills</th></tr></thead>
+  {% for name, rs in rows %}<tbody><tr><th scope="colgroup" colspan="{{ 8 if c.area else 7 }}">{{ name }}</th></tr>
+    {% for r in rs %}<tr><th scope="row"><a href="{{ c.base }}/{{ r.soc }}">{{ r.title }}</a></th><td><span class="lv t-{{ r.tone }}">{{ r.low if r.firm else r.low ~ ' to ' ~ r.high }}</span></td>
+      <td style="white-space:nowrap">{{ ('Near term', '5 to 10 years', 'Later, if at all')[r.when] if r.when is not none else 'Not settled' }}</td><td>{{ r.school }}</td>{% if c.area %}<td class="n">{{ usd(r.local) if r.local else 'Not published' }}</td>{% endif %}
+      <td class="n">{{ usd(r.pay) if r.pay else 'Not published' }}</td><td class="n">{{ pct(r.growth) if r.growth is not none else 'Not published' }}</td>
+      <td>{% for m in r.moves %}<span class="mv"><a href="{{ c.base }}/{{ m.soc }}">{{ m.title }}</a> (level {{ m.level }}{% if m.school != r.school %}, {{ m.school|lower }}{% endif %})</span>{% else %}{{ 'None found that fit' if r.look else 'Already safer than most' if r.firm else 'Level not settled' }}{% endfor %}</td></tr>
+    {% endfor %}</tbody>{% endfor %}
+</table></div>
+<p class="small" style="margin:0 0 22px">Levels run from 1 (most exposed to AI and automation) to 10 (safest) and compare one career with all others. Treat careers one level apart as equal. Schooling is shown for a safer career only where it differs. <a class="noprint" href="{{ c.base }}/about">How the levels are worked out, and their limits</a></p>
+<h2>Using it with a student</h2>
+<ul class="tips">
+  <li><b>Use it to widen the conversation, not to close a door.</b> A student who loves a career with a low level can keep going. The useful questions are which parts of the work to get good at, and which nearby career to keep in view.</li>
+  <li><b>Start with the tasks.</b> Each career page lists the main tasks and how much of each AI could do. That is often easier to talk about than a number.</li>
+  <li><b>Look at the schooling early.</b> Some safer careers need a degree. Students who hear that in ninth or tenth grade still have time to take the classes they need.</li>
+  <li><b>A career can be exposed and still be growing.</b> Compare the level with the job outlook. The work may change more than the number of jobs.</li>
+  <li><b>Any career can be looked up.</b> The search box covers more than 1,000, not only the ones listed here.</li>
+</ul>
+{% endblock %}

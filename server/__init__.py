@@ -325,7 +325,7 @@ def create_app() -> Flask:
             if not (resp.content_type or "").startswith("text/html"):
                 return resp
             p = request.path or "/"
-            if (p.startswith(("/static", "/webhooks", "/tasks", "/v1", "/admin", "/college/"))   # colleges count their own use
+            if (p.startswith(("/static", "/webhooks", "/tasks", "/v1", "/admin", "/college/", "/school/"))   # colleges count their own use; school pages are never counted
                     or p in ("/robots.txt", "/sitemap.xml", "/sw.js", "/manifest.webmanifest", "/login")
                     or p.endswith("card.png")):
                 return resp
@@ -2129,8 +2129,8 @@ def create_app() -> Flask:
         return redirect("/admin/support?key=" + quote(admin_key) + "&q=" + quote(sid)
                         + "&ok=" + ("1" if ok else "0") + "&msg=" + quote(msg))
 
-    from . import colleges
-    colleges.register(app, engine)
+    from . import colleges, schools
+    schools.register(app, engine, colleges.register(app, engine))
 
     return app
 
