@@ -1,18 +1,25 @@
 """Pages for partner colleges: /college/<slug> and /college/<slug>/<soc>.
 
 A college links to its own page. Its students pick a career and see everything the full plan holds for it, free
-until the date agreed. The pages stand apart from the public site: no payment, no prices, no advertising tags, no
-accounts and no email field. Every figure comes from the same engine and data as the rest of the site, and no
+until the date agreed. The pages stand apart from the public site: no payment, no prices, no advertising tags and no
+accounts. Every figure comes from the same engine and data as the rest of the site, and no
 language model is called.
 
 Colleges are listed in the JOBCAST_COLLEGES environment variable (JSON, never in this public repository):
-  {"<slug>": {"name": "...", "ends": "2027-06-30", "office": "Career Services", "color": "#1f3a5f",
-              "groups": [["Health", ["29-1141.00", ...]], ...]}}
-JOBCAST_COLLEGE_SAMPLE=1 adds /college/sample, a made-up college to show on calls.
+  {"<slug>": {"name": "...", "ends": "2027-06-30", "domains": ["students.college.edu", "college.edu"],      these are needed
+              "office": "Career Services", "color": "#1f3a5f", "groups": [["Health", ["29-1141.00", ...]], ...]}}
+JOBCAST_COLLEGE_SAMPLE=1 adds /college/sample, a made-up college to link to from flyers. It opens five careers in full.
+
+Signing in: a student types an email address that ends in one of the college's domains, and we email a code. The code is
+worked out from the address, the time and the site's secret, so no address or code is stored. Typing it sets a cookie
+that is the same for everyone at the college. It needs JOBCAST_SECRET and RESEND_API_KEY; without the first, no real
+college page exists.
 
 What is counted: a random number in a cookie limited to /college, the day, the college and the career looked at. It
 holds nothing about the person. Reports to a college are totals, and careers seen by fewer than five are grouped."""
 
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -26,6 +33,10 @@ from typing import Any, Dict, List, Optional
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{1,39}")
 COLOR = "#1f3a5f"
 COOKIE = "jb_cv"
+PASS = "jb_college"
+WINDOW = 1800                                       # a code works in the half hour it was made in and the next one
+LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"        # nothing that looks like something else; 32 letters, 8 of them in a code
+OPEN_MAIL = {"gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "icloud.com", "me.com", "aol.com", "proton.me", "protonmail.com"}
 MIN_GROUP = 5
 BOTS = ("bot", "spider", "crawl", "slurp", "bingpreview", "facebookexternalhit", "headless", "python-", "curl", "wget")
 
@@ -73,8 +84,12 @@ def _clean(slug: str, c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if not re.fullmatch(r"#[0-9a-f]{6}", color) or _contrast_with_white(color) < 4.5:
             color = COLOR                           # white text must stay readable on it
         groups = [[str(n), [str(s) for s in socs]] for n, socs in (c.get("groups") or GROUPS)]
+        domains = c.get("domains") or []
+        domains = sorted({str(d).strip().lower().lstrip("@") for d in domains}) if isinstance(domains, list) else []
+        if any(not re.fullmatch(r"([a-z0-9-]+\.)+[a-z]{2,}", d) or d in OPEN_MAIL for d in domains):
+            return None                             # one wrong domain could let anyone in
         return {"slug": slug, "name": str(c["name"]).strip()[:80], "office": str(c.get("office") or "Career Services").strip()[:60],
-                "ends": date.fromisoformat(c["ends"]), "color": color, "groups": groups, "sample": bool(c.get("sample")), "open": list(c["open"]) if c.get("sample") else None,
+                "ends": date.fromisoformat(c["ends"]), "color": color, "groups": groups, "sample": bool(c.get("sample")), "open": list(c["open"]) if c.get("sample") else None, "domains": domains,
                 "kind": "college", "base": f"/college/{slug}", "find": "/v1/suggest", "layout": "college_base.html", "advisor": "advisor"}
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
@@ -88,12 +103,13 @@ def load() -> Dict[str, Dict[str, Any]]:
         print("[colleges] JOBCAST_COLLEGES is not valid JSON; no college pages", file=sys.stderr, flush=True)
         raw = {}
     raw.pop("sample", None)
+    raw = {k: {**v, "sample": False} if isinstance(v, dict) else v for k, v in raw.items()}      # only the made-up college opens without signing in
     if os.environ.get("JOBCAST_COLLEGE_SAMPLE") == "1":
         raw["sample"] = SAMPLE
     out = {}
     for slug, c in raw.items():
         ok = _clean(slug, c)
-        if ok:
+        if ok and (ok["sample"] or (ok["domains"] and os.environ.get("JOBCAST_SECRET"))):
             out[slug] = ok
         else:
             print(f"[colleges] settings not usable for {str(slug)[:40]!r}; page left out", file=sys.stderr, flush=True)
@@ -231,6 +247,37 @@ def usage(slug: str, title=lambda soc: soc) -> Dict[str, Any]:
             "note": "A visitor is one browser. The same person on a phone and a computer counts twice."}
 
 
+# ---------------------------------------------------------------- signing in
+def address(c: Dict[str, Any], typed: Any) -> Optional[str]:
+    """The address in plain form if it belongs to the college, else None."""
+    m = re.fullmatch(r"([a-z0-9._%+'-]{1,64})@([a-z0-9.-]{4,120})", str(typed or "").strip().lower())
+    return m.group(0) if m and m.group(2) in c["domains"] else None
+
+
+def make_code(secret: str, slug: str, email: str, at: float) -> str:
+    d = hmac.new(secret.encode(), f"college-code|{slug}|{email}|{int(at // WINDOW)}".encode(), hashlib.sha256).digest()
+    return "".join(LETTERS[b % 32] for b in d[:8])
+
+
+def right_code(secret: str, slug: str, email: str, typed: Any, at: float) -> bool:
+    t = re.sub(r"[\s-]", "", str(typed or "")).upper()[:20].encode()
+    return any([hmac.compare_digest(t, make_code(secret, slug, email, at - back).encode()) for back in (0, WINDOW)])
+
+
+class Limit:
+    """Stops the form being used to fill someone's inbox or use up our mail. Held in memory, as a scramble of the address."""
+
+    def __init__(self, each=4, whole=400, span=3600):
+        self.each, self.whole, self.span, self.sent = each, whole, span, []
+
+    def ok(self, slug: str, key: str, now: float) -> bool:
+        self.sent = [s for s in self.sent if now - s[0] < self.span]
+        if sum(s[2] == key for s in self.sent) >= self.each or sum(s[1] == slug for s in self.sent) >= self.whole:
+            return False
+        self.sent.append((now, slug, key))
+        return True
+
+
 # ---------------------------------------------------------------- the pages
 def today() -> date:
     """The date in the western US, so the last day runs to its end in every mainland state."""
@@ -239,8 +286,19 @@ def today() -> date:
 
 def register(app, engine) -> Careers:
     from flask import abort, jsonify, make_response, redirect, render_template, request
-    colleges, careers = load(), Careers(engine)
+    from . import emailer
+    colleges, careers, limit = load(), Careers(engine), Limit()
     app.extensions["jb_colleges"] = colleges
+
+    def passed(c):
+        """The same for everyone at the college, so it cannot be matched to an address."""
+        return hmac.new(str(app.secret_key).encode(), f"college|{c['slug']}|{','.join(c['domains'])}".encode(), hashlib.sha256).hexdigest()[:32]
+
+    def allowed(c):
+        return c["sample"] or hmac.compare_digest(request.cookies.get(PASS, "").encode(), passed(c).encode())
+
+    def secure():
+        return request.is_secure or request.headers.get("X-Forwarded-Proto") == "https"
 
     def page(c, template, soc="", status=200, **ctx):
         over = today() > c["ends"]
@@ -249,12 +307,12 @@ def register(app, engine) -> Careers:
         resp.headers["Cache-Control"] = "private, no-store"
         resp.headers["Referrer-Policy"] = "same-origin"
         ua = request.headers.get("User-Agent", "").lower()
-        if not over and status == 200 and request.method == "GET" and ua and not any(b in ua for b in BOTS):
+        if not over and status == 200 and allowed(c) and request.method == "GET" and ua and not any(b in ua for b in BOTS):
             v = request.cookies.get(COOKIE, "")
             if not re.fullmatch(r"[0-9a-f]{32}", v):
                 v = secrets.token_hex(16)
                 left = max(1, (c["ends"] - today()).days + 1)
-                resp.set_cookie(COOKIE, v, max_age=86400 * left, path="/college", httponly=True, samesite="Lax", secure=request.is_secure or request.headers.get("X-Forwarded-Proto") == "https")
+                resp.set_cookie(COOKIE, v, max_age=86400 * left, path="/college", httponly=True, samesite="Lax", secure=secure())
             count(c["slug"], v, soc)
         return resp
 
@@ -264,6 +322,8 @@ def register(app, engine) -> Careers:
     @app.get("/college/<slug>")
     def college_home(slug):
         c = college(slug)
+        if not allowed(c):
+            return page(c, "college_signin.html", step="email")
         q = (request.args.get("q") or "").strip()[:80]
         found = None
         if q:
@@ -275,9 +335,39 @@ def register(app, engine) -> Careers:
         groups = [(n, [k for k in (careers.card(s) for s in socs) if k]) for n, socs in c["groups"]]
         return page(c, "college_home.html", groups=groups, q=q, found=found)
 
+    @app.post("/college/<slug>")
+    def college_enter(slug):
+        """First the address, then the code we emailed to it."""
+        c, now, secret = college(slug), time.time(), str(app.secret_key)
+        if c["sample"] or today() > c["ends"]:
+            return redirect(c["base"], 303)
+        email = address(c, request.form.get("email"))
+        if not email:
+            return page(c, "college_signin.html", status=400, step="email", wrong="address")
+        if "code" in request.form:
+            if not right_code(secret, slug, email, request.form["code"], now):
+                return page(c, "college_signin.html", status=403, step="code", email=email, wrong="code")
+            resp = redirect(c["base"], 303)
+            resp.headers["Cache-Control"] = "private, no-store"
+            resp.set_cookie(PASS, passed(c), max_age=86400 * min(180, (c["ends"] - today()).days + 1), path=c["base"], httponly=True, samesite="Lax", secure=secure())
+            return resp
+        if not limit.ok(slug, hmac.new(secret.encode(), email.encode(), hashlib.sha256).hexdigest(), now):
+            return page(c, "college_signin.html", status=429, step="code", email=email, wrong="often")
+        code = make_code(secret, slug, email, now)
+        sent = emailer.configured() and emailer.send(email, f"Your code for the {c['name']} career page", (
+            f"Your code is {code[:4]}-{code[4:]}\n\nType it on the {c['name']} page on JobBreak, where you asked for it. Please use it within 30 minutes.\n\n"
+            "If you did not ask for this code, you can ignore this email. We do not keep your address, and we will not write to you again unless you ask for another code.\n\n"
+            "JobBreak, getjobbreak.com\n"))[0]
+        if not sent:
+            print("[colleges] sign-in email not sent", file=sys.stderr, flush=True)
+            return page(c, "college_signin.html", status=502, step="email", wrong="send")
+        return page(c, "college_signin.html", step="code", email=email)
+
     @app.get("/college/<slug>/<soc>")
     def college_career(slug, soc):
         c = college(slug)
+        if not allowed(c):
+            return page(c, "college_signin.html", step="email")
         r = careers.career(soc) if re.fullmatch(r"\d\d-\d{4}\.\d\d", soc) else None
         if not r:
             return redirect(f"/college/{slug}")

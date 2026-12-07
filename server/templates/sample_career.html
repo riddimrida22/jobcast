@@ -18,7 +18,8 @@
     <li>A note and links from its counselors</li>
     <li>A sheet for counselors with all its careers side by side</li>
     <li>A school code, so it is only for its own students, families and staff</li>
-    <li>No ads or accounts, and nothing collected about students</li>{% else %}<li>No ads, prices or sign-up for students</li>
+    <li>No ads or accounts, and nothing collected about students</li>{% else %}<li>Sign-in with the college's own email addresses, so it is only for its students and staff</li>
+    <li>No ads, prices or accounts</li>
     <li>Totals of which careers students look at, and nothing about any one student</li>{% endif %}</ul>
     <p style="margin:12px 0 0">To ask about a page for your {{ place }}, please write to {{ support_email }}.</p></section>
   <section class="box"><h2>Open in this sample</h2>{% for k in opens %}<a class="card" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}</section>

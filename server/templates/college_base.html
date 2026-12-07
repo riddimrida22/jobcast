@@ -41,7 +41,7 @@
     {% if c.sample %}<p><b>Sample page.</b> {{ c.name }} is a made-up {{ 'high school' if c.kind == 'school' else 'college' }}.</p>{% endif %}
     {% block terms %}
     <p>JobBreak is an independent service and is not run by {{ c.name }}. This page is for students aged 18 and over. It is general information to discuss with an advisor, not a prediction about any one person.</p>
-    <p>We do not ask for your name or email. We count visits and the careers looked at, using a random number in a cookie, and share only totals with the college.
+    <p>{% if c.sample %}We do not ask for your name or email here.{% else %}We use your college email once, to send a code, and do not keep it.{% endif %} We count visits and the careers looked at, using a random number in a cookie, and share only totals with the college.
       <a href="/privacy?from=college" target="_blank" rel="noopener">Privacy</a> &nbsp; <a href="/terms?from=college" target="_blank" rel="noopener">Terms</a> &nbsp; <a href="/methodology?from=college" target="_blank" rel="noopener">How the levels are worked out</a></p>
     {% endblock %}
     <p>Includes information from the <a href="https://www.onetcenter.org/database.html" rel="noopener">O*NET 29.1 Database</a> by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the
