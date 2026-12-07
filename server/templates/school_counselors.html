@@ -11,7 +11,7 @@
 {% endblock %}
 {% block content %}
 <a class="noprint" href="{{ c.base }}">Back to the careers</a>
-<div class="t"><div><h1 style="margin-top:8px">For counselors</h1><p class="lead">{% if c.open %}The {{ c.open|length }} careers open in this sample, side by side. A school's own sheet lists all the careers it chose.{% else %}Every career on the {{ c.name }} page, side by side.{% endif %}</p></div>
+<div class="t"><div><h1 style="margin-top:8px">For counselors</h1><p class="lead">{% if c.open %}The {{ c.open|length }} careers open in this demo, side by side. In the full portal, this sheet lists all the careers the school chose. Careers in the last column open only in the full portal.{% else %}Every career on the {{ c.name }} page, side by side.{% endif %}</p></div>
   <button type="button" class="pr noprint" onclick="window.print()">Print this page</button></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Careers side by side"><table>
   <thead><tr><th scope="col">Career</th><th scope="col">Level</th><th scope="col">Large change likely</th><th scope="col">Schooling to start</th>{% if c.area %}<th scope="col" class="n">Median pay,<br>{{ c.area_name }}</th>{% endif %}<th scope="col" class="n">Median pay,<br>US</th><th scope="col" class="n">US jobs,<br>2025 to 2035</th><th scope="col">Safer careers with similar skills</th></tr></thead>
@@ -29,6 +29,6 @@
   <li><b>Start with the tasks.</b> Each career page lists the main tasks and how much of each AI could do. That is often easier to talk about than a number.</li>
   <li><b>Look at the schooling early.</b> Some safer careers need a degree. Students who hear that in ninth or tenth grade still have time to take the classes they need.</li>
   <li><b>A career can be exposed and still be growing.</b> Compare the level with the job outlook. The work may change more than the number of jobs.</li>
-  <li><b>Any career can be looked up.</b> The search box covers more than 1,000, not only the ones listed here.</li>
+  <li><b>Any career can be looked up{{ ' in the full portal' if c.open }}.</b> The search box covers more than 1,000, not only the ones listed here.</li>
 </ul>
 {% endblock %}

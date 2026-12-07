@@ -10,14 +10,17 @@
     .groups { display:grid; grid-template-columns:repeat({{ [groups|length, 5]|min }}, minmax(0,1fr)); gap:14px; }
     .groups summary { list-style:none; font-weight:700; font-size:15.5px; margin-bottom:8px; } .groups summary::-webkit-details-marker { display:none; }
     .card { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:58px; padding:8px 11px; margin-bottom:8px; border:1px solid var(--line); border-radius:9px; text-decoration:none; color:var(--ink); font-size:15.5px; line-height:1.28; }
-    .card.full { border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand); font-weight:600; }
     .card:hover { border-color:var(--brand); background:var(--soft); }
+    {% if c.open %}.card .tag { display:block; margin-top:2px; } .card.full, .card.full:hover { border-color:var(--brand); background:var(--brand); color:#fff; font-weight:700; } .card.full .tag { color:#fff; } .card.full:hover { text-decoration:underline; }
+    .card.later { background:var(--soft); border-style:dashed; border-color:#a9b6c5; color:var(--muted); } .now { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:14px; margin-bottom:20px; } .now .card { margin:0; min-height:76px; }
+    .sub { margin:-6px 0 12px; } .opts .tag { float:right; margin:3px 0 0 10px; } .opts .tag.on { color:var(--high); } @media (max-width:900px) { .now { grid-template-columns:1fr; gap:8px; } .now .card { min-height:58px; } .opts .tag { float:none; display:block; margin:0; } }{% endif %}
     .hits { max-width:760px; margin-bottom:24px; }
     .key { margin:10px 0 0; } .key .lv { height:22px; font-size:13px; min-width:0; }
     @media (max-width:900px) { .groups { grid-template-columns:1fr; gap:8px; } .groups details { border:1px solid var(--line); border-radius:9px; }
       .groups summary { margin:0; padding:13px 14px; cursor:pointer; display:flex; justify-content:space-between; font-size:16.5px; } .groups summary::after { content:"+"; font-size:20px; line-height:1; color:var(--muted); } .groups details[open] summary::after { content:"-"; }
       .groups .in { padding:0 10px 4px; } .find { margin:14px 0 18px; } .find button { padding:12px 16px; } }
 {% endblock %}
+{% macro card(k) %}{% set on = c.open and k.soc in c.open %}<a class="card{{ (' full' if on else ' later') if c.open }}" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}{% if c.open %}<span class="tag">{{ 'Open in this demo' if on else 'Full portal only' }}</span>{% endif %}</span><span class="lv t-{{ k.tone }}"><span class="vh">Level </span>{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endmacro %}
 {% block content %}
 {% block intro %}<h1>Will AI change the career you are studying for?</h1>
 <p class="lead">Pick a career to see how exposed it is, which tasks are likely to change, and where the same skills could take you. Free for {{ c.name }} students.</p>{% endblock %}
@@ -29,15 +32,18 @@
 </form>
 {% if found is not none %}
 <div class="hits" role="status">
-  {% if found %}<h2>Careers that match "{{ q }}"</h2>{% for k in found %}<a class="card" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}
+  {% if found %}<h2>Careers that match "{{ q }}"</h2>{% for k in found %}{{ card(k) }}{% endfor %}
   {% else %}<h2>No career matches "{{ q }}"</h2><p class="small">Please try a shorter or more common name, or pick one below.</p>{% endif %}
 </div>
 {% endif %}
-<h2>Or start with one of these</h2>
-{% if c.open %}<p class="small" style="margin:-4px 0 12px">In this sample, the {{ c.open|length }} outlined careers open in full. {{ 'A school' if c.kind == 'school' else 'A college' }}'s own page opens more than 1,000.</p>{% endif %}
+{% if c.open %}<h2>Open in this demo: try these {{ c.open|length }}</h2>
+<div class="now">{% for name, cards in groups %}{% for k in cards if k.soc in c.open %}{{ card(k) }}{% endfor %}{% endfor %}</div>
+<h2>Only in the full portal</h2>
+<p class="small sub">These open on {{ 'a school' if c.kind == 'school' else 'a college' }}'s own portal, which has more than 1,000 careers. Here you see only the level.</p>
+{% else %}<h2>Or start with one of these</h2>{% endif %}
 <div class="groups">
   {% for name, cards in groups %}<details open><summary>{{ name }}</summary><div class="in">
-    {% for k in cards %}<a class="card{{ ' full' if c.open and k.soc in c.open }}" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}"><span class="vh">Level </span>{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>
+    {% for k in cards if not c.open or k.soc not in c.open %}{{ card(k) }}
     {% endfor %}</div></details>{% endfor %}
 </div>
 <p class="small key">Levels run from 1 (most exposed to AI and automation) to 10 (safest). They compare one career with all others. They are not the chance of losing a job.</p>
@@ -59,6 +65,7 @@
         if (mine !== turn) return;
         items = d.suggestions || []; ul.textContent = ''; at = -1;
         items.forEach(function (s, i) { var li = document.createElement('li'); li.id = 'o' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); li.textContent = s.title;
+          {% if c.open %}var on = {{ c.open|tojson }}.indexOf(s.soc) >= 0, g = document.createElement('span'); g.className = on ? 'tag on' : 'tag'; g.textContent = on ? 'Open in this demo' : 'Full portal only'; li.append(' ', g);{% endif %}
           li.addEventListener('mousedown', function (e) { e.preventDefault(); go(i); }); ul.appendChild(li); });
         ul.hidden = !items.length; q.setAttribute('aria-expanded', items.length ? 'true' : 'false');
       }).catch(close);
