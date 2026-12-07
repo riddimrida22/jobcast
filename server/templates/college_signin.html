@@ -1,0 +1,29 @@
+{% extends c.layout %}
+{% block title %}Sign in{% endblock %}
+{% block css %}
+    .code { display:flex; gap:10px; max-width:560px; margin:18px 0 10px; align-items:flex-end; } .code div { flex:1; } .code label { display:block; font-weight:600; margin-bottom:5px; }
+    .code input { width:100%; font:inherit; font-size:19px; padding:10px 14px; border:2px solid #7d8da0; border-radius:9px; color:var(--ink); min-height:50px; } .code button { font:inherit; font-weight:700; font-size:17px; padding:12px 22px; border:0; border-radius:9px; color:#fff; background:var(--brand); cursor:pointer; min-height:50px; white-space:nowrap; }
+    @media (max-width:560px) { .code { flex-direction:column; align-items:stretch; } }
+    .bad { color:var(--low); font-weight:600; margin:14px 0 0; } .again { font:inherit; color:#1b5186; background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; }
+{% endblock %}
+{% block content %}
+<h1>Will AI change the career you are studying for?</h1>
+<p class="lead">This page is for {{ c.name }} students and staff.</p>
+{% if wrong %}<p class="bad" role="alert">{{ {'address': 'Please use your ' ~ c.name ~ ' email address.', 'code': 'That code did not work. Please check it, or ask for a new one.',
+  'often': 'We have already sent several codes. Please check your inbox and junk folder, or try again in an hour.', 'send': 'We could not send the email just now. Please try again in a few minutes.'}[wrong] }}</p>{% endif %}
+{% if step == 'email' %}
+<form class="code" method="post" action="{{ c.base }}">
+  <div><label for="email">Your college email</label><input id="email" name="email" type="email" maxlength="180" required autocomplete="email" autofocus aria-describedby="hint"></div>
+  <button type="submit">Email me a code</button>
+</form>
+<p class="small" id="hint">It ends in {% for d in c.domains %}@{{ d }}{{ ' or ' if loop.revindex == 2 else ', ' if not loop.last }}{% endfor %}. We use it once, to send the code. We do not keep it.</p>
+{% else %}
+<p style="margin:16px 0 0">{{ 'A code goes to' if wrong else 'We sent a code to' }} <b>{{ email }}</b>. It can take a minute. Please check your junk folder too.</p>
+<form class="code" method="post" action="{{ c.base }}" autocomplete="off">
+  <input type="hidden" name="email" value="{{ email }}">
+  <div><label for="code">Code from the email</label><input id="code" name="code" type="text" maxlength="20" required autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" autofocus></div>
+  <button type="submit">Open</button>
+</form>
+<form method="post" action="{{ c.base }}" class="small"><input type="hidden" name="email" value="{{ email }}"><button class="again" type="submit">Send a new code</button> &nbsp; <a href="{{ c.base }}">Use another address</a></form>
+{% endif %}
+{% endblock %}
