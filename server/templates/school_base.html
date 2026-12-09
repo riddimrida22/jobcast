@@ -2,5 +2,5 @@
 {% block logo %}{% if c.logo %}<img src="{{ c.logo }}" alt="" style="height:44px;width:auto;max-width:120px;object-fit:contain;background:#fff;border-radius:6px;padding:3px">{% endif %}{% endblock %}
 {% block terms %}
     <p>This page shows no ads and does not ask who you are. <a href="{{ c.base }}/about">About this page and your privacy</a> &nbsp; <a href="{{ c.base }}/counselors">For counselors</a></p>
-    <p>JobBreak is an independent service and is not run by {{ c.name }}. This is general information to talk over with a counselor and your family, not a prediction about any one person.</p>
+    <p>JobBreak{% if brand_was %} (formerly {{ brand_was }}){% endif %} is an independent service and is not run by {{ c.name }}. This is general information to talk over with a counselor and your family, not a prediction about any one person.</p>
 {% endblock %}

@@ -75,6 +75,7 @@ from riskcore import Profile, load_default_engine  # noqa: E402
 # Plan B, 4 Dec 2026: the visitor's own score is free again; the plan stays paid.
 SCORE_FREE = True
 from . import resume as resume_parser  # noqa: E402
+from . import brand  # noqa: E402
 
 VERSION = "0.1.0-dev"
 
@@ -314,7 +315,24 @@ def create_app() -> Flask:
                 # Consumer-facing name for the 0-100 rating. One place to change it.
                 "rating_label": "Job Extinction Risk",
                 # Support inbox shown on the help page and used by the contact form.
-                "support_email": os.environ.get("JOBCAST_SUPPORT_EMAIL", "support@jobbreak.ai")}
+                "support_email": os.environ.get("JOBCAST_SUPPORT_EMAIL", "support@jobbreak.ai"),
+                # The public name (server/brand.py). Pages still say JobBreak in their text; the
+                # _brand_pages hook below writes the current name over it on the way out.
+                "brand": brand.name(), "brand_head": brand.current()["head"],
+                "brand_tail": brand.current()["tail"], "brand_icon": brand.current()["icon"],
+                "brand_mark": brand.current()["mark"], "brand_student_mark": brand.current()["student_mark"],
+                "brand_was": brand.KEEP_OLD if brand.current()["was"] else ""}
+
+    @app.after_request
+    def _brand_pages(resp):
+        """Show the current name on every page (no change while the name is JobBreak)."""
+        if resp.mimetype == "text/html" and not resp.direct_passthrough and (
+                brand.current()["was"]):
+            body = resp.get_data(as_text=True)
+            new = brand.apply(body)
+            if new is not body:
+                resp.set_data(new)
+        return resp
 
     @app.after_request
     def _track(resp):
@@ -1273,13 +1291,13 @@ def create_app() -> Flask:
                     f"See it again, and how it was worked out: {link}\n\n"
                     + "".join(p + "\n\n" for p in pitch) +
                     f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
-                    "JobBreak, getjobbreak.com\n")
+                    "JobBreak, " + brand.site() + "\n")
             html = (f'<p><b>{title}</b>: AI Resilience Level <b>{lvl} of 10</b> (10 = safe, 1 = extinct).</p>'
                     f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
                     f'padding:12px 20px;border-radius:10px;text-decoration:none">See my result &rsaquo;</a></p>'
                     + "".join(f"<p>{p}</p>" for p in pitch) +
                     '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
-                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, getjobbreak.com</p>')
+                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, ' + brand.site() + '</p>')
         else:
             link = f"{base}/jobs/{soc}?pay=1&utm_source=email&utm_medium=paylink"
             subject = f"Your JobBreak link: {title}"
@@ -1289,7 +1307,7 @@ def create_app() -> Flask:
                     "the timeline and a safer move you already have skills for.\n\n"
                     f"{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.\n\n"
                     f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
-                    "JobBreak, getjobbreak.com\n")
+                    "JobBreak, " + brand.site() + "\n")
             html = ('<p>Here is the link you asked for. Open it in Safari or Chrome, where Apple Pay and Google Pay work.</p>'
                     f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
                     f'padding:12px 20px;border-radius:10px;text-decoration:none">See my level for {title} &rsaquo;</a></p>'
@@ -1297,7 +1315,7 @@ def create_app() -> Flask:
                     'safer move you already have skills for.</p>'
                     f'<p>{price}. No subscription. Not useful? Full refund within 14 days, no questions asked.</p>'
                     '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
-                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, getjobbreak.com</p>')
+                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, ' + brand.site() + '</p>')
         ok, info = emailer.send(email, subject, text, html)
         if not ok:
             print(f"[paylink] send failed: {info}", file=sys.stderr, flush=True)
@@ -1381,11 +1399,11 @@ def create_app() -> Flask:
     def manifest():
         from flask import Response
         data = {
-            "name": "JobBreak", "short_name": "JobBreak",
+            "name": brand.name(), "short_name": brand.name(),
             "description": "A clear, sourced read on whether AI or robots are likely to take your job, and when.",
             "start_url": "/", "scope": "/", "display": "standalone",
             "background_color": "#0b1a2e", "theme_color": "#112741",
-            "icons": [{"src": "/static/icon.svg", "sizes": "any",
+            "icons": [{"src": brand.current()["icon"], "sizes": "any",
                        "type": "image/svg+xml", "purpose": "any maskable"}],
         }
         return Response(json.dumps(data), mimetype="application/manifest+json")
@@ -1682,7 +1700,7 @@ def create_app() -> Flask:
                                     "Five friends you referred have bought JobBreak - thank you.\n\n"
                                     "Your reward: we are refunding what you paid, and here is a code\n"
                                     "for a FREE YEAR of JobBreak Monitor: " + code + "\n\n"
-                                    "Enter it at checkout: https://getjobbreak.com\n")
+                                    "Enter it at checkout: " + brand.url() + "\n")
                 except Exception as e:
                     print(f"[referral] credit/reward failed: {e}", file=sys.stderr, flush=True)
         return jsonify({"received": True})

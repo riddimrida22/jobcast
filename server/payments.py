@@ -19,6 +19,7 @@ from pathlib import Path
 # Persist on the mounted disk in production (auto-detected), so subscriber records
 # survive deploys; falls back to the repo data dir for local dev.
 from .datadir import data_dir as _data_dir
+from . import brand
 SUBS_FILE = _data_dir() / "subscriptions.jsonl"
 
 TIER_RANK = {"free": 0, "tier1": 1, "tier2": 2, "tier3": 3}
@@ -151,7 +152,7 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
     price_data = {
         "currency": cur,
         "unit_amount": cents,
-        "product_data": {"name": "JobBreak full plan" if onetime else "JobBreak Monitor",
+        "product_data": {"name": brand.apply("JobBreak full plan" if onetime else "JobBreak Monitor"),
                          # Said on Stripe's own pay box, right under the price, so nobody wonders
                          # whether a $0.99 tap signs them up for something that renews (BB, 29 Nov).
                          "description": ("One-time payment. No subscription, nothing renews." if onetime else
@@ -228,7 +229,7 @@ def create_promo_code(percent, code=None, max_redemptions=1, name=None, duration
     Returns (code, None) or (None, error)."""
     try:
         stripe = _client()
-        coupon_kwargs = {"percent_off": percent, "duration": duration, "name": name or "JobBreak"}
+        coupon_kwargs = {"percent_off": percent, "duration": duration, "name": brand.apply(name or "JobBreak")}
         if duration == "repeating" and duration_in_months:
             coupon_kwargs["duration_in_months"] = duration_in_months
         coupon = stripe.Coupon.create(**coupon_kwargs)

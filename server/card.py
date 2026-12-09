@@ -7,6 +7,8 @@ import io
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+from . import brand
+
 _FONTS = Path(__file__).resolve().parent / "static" / "fonts"
 
 NAVY = (11, 26, 46)
@@ -95,7 +97,7 @@ def render_card(title, level, band_label):
     # timeline band + footer
     if band_label:
         d.text((pad, bar_y + 44), band_label, font=_font(True, 38), fill=WHITE)
-    d.text((pad, H - 68), "See your job's timeline at JobBreak", font=_font(False, 34), fill=ORANGE)
+    d.text((pad, H - 68), brand.apply("See your job's timeline at JobBreak"), font=_font(False, 34), fill=ORANGE)
 
     buf = io.BytesIO()
     img.save(buf, "PNG")
