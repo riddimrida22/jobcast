@@ -174,6 +174,12 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
                       **({"soc": soc} if soc else {}),
                       **({"ref": ref} if ref else {})},
         )
+        suffix = brand.statement_suffix() if onetime else ""
+        if suffix:
+            # The card statement reads "<account name>* <suffix>", so a buyer who knows the site
+            # by its old name still recognises the charge. One-time payments only: Stripe does not
+            # take this on a subscription session.
+            kwargs["payment_intent_data"] = {"statement_descriptor_suffix": suffix}
         if ui_mode == "embedded":
             # Mounted on our own page; one return_url, no success/cancel redirect pair.
             kwargs["ui_mode"] = "embedded"
@@ -204,7 +210,9 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
             # Never lose a sale over an optional setting: drop whichever one Stripe objected to.
             print(f"[payments] checkout create failed, retrying without an extra: {type(e).__name__}: {e}",
                   file=sys.stderr, flush=True)
-            if "adaptive_pricing" in str(e):
+            if "statement_descriptor" in str(e) or "payment_intent_data" in str(e):
+                kwargs.pop("payment_intent_data", None)
+            elif "adaptive_pricing" in str(e):
                 kwargs.pop("adaptive_pricing", None)
             else:
                 drop_text()
@@ -214,6 +222,7 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
                 print(f"[payments] checkout create failed again, retrying plain: {type(e2).__name__}: {e2}",
                       file=sys.stderr, flush=True)
                 kwargs.pop("adaptive_pricing", None)
+                kwargs.pop("payment_intent_data", None)
                 drop_text()
                 session = stripe.checkout.Session.create(**kwargs)
         return session, None
