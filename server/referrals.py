@@ -74,13 +74,16 @@ def share_url(code: str) -> str:
     """One-tap shareable deep link. Opening it first-touch-tags the referrer (see the ?c= handler
     in the app); once the coupon is wired it also auto-applies the launch discount. The url rides
     WITH the code, so a shared link always carries the name and the destination."""
-    return SHARE_BASE + "/?c=" + code if valid_code(code) else SHARE_BASE
+    from . import brand
+    base = brand.url() if brand.current()["was"] else SHARE_BASE
+    return base + "/?c=" + code if valid_code(code) else base
 
 
 def share_text(code: str) -> str:
     """What a Copy/Share button copies: name + url + code + offer together, NEVER a bare code,
     so the code can't travel without advertising the app."""
-    return "JobBreak - find out the year AI comes for your job. " + share_url(code) + " (40% off)"
+    from . import brand
+    return brand.apply("JobBreak - find out the year AI comes for your job. ") + share_url(code) + " (40% off)"
 
 
 def code_for_email(email: str) -> Optional[str]:

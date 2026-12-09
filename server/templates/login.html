@@ -50,7 +50,7 @@
 </head>
 <body>
   <form class="login-card" method="post" action="/login" autocomplete="on">
-    <div class="brand">Job<span class="brk">Break</span></div>
+    <div class="brand">{{ brand_head }}<span class="brk">{{ brand_tail }}</span></div>
     <p class="tagline">Private preview. Please sign in to continue.</p>
     {% if error %}<div class="err">{{ error }}</div>{% endif %}
     <input type="hidden" name="next" value="{{ next }}">

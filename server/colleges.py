@@ -30,6 +30,8 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
+from . import brand
+
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{1,39}")
 COLOR = "#1f3a5f"
 COOKIE = "jb_cv"
@@ -357,7 +359,7 @@ def register(app, engine) -> Careers:
         sent = emailer.configured() and emailer.send(email, f"Your code for the {c['name']} career page", (
             f"Your code is {code[:4]}-{code[4:]}\n\nType it on the {c['name']} page on JobBreak, where you asked for it. Please use it within 30 minutes.\n\n"
             "If you did not ask for this code, you can ignore this email. We do not keep your address, and we will not write to you again unless you ask for another code.\n\n"
-            "JobBreak, getjobbreak.com\n"))[0]
+            "JobBreak, " + brand.site() + "\n"))[0]
         if not sent:
             print("[colleges] sign-in email not sent", file=sys.stderr, flush=True)
             return page(c, "college_signin.html", status=502, step="email", wrong="send")

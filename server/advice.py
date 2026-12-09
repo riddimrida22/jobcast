@@ -17,6 +17,8 @@ import sys
 import json
 from typing import Dict, Any, List, Optional
 
+from . import brand
+
 TIER_N = {"free": 1, "tier1": 1, "tier2": 4, "tier3": 5}
 
 # AI-written advice is reserved for paid tiers; free gets the deterministic strategies.
@@ -195,7 +197,7 @@ def generate_plan(assessment: Dict[str, Any], profile: Dict[str, Any],
     def call(use_search: bool):
         kwargs = dict(
             model=model, max_tokens=min(6000, 1100 + 550 * n),
-            system=(RESEARCH_SYSTEM if use_search else SYSTEM).format(n=n),
+            system=brand.apply((RESEARCH_SYSTEM if use_search else SYSTEM).format(n=n)),
             messages=[{"role": "user", "content": content}],
         )
         if use_search:

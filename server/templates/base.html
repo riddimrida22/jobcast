@@ -50,8 +50,8 @@
   {% block og_media %}<meta name="twitter:card" content="summary">{% endblock %}
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#112741">
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/static/icon.svg">
+  <link rel="icon" href="{{ brand_icon }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ brand_icon }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="JobBreak">
@@ -93,6 +93,18 @@
     /* "Break" hinges at the bottom-left (bottom of Job's b) and swings from aligned down to 90 and back. */
     .brand .brk { display:inline-block; transform-origin:left bottom; color:var(--accent);
                   animation:swing 3s ease-in-out infinite; }
+    /* The swing is the JobBreak "break"; any other name stands still. */
+    .brand.steady .brk { animation:none; transform:none; }
+    .brand-mark { width:36px; height:36px; border-radius:9px; vertical-align:-7px; margin-right:9px; }
+    /* The floating Home button sits top-left. Where the page is wide enough to reach it, start the
+       emblem and name to its right (116px clears the button, less the header's own padding). */
+    @media (min-width:561px) {
+      .brand.steady { margin-left:max(0px, calc(116px - (100vw - min(820px, 100vw)) / 2)); }
+      .wide .brand.steady { margin-left:max(0px, calc(116px - (100vw - min(1260px, 100vw)) / 2)); }
+      .nofab .brand.steady { margin-left:0 !important; }
+    }
+    @media (min-width:1000px) { .resultpage .brand.steady { margin-left:max(0px, calc(116px - (100vw - min(1240px, 95vw)) / 2)); } }
+    @media (min-width:1500px) { .resultpage .brand.steady { margin-left:max(0px, calc(116px - (100vw - min(1820px, 98vw)) / 2)); } }
     @keyframes swing { 0%,8%,100% { transform:rotate(0deg); } 54% { transform:rotate(90deg); } }
     /* on phones the full 90deg swing dangles into the wrapped nav row; use a gentle dangle */
     @keyframes swingSmall { 0%,8%,100% { transform:rotate(0deg); } 54% { transform:rotate(20deg); } }
@@ -1455,7 +1467,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
     <span>Home</span>
   </a>
-  <script>if(location.pathname==='/'){var _hf=document.getElementById('home-fab');if(_hf)_hf.style.display='none';}</script>
+  <script>if(location.pathname==='/'){var _hf=document.getElementById('home-fab');if(_hf)_hf.style.display='none';document.body.classList.add('nofab');}</script>
   {% if not licensed %}
   <div class="dev-banner">Development data. Illustrative values, not published figures. Not for public use.</div>
   {% elif noindex %}
@@ -1470,7 +1482,7 @@
     }
   </style>
   <header class="site"><div class="wrap">
-    <a class="brand" href="/" aria-label="JobBreak home">Job<span class="brk">Break</span></a>
+    <a class="brand{{ ' steady' if brand_was }}" href="/" aria-label="JobBreak home">{% if brand_mark %}<img class="brand-mark" src="{{ brand_mark }}" alt="" width="36" height="36">{% endif %}{{ brand_head }}<span class="brk">{{ brand_tail }}</span></a>
     <nav>
       <a href="/" class="nav-home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path
@@ -1660,7 +1672,7 @@
     <style>.src-foot { font-size:11.5px; line-height:1.6; margin:0 0 10px; opacity:.9; } .src-foot a { color:inherit; }</style>
     <footer>
       <div class="src-foot" id="sources"><b>Sources:</b> {% for n, u in site_sources %}<a href="{{ u }}" rel="noopener" target="_blank">{{ n }}</a>{{ ' &middot; ' | safe if not loop.last }}{% endfor %}. <a href="/how">How we do it &#8250;</a></div>
-      JobBreak {{ version }}. Results are probability ranges, not verdicts.
+      JobBreak {{ version }}.{% if brand_was %} Formerly {{ brand_was }}.{% endif %} Results are probability ranges, not verdicts.
       Method and every source on the <a href="/how">How we do it</a> and <a href="/methodology">technical</a> pages.<br>
       <a href="/help">Help</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; Informational career guidance only &mdash; not a job offer, recruitment, placement, or a guarantee of employment or results. Estimates only, not career, financial, legal, or professional advice. May be inaccurate; do not rely on it as the sole basis for a decision.
     </footer>
@@ -1689,7 +1701,7 @@
 
   <!-- Add-to-home-screen (install JobBreak as an app). Mobile only; dismissible. -->
   <div id="a2hs" class="a2hs" hidden role="dialog" aria-label="Add JobBreak to your phone">
-    <img src="/static/icon.svg" alt="" class="a2hs-ic" width="34" height="34">
+    <img src="{{ brand_icon }}" alt="" class="a2hs-ic" width="34" height="34">
     <div class="a2hs-txt"><b>Add JobBreak to your phone</b><span id="a2hs-sub">Get it as an app, one tap from your home screen.</span></div>
     <button type="button" class="a2hs-add" id="a2hs-add">Add</button>
     <button type="button" class="a2hs-x" id="a2hs-x" aria-label="Dismiss">&times;</button>

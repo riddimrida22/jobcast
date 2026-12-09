@@ -1,0 +1,83 @@
+"""The public name of the site, kept in one place.
+
+The site was built as JobBreak and that name is written through the pages, the emails and the
+translations. The new name, WeReinAI (BB, 9 Dec 2026), is switched on here instead of by editing
+every one of those places, so it can be built, looked at and turned on or off without a second
+code change:
+
+  - JOBCAST_BRAND=wereinai (or jobbreak) on the host forces one name everywhere.
+  - Otherwise a visit to a name's own address (wereinai.com) shows that name, so the new site can
+    be seen at its own address while the old one still runs.
+  - Otherwise the main address (JOBCAST_PRIMARY_HOST) decides, and with nothing set it is JobBreak.
+
+An address that is being retired (JOBCAST_MOVE_FROM_HOSTS) never decides the name: payment
+webhooks still arrive there after a move, and the emails they send must carry the current name.
+"""
+import os
+
+OLD_NAME = "JobBreak"
+# Stands for the old name in a page that must still show it ("formerly JobBreak"); put back by apply().
+KEEP_OLD = "[[former-name]]"
+
+BRANDS = {
+    "jobbreak": {"key": "jobbreak", "name": "JobBreak", "head": "Job", "tail": "Break",
+                 "host": "getjobbreak.com", "icon": "/static/icon.svg", "mark": "", "student_mark": "", "was": ""},
+    "wereinai": {"key": "wereinai", "name": "WeReinAI", "head": "WeRein", "tail": "AI",
+                 "host": "wereinai.com", "icon": "/static/icon-wereinai.svg",
+                 # The emblem shown beside the name; on school and college pages the rider wears a cap
+                 # and gown (BB, 9 Dec 2026). Both are placeholders until the illustrator's final art.
+                 "mark": "/static/icon-wereinai.svg", "student_mark": "/static/icon-wereinai-grad.svg",
+                 "was": OLD_NAME},
+}
+DEFAULT = BRANDS["jobbreak"]
+
+
+def by_host(host):
+    host = (host or "").split(":")[0].strip().lower()
+    if host.startswith("www."):
+        host = host[4:]
+    for b in BRANDS.values():
+        if host and host == b["host"]:
+            return b
+    return None
+
+
+def current():
+    forced = BRANDS.get((os.environ.get("JOBCAST_BRAND") or "").strip().lower())
+    if forced:
+        return forced
+    try:
+        from flask import has_request_context, request
+        if has_request_context():
+            host = (request.host or "").split(":")[0].lower()
+            retired = {h.strip().lower() for h in (os.environ.get("JOBCAST_MOVE_FROM_HOSTS") or "").split(",")}
+            if host not in retired:
+                here = by_host(host)
+                if here:
+                    return here
+    except Exception:   # outside Flask (a script, a scheduled job): fall through to the main address
+        pass
+    return by_host(os.environ.get("JOBCAST_PRIMARY_HOST")) or DEFAULT
+
+
+def name():
+    return current()["name"]
+
+
+def site():
+    """The address to print in emails and share links, without https://."""
+    return (os.environ.get("JOBCAST_PRIMARY_HOST") or "").strip().lower() or current()["host"]
+
+
+def url():
+    return "https://" + site()
+
+
+def apply(text):
+    """Write the current name wherever the text says JobBreak."""
+    if not text or not isinstance(text, str):
+        return text
+    n = name()
+    if n != OLD_NAME and OLD_NAME in text:
+        text = text.replace(OLD_NAME, n)
+    return text.replace(KEEP_OLD, OLD_NAME) if KEEP_OLD in text else text

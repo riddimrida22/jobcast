@@ -113,7 +113,7 @@
   {# SCREEN 2 of the locked funnel (docs/FUNNEL-SPEC.md, BB 29 Nov 2026): NO SCROLLING. Only: More info
      (top right), the slideshow (layoff news, then the JobBreak method slide), the question and type
      box, and a few job sections that open their jobs in the same space. Nothing else goes here. #}
-  <div class="s2-top"><span class="s2-brand">Job<b>Break</b></span><a class="s2-more" href="/how" id="s2-more">More info &#8250;</a></div>
+  <div class="s2-top"><span class="s2-brand">{{ brand_head }}<b>{{ brand_tail }}</b></span><a class="s2-more" href="/how" id="s2-more">More info &#8250;</a></div>
   {% from "_findings.html" import findings_flash %}{{ findings_flash('ff-lp') }}
   <div class="gate-q">{{ t('gate.q', 'Will <span class="hot">AI or robots</span> replace your job?') }}</div>
   <div class="lp-search">

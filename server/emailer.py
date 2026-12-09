@@ -22,7 +22,9 @@ def configured() -> bool:
 
 
 def sender() -> str:
-    return os.environ.get("JOBCAST_EMAIL_FROM") or _DEFAULT_FROM
+    from . import brand
+    # Only the display name follows the site name; the sending address stays the verified one.
+    return brand.apply(os.environ.get("JOBCAST_EMAIL_FROM") or _DEFAULT_FROM)
 
 
 def send(to: str, subject: str, text: str, html: str = "", reply_to: str = "") -> Tuple[bool, str]:
@@ -34,6 +36,8 @@ def send(to: str, subject: str, text: str, html: str = "", reply_to: str = "") -
     to = (to or "").strip()
     if not to:
         return False, "no_recipient"
+    from . import brand
+    subject, text, html = brand.apply(subject), brand.apply(text), brand.apply(html)
     key = os.environ.get("RESEND_API_KEY")
     if not key:
         print(f"[emailer] DRY RUN -> {to} | {subject}", file=sys.stderr, flush=True)
