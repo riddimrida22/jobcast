@@ -168,7 +168,9 @@ def create_checkout_session(tier, period, success_url, cancel_url, email=None, r
             customer_email=email or None,
             # soc ties a ONE-TIME purchase to the specific job it unlocks (per-job access, so a
             # new job is a new payment). Subscriptions carry it too but grant open access regardless.
-            metadata={"tier": tier, "period": period, **({"intro": "1"} if intro else {}),
+            # site: which name the buyer bought under, so the email after payment carries it.
+            metadata={"tier": tier, "period": period, "site": brand.current()["key"],
+                      **({"intro": "1"} if intro else {}),
                       **({"soc": soc} if soc else {}),
                       **({"ref": ref} if ref else {})},
         )
@@ -388,6 +390,29 @@ def record_grant(session_id, tier, soc=None, period=None):
             rec["period"] = period
         with open(GRANTS_FILE, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")
+    except Exception:
+        pass
+
+
+# --- The email a buyer gets after paying: sent once per checkout session -----------------
+BUYER_MAIL_FILE = _data_dir() / "buyer-emails.jsonl"
+
+
+def buyer_mail_sent(session_id):
+    if not session_id or not BUYER_MAIL_FILE.exists():
+        return False
+    try:
+        with open(BUYER_MAIL_FILE, encoding="utf-8") as fh:
+            return any(json.loads(line).get("sid") == session_id for line in fh if line.strip())
+    except Exception:
+        return False
+
+
+def mark_buyer_mail(session_id):
+    try:
+        BUYER_MAIL_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with open(BUYER_MAIL_FILE, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"sid": session_id, "ts": int(time.time())}) + "\n")
     except Exception:
         pass
 

@@ -146,3 +146,75 @@ def test_share_tag_is_https_and_support_address_can_differ_by_name(monkeypatch):
     assert "help@wereinai.com" in c.get("/about", base_url="https://wereinai.com").get_data(as_text=True)
     old = c.get("/about", base_url="https://getjobbreak.com").get_data(as_text=True)
     assert "support@jobbreak.ai" in old and "wereinai" not in old.lower()
+
+
+def test_buyer_gets_one_email_under_the_name_they_bought_on(monkeypatch, tmp_path):
+    """After payment the site emails the plan link and the receipt, once. The webhook arrives at the
+    main address, so the name comes from the sale itself, not from where the webhook landed."""
+    from server import payments as pay
+    monkeypatch.delenv("JOBCAST_BRAND", raising=False)
+    monkeypatch.setenv("JOBCAST_PRIMARY_HOST", "getjobbreak.com")
+    monkeypatch.setenv("JOBCAST_MOVE_FROM_HOSTS", "jobbreak.ai,www.jobbreak.ai")
+    monkeypatch.setattr(referrals, "_db_path", lambda: tmp_path / "r.db")
+    for name in ("GRANTS_FILE", "SUBS_FILE", "BUYER_MAIL_FILE"):
+        monkeypatch.setattr(pay, name, tmp_path / (name + ".jsonl"))
+    monkeypatch.setattr(pay, "configured", lambda: True)
+    monkeypatch.setattr(pay, "receipt_for_session", lambda sid: ("https://pay.stripe.com/receipts/" + sid, None))
+    sent = []
+
+    def keep(to, subj, text, html="", reply_to=""):
+        sent.append((to, brand.apply(subj), brand.apply(text), brand.apply(html), reply_to, emailer.sender()))
+        return True, "test"
+    monkeypatch.setattr(emailer, "send", keep)
+
+    def paid(sid, site, email="buyer@example.com"):
+        md = {"tier": "tier2", "period": "once", "soc": "15-1252.00", **({"site": site} if site else {})}
+        return {"type": "checkout.session.completed", "data": {"object": {
+            "id": sid, "status": "complete", "payment_status": "paid", "metadata": md,
+            "customer_details": {"email": email}}}}
+    c = _client()
+    hook = lambda ev: (monkeypatch.setattr(pay, "verify_webhook", lambda body, sig: ev),
+                       c.post("/webhooks/stripe", data="{}", base_url="https://getjobbreak.com"))[1]
+
+    assert hook(paid("cs_test_new", "wereinai")).status_code == 200
+    to, subj, text, html, reply, sender = sent.pop()
+    assert to == "buyer@example.com" and subj == "Your WeReinAI plan: your link and receipt"
+    assert "https://wereinai.com/billing/success?session_id=cs_test_new" in text
+    assert "https://pay.stripe.com/receipts/cs_test_new" in text and "one-time payment" in text
+    assert "WeReinAI, wereinai.com" in text and "JobBreak" not in text + html and "getjobbreak" not in text + html
+    assert reply == "support@wereinai.com" and sender.startswith("WeReinAI <")
+    assert 'href="https://wereinai.com/billing/success?session_id=cs_test_new"' in html
+
+    assert hook(paid("cs_test_new", "wereinai")).status_code == 200 and not sent      # a webhook retry sends nothing more
+
+    assert hook(paid("cs_test_old", "jobbreak")).status_code == 200
+    to, subj, text, html, reply, sender = sent.pop()
+    assert subj == "Your JobBreak plan: your link and receipt" and reply == "support@jobbreak.ai"
+    assert "https://getjobbreak.com/billing/success?session_id=cs_test_old" in text and "WeReinAI" not in text + html
+
+    assert hook(paid("cs_test_plain", None)).status_code == 200          # a sale from before the marker: main name
+    assert "https://getjobbreak.com/billing/success?session_id=cs_test_plain" in sent.pop()[2]
+
+    unpaid = paid("cs_test_unpaid", "wereinai")
+    unpaid["data"]["object"].update(status="open", payment_status="unpaid", metadata={"site": "wereinai"})
+    assert hook(unpaid).status_code == 200 and not sent                  # no payment, no email
+
+    # The sale carries the name of the site it was made on.
+    made = {}
+
+    class Sessions:
+        @staticmethod
+        def create(**kw):
+            made.update(kw)
+            return {"id": "cs_test_made", "url": "https://checkout.stripe.com/x"}
+    monkeypatch.setattr(pay, "_client", lambda: type("S", (), {"checkout": type("C", (), {"Session": Sessions})})())
+    monkeypatch.setattr(pay, "promo_code_id", lambda code: None)
+    with c.application.test_request_context("/", base_url="https://wereinai.com"):
+        pay.create_checkout_session("tier2", "once", "https://wereinai.com/ok", "https://wereinai.com/no", soc="15-1252.00")
+    assert made["metadata"]["site"] == "wereinai" and made["line_items"][0]["price_data"]["product_data"]["name"] == "WeReinAI full plan"
+
+
+def test_help_page_says_how_the_receipt_arrives():
+    page = _client().get("/help").get_data(as_text=True)
+    assert "We email you a link to your receipt right after you pay" in page
+    assert "Stripe emails a receipt automatically" not in page

@@ -13,7 +13,12 @@ code change:
 An address that is being retired (JOBCAST_MOVE_FROM_HOSTS) never decides the name: payment
 webhooks still arrive there after a move, and the emails they send must carry the current name.
 """
+import contextlib
+import contextvars
 import os
+
+# Set by using(): the name a piece of work is being done for, whatever address it arrived at.
+_FOR = contextvars.ContextVar("brand_for", default=None)
 
 OLD_NAME = "JobBreak"
 # Stands for the old name in a page that must still show it ("formerly JobBreak"); put back by apply().
@@ -60,9 +65,23 @@ def here():
     return None
 
 
+@contextlib.contextmanager
+def using(key):
+    """Do a piece of work under one name. A payment made on wereinai.com is confirmed by a webhook
+    that arrives at the main address; the email it sends must still say WeReinAI and link there.
+    An unknown or empty key changes nothing."""
+    b = BRANDS.get((key or "").strip().lower())
+    token = _FOR.set(b) if b else None
+    try:
+        yield
+    finally:
+        if token is not None:
+            _FOR.reset(token)
+
+
 def current():
     forced = BRANDS.get((os.environ.get("JOBCAST_BRAND") or "").strip().lower())
-    return forced or here() or by_host(os.environ.get("JOBCAST_PRIMARY_HOST")) or DEFAULT
+    return _FOR.get() or forced or here() or by_host(os.environ.get("JOBCAST_PRIMARY_HOST")) or DEFAULT
 
 
 def name():
@@ -74,7 +93,7 @@ def site():
     own addresses gets that address back, so an email asked for on wereinai.com leads to wereinai.com
     while both sites run. Anything else (a payment webhook at a retired address, a scheduled job)
     gets the main address."""
-    visited = here()
+    visited = _FOR.get() or here()
     if visited:
         return visited["host"]
     return (os.environ.get("JOBCAST_PRIMARY_HOST") or "").strip().lower() or current()["host"]
