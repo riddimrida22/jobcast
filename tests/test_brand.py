@@ -212,6 +212,52 @@ def test_buyer_gets_one_email_under_the_name_they_bought_on(monkeypatch, tmp_pat
     with c.application.test_request_context("/", base_url="https://wereinai.com"):
         pay.create_checkout_session("tier2", "once", "https://wereinai.com/ok", "https://wereinai.com/no", soc="15-1252.00")
     assert made["metadata"]["site"] == "wereinai" and made["line_items"][0]["price_data"]["product_data"]["name"] == "WeReinAI full plan"
+    assert "payment_intent_data" not in made          # the account is named WeReinAI already: nothing to add
+
+
+def test_card_statement_names_jobbreak_for_a_sale_made_on_jobbreak(monkeypatch):
+    """The payment account is named WeReinAI. A JobBreak buyer's statement adds JOBBREAK."""
+    from server import payments as pay
+    monkeypatch.setenv("JOBCAST_PRIMARY_HOST", "getjobbreak.com")
+    calls = []
+
+    class Sessions:
+        fail = ""
+
+        @classmethod
+        def create(cls, **kw):
+            calls.append(dict(kw))
+            if cls.fail and "payment_intent_data" in kw:
+                raise ValueError(cls.fail)
+            return {"id": "cs_test_s", "url": "https://checkout.stripe.com/x"}
+    monkeypatch.setattr(pay, "_client", lambda: type("S", (), {"checkout": type("C", (), {"Session": Sessions})})())
+    monkeypatch.setattr(pay, "promo_code_id", lambda code: None)
+    c = _client()
+
+    def buy(host, period="once"):
+        del calls[:]
+        with c.application.test_request_context("/", base_url="https://" + host):
+            return pay.create_checkout_session("tier2", period, "https://" + host + "/ok", "https://" + host + "/no")
+
+    assert buy("getjobbreak.com")[1] is None
+    assert calls[-1]["payment_intent_data"] == {"statement_descriptor_suffix": "JOBBREAK"}
+    assert len("WEREINAI* " + calls[-1]["payment_intent_data"]["statement_descriptor_suffix"]) <= 22
+    assert buy("wereinai.com")[1] is None and "payment_intent_data" not in calls[-1]
+    assert buy("getjobbreak.com", "monthly")[1] is None and "payment_intent_data" not in calls[-1]   # not on a subscription
+
+    # If Stripe ever refuses the extra word, the sale still goes through without it.
+    for why in ("Invalid statement_descriptor_suffix", "something else entirely"):
+        Sessions.fail = why
+        sess, err = buy("getjobbreak.com")
+        assert err is None and sess["id"] == "cs_test_s" and "payment_intent_data" not in calls[-1], why
+    Sessions.fail = ""
+
+    # It can be changed or switched off without a code change, and odd characters never reach Stripe.
+    monkeypatch.setenv("JOBCAST_STATEMENT_SUFFIX_JOBBREAK", "")
+    assert buy("getjobbreak.com")[1] is None and "payment_intent_data" not in calls[-1]
+    monkeypatch.setenv("JOBCAST_STATEMENT_SUFFIX_JOBBREAK", "job*break's <plan> and more")
+    buy("getjobbreak.com")
+    assert calls[-1]["payment_intent_data"]["statement_descriptor_suffix"] == "JOBBREAKS PL"
 
 
 def test_help_page_says_how_the_receipt_arrives():

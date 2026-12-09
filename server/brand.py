@@ -26,7 +26,7 @@ KEEP_OLD = "[[former-name]]"
 
 BRANDS = {
     "jobbreak": {"key": "jobbreak", "name": "JobBreak", "head": "Job", "tail": "Break",
-                 "host": "getjobbreak.com", "support": "support@jobbreak.ai", "icon": "/static/icon.svg", "mark": "", "student_mark": "", "was": ""},
+                 "host": "getjobbreak.com", "support": "support@jobbreak.ai", "statement": "JOBBREAK", "icon": "/static/icon.svg", "mark": "", "student_mark": "", "was": ""},
     "wereinai": {"key": "wereinai", "name": "WeReinAI", "head": "WeRein", "tail": "AI",
                  "host": "wereinai.com", "support": "support@wereinai.com", "icon": "/static/icon-wereinai.svg",
                  # The emblem shown beside the name. It moves: the stallion rears once when the page opens,
@@ -101,6 +101,22 @@ def site():
 
 def url():
     return "https://" + site()
+
+
+def statement_suffix():
+    """The word added to the card-statement line for a sale under the current name, or "".
+
+    The payment account is named WeReinAI (BB, 9 Dec 2026), so every statement starts WEREINAI.
+    A sale made on getjobbreak.com adds JOBBREAK ("WEREINAI* JOBBREAK"), so a buyer who only met
+    the old name still recognises the charge. JOBCAST_STATEMENT_SUFFIX_<NAME> overrides it; set
+    it empty to switch it off. The bank shows 22 characters at most, which leaves 12 for this."""
+    b = current()
+    raw = os.environ.get("JOBCAST_STATEMENT_SUFFIX_" + b["key"].upper())
+    if raw is None:
+        raw = b.get("statement") or ""
+    word = "".join(ch for ch in raw.upper() if ch.isascii() and (ch.isalnum() or ch in " .-"))
+    word = word.strip()[:12].strip()
+    return word if any(ch.isalpha() for ch in word) else ""
 
 
 def support_email():
