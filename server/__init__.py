@@ -315,7 +315,7 @@ def create_app() -> Flask:
                 # Consumer-facing name for the 0-100 rating. One place to change it.
                 "rating_label": "Job Extinction Risk",
                 # Support inbox shown on the help page and used by the contact form.
-                "support_email": os.environ.get("JOBCAST_SUPPORT_EMAIL", "support@jobbreak.ai"),
+                "support_email": brand.support_email(),
                 # The public name (server/brand.py). Pages still say JobBreak in their text; the
                 # _brand_pages hook below writes the current name over it on the way out.
                 "brand": brand.name(), "brand_head": brand.current()["head"],
@@ -1232,7 +1232,7 @@ def create_app() -> Flask:
             return jsonify({"ok": False, "error": "invalid_email"}), 400
         # The share link uses the ?c= alias and a name-forward code, so the copied link carries
         # the app name + url + code together - the code itself advertises JobBreak on every share.
-        return jsonify({"ok": True, "link": _canonical_base() + "/?c=" + st["code"],
+        return jsonify({"ok": True, "link": _visitor_base() + "/?c=" + st["code"],
                         "count": st["count"], "threshold": st["threshold"],
                         "rewarded": st["rewarded"]})
 
@@ -1269,7 +1269,7 @@ def create_app() -> Flask:
         except Exception as e:
             print(f"[paylink] store failed: {e}", file=sys.stderr, flush=True)
             return jsonify({"ok": False, "error": "store"}), 500
-        base = _canonical_base()
+        base = _visitor_base()
         unsub = f"{base}/unsubscribe?t={token}"
         title = occ["title"]
         o = offer()
@@ -1371,6 +1371,11 @@ def create_app() -> Flask:
         if base.startswith("http://"):
             base = "https://" + base[len("http://"):]
         return base
+
+    def _visitor_base():
+        """Where links handed to this visitor lead (emails, share links): the address they are on
+        when it is one of ours, so wereinai.com visitors are not sent to the other name's site."""
+        return brand.url() if brand.here() else _canonical_base()
 
     @app.get("/robots.txt")
     def robots_txt():
@@ -1975,7 +1980,7 @@ def create_app() -> Flask:
                       "other": "General question"}
 
     def _support_email():
-        return os.environ.get("JOBCAST_SUPPORT_EMAIL", "support@jobbreak.ai")
+        return brand.support_email()
 
     _contact_hits = {}
 
@@ -2122,7 +2127,7 @@ def create_app() -> Flask:
                                  soc=(_rec.get("soc") if _rec else None),
                                  period=(_rec.get("period") if _rec else None))  # persist for the link
                 if email:
-                    link = request.host_url.rstrip("/") + "/billing/success?session_id=" + sid
+                    link = request.host_url.rstrip("/").replace("http://", "https://") + "/billing/success?session_id=" + sid
                     sent_ok, _i = emailer.send(
                         email, "Your JobBreak access",
                         "Here is your access link - open it on the device where you want JobBreak unlocked:\n\n"

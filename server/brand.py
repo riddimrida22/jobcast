@@ -45,22 +45,24 @@ def by_host(host):
     return None
 
 
-def current():
-    forced = BRANDS.get((os.environ.get("JOBCAST_BRAND") or "").strip().lower())
-    if forced:
-        return forced
+def here():
+    """The name whose own address this visit is on, or None: not one of our addresses, an address
+    being retired, or no visit at all (a script, a scheduled job)."""
     try:
         from flask import has_request_context, request
         if has_request_context():
             host = (request.host or "").split(":")[0].lower()
             retired = {h.strip().lower() for h in (os.environ.get("JOBCAST_MOVE_FROM_HOSTS") or "").split(",")}
             if host not in retired:
-                here = by_host(host)
-                if here:
-                    return here
-    except Exception:   # outside Flask (a script, a scheduled job): fall through to the main address
+                return by_host(host)
+    except Exception:
         pass
-    return by_host(os.environ.get("JOBCAST_PRIMARY_HOST")) or DEFAULT
+    return None
+
+
+def current():
+    forced = BRANDS.get((os.environ.get("JOBCAST_BRAND") or "").strip().lower())
+    return forced or here() or by_host(os.environ.get("JOBCAST_PRIMARY_HOST")) or DEFAULT
 
 
 def name():
@@ -68,12 +70,25 @@ def name():
 
 
 def site():
-    """The address to print in emails and share links, without https://."""
+    """The address to print in emails and share links, without https://. A visitor on one of our
+    own addresses gets that address back, so an email asked for on wereinai.com leads to wereinai.com
+    while both sites run. Anything else (a payment webhook at a retired address, a scheduled job)
+    gets the main address."""
+    visited = here()
+    if visited:
+        return visited["host"]
     return (os.environ.get("JOBCAST_PRIMARY_HOST") or "").strip().lower() or current()["host"]
 
 
 def url():
     return "https://" + site()
+
+
+def support_email():
+    """The inbox shown on the help pages. One per name can be set (JOBCAST_SUPPORT_EMAIL_WEREINAI)
+    once that mailbox exists; until then every name shows the shared one."""
+    own = os.environ.get("JOBCAST_SUPPORT_EMAIL_" + current()["key"].upper())
+    return (own or os.environ.get("JOBCAST_SUPPORT_EMAIL") or "support@jobbreak.ai").strip()
 
 
 def apply(text):
