@@ -95,7 +95,10 @@
                   animation:swing 3s ease-in-out infinite; }
     /* The swing is the JobBreak "break"; any other name stands still. */
     .brand.steady .brk { animation:none; transform:none; }
-    .brand-mark { width:36px; height:36px; border-radius:9px; vertical-align:-7px; margin-right:9px; }
+    /* The emblem is taller than the name so its movement is seen; the negative margins keep the header one line high. */
+    .brand-mark { width:54px; height:54px; border-radius:13px; vertical-align:-16px; margin:-9px 11px -9px 0; }
+    /* The larger emblem takes 20px more of the top line; these two links give it back so the line does not wrap. */
+    @media (min-width:561px) { .brand.steady + nav > a { padding-left:8px; padding-right:8px; margin-left:0; } }
     /* The floating Home button sits top-left. Where the page is wide enough to reach it, start the
        emblem and name to its right (116px clears the button, less the header's own padding). */
     @media (min-width:561px) {
@@ -1482,7 +1485,7 @@
     }
   </style>
   <header class="site"><div class="wrap">
-    <a class="brand{{ ' steady' if brand_was }}" href="/" aria-label="JobBreak home">{% if brand_mark %}<img class="brand-mark" src="{{ brand_mark }}" alt="" width="36" height="36">{% endif %}{{ brand_head }}<span class="brk">{{ brand_tail }}</span></a>
+    <a class="brand{{ ' steady' if brand_was }}" href="/" aria-label="JobBreak home">{% if brand_mark %}<img class="brand-mark" src="{{ brand_mark }}" alt="" width="54" height="54">{% endif %}{{ brand_head }}<span class="brk">{{ brand_tail }}</span></a>
     <nav>
       <a href="/" class="nav-home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path

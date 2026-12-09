@@ -18,7 +18,7 @@
     .top { background:var(--brand); color:#fff; }
     .top .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:64px; padding-top:8px; padding-bottom:8px; }
     .top a { color:#fff; text-decoration:none; } .who { display:flex; align-items:center; gap:12px; } .who b { display:block; font-size:20px; line-height:1.2; } .nm span { font-size:14px; opacity:.92; }
-    .with { font-size:14px; text-align:right; white-space:nowrap; } .with b { font-size:18px; } .with-mark { width:34px; height:34px; border-radius:8px; vertical-align:-10px; margin-left:9px; }
+    .with { font-size:14px; text-align:right; white-space:nowrap; } .with b { font-size:18px; } .with-mark { width:50px; height:50px; border-radius:12px; vertical-align:-18px; margin:-8px 0 -8px 10px; }
     main { padding:26px 0 30px; } h1 { font-size:32px; line-height:1.2; margin:0 0 6px; } h2 { font-size:20px; margin:0 0 10px; line-height:1.3; }
     .lead { font-size:18px; margin:0; max-width:760px; color:var(--muted); } .small { font-size:14.5px; color:var(--muted); }
     .lv { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:28px; padding:0 7px; border-radius:7px; font-weight:700; font-size:15px; white-space:nowrap; }
@@ -35,7 +35,7 @@
   <a class="skip" href="#main">Skip to the content</a>
   <header class="top"><div class="wrap">
     <a class="who" href="{{ c.base }}">{% block logo %}{% endblock %}<span class="nm"><b>{{ c.name }}</b><span>{{ c.office }}</span></span></a>
-    <div class="with"><span>with </span><b>JobBreak</b>{% if brand_student_mark %}<img class="with-mark" src="{{ brand_student_mark }}" alt="" width="34" height="34">{% endif %}</div>
+    <div class="with"><span>with </span><b>JobBreak</b>{% if brand_student_mark %}<img class="with-mark" src="{{ brand_student_mark }}" alt="" width="50" height="50">{% endif %}</div>
   </div></header>
   {% if c.open %}<div class="demo noprint"><div class="wrap"><b>This is a demo.</b> {{ c.open|length }} careers are open here. The full portal opens more than 1,000.</div></div>{% endif %}
   <main id="main"><div class="wrap">{% block content %}{% endblock %}</div></main>
