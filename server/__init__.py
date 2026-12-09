@@ -1644,6 +1644,50 @@ def create_app() -> Flask:
         return render_template("billing.html", ok=False, canceled=True,
                                version=VERSION, licensed=engine.snapshot.licensed)
 
+    def _mail_buyer(pay, sid, email, period, site_key):
+        """After payment, once per purchase: the link that reopens the plan on any device, and the
+        receipt (BB, 9 Dec 2026: "Yes, build the email"). Stripe's own receipt emails are off, and a
+        buyer inside an app's built-in browser loses the plan when that page closes. Written under
+        the name of the site the sale was made on. Never fails the webhook."""
+        try:
+            if not (sid and email and EMAIL_RE.match(email)) or pay.buyer_mail_sent(sid):
+                return
+            from . import emailer
+            with brand.using(site_key):
+                link = brand.url() + "/billing/success?session_id=" + sid
+                try:
+                    receipt = pay.receipt_for_session(sid)[0]
+                except Exception:
+                    receipt = None
+                once = (period or "once") == "once"
+                what = "the JobBreak full plan" if once else "JobBreak Monitor"
+                terms = ("This was a one-time payment. There is no subscription and nothing renews." if once else
+                         "Your plan renews every %s until you cancel. You can cancel any time at %s/help."
+                         % ("year" if period == "yearly" else "month", brand.url()))
+                keep = ("Please keep this email. If you change phone or browser, or the page closes, "
+                        "this link brings your plan back.")
+                refund = "Not useful? Reply to this email within 14 days for a full refund, no questions asked."
+                text = (f"Thank you for buying {what}.\n\n"
+                        f"Open your plan here, on any device:\n{link}\n\n"
+                        f"{keep}\n\n"
+                        + (f"Your receipt: {receipt}\n\n" if receipt else "")
+                        + f"{terms}\n{refund}\n\n"
+                        "JobBreak, " + brand.site() + "\n")
+                html = (f"<p>Thank you for buying {what}.</p>"
+                        f'<p>Open your plan here, on any device:<br><a href="{link}">{link}</a></p>'
+                        f"<p>{keep}</p>"
+                        + (f'<p><a href="{receipt}">Your receipt</a></p>' if receipt else "")
+                        + f"<p>{terms}<br>{refund}</p>"
+                        '<p style="color:#666;font-size:13px">JobBreak, ' + brand.site() + "</p>")
+                ok, info = emailer.send(email, "Your JobBreak plan: your link and receipt", text, html,
+                                        reply_to=brand.support_email())
+            if ok:
+                pay.mark_buyer_mail(sid)
+            else:
+                print(f"[payments] buyer email not sent: {info}", file=sys.stderr, flush=True)
+        except Exception as e:
+            print(f"[payments] buyer email failed: {e}", file=sys.stderr, flush=True)
+
     @app.post("/webhooks/stripe")
     def stripe_webhook():
         from . import payments as pay
@@ -1676,6 +1720,9 @@ def create_app() -> Flask:
             # Record the buyer's OWN unlock session, so if they later reach the referral
             # threshold their reward can refund it ("money back"). Best-effort.
             buyer_email = details.get("email") if hasattr(details, "get") else None
+            if buyer_email and gtier:
+                _mail_buyer(pay, pay._get(obj, "id"), buyer_email, g_period,
+                            md.get("site") if hasattr(md, "get") else None)
             if buyer_email:
                 try:
                     from . import referrals as _refs
