@@ -101,3 +101,48 @@ def test_emails_and_share_text_follow_the_name(monkeypatch, capsys):
     assert ok and "Your WeReinAI receipt" in capsys.readouterr().err
     assert emailer.sender() == "WeReinAI <alerts@send.jobbreak.ai>"      # same verified sending address
     assert referrals.share_text("").startswith("WeReinAI - ")
+
+
+def test_emails_from_the_new_address_lead_back_to_it(monkeypatch, tmp_path):
+    """Both sites running: an email asked for on wereinai.com links to wereinai.com, not the other site."""
+    from server import store
+    monkeypatch.delenv("JOBCAST_BRAND", raising=False)
+    monkeypatch.setenv("JOBCAST_PRIMARY_HOST", "getjobbreak.com")
+    monkeypatch.setenv("JOBCAST_BASE_URL", "https://getjobbreak.com")
+    monkeypatch.setenv("JOBCAST_MOVE_FROM_HOSTS", "jobbreak.ai,www.jobbreak.ai")
+    monkeypatch.setattr(store, "_db_path", lambda: tmp_path / "w.db")
+    sent = []
+
+    def keep(to, subj, text, html="", reply_to=""):
+        sent.append(brand.apply(subj + "\n" + text + "\n" + html))     # as send() writes it, in this visit
+        return True, "test"
+    monkeypatch.setattr(emailer, "send", keep)
+    for host, name, other in (("wereinai.com", "WeReinAI", "getjobbreak.com"), ("getjobbreak.com", "JobBreak", "wereinai.com")):
+        c = _client()
+        soc = c.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+        r = c.post("/v1/email-link", json={"email": name.lower() + "@example.com", "soc": soc}, base_url="https://" + host)
+        assert r.status_code == 200, (host, r.get_data(as_text=True))
+        mail = sent.pop()
+        assert "https://" + host + "/jobs/" + soc in mail and "https://" + host + "/unsubscribe?t=" in mail, host
+        assert name + ", " + host in mail and other not in mail, host
+        with c.application.test_request_context("/", base_url="https://" + host):
+            assert brand.site() == host and referrals.share_url("") in ("https://" + host, referrals.SHARE_BASE)
+    # A visit to a retired address, and a job with no visit at all, use the main address.
+    with _client().application.test_request_context("/", base_url="https://jobbreak.ai"):
+        assert brand.site() == "getjobbreak.com"
+    assert brand.site() == "getjobbreak.com"
+
+
+def test_share_tag_is_https_and_support_address_can_differ_by_name(monkeypatch):
+    monkeypatch.delenv("JOBCAST_BRAND", raising=False)
+    monkeypatch.setenv("JOBCAST_PRIMARY_HOST", "getjobbreak.com")
+    monkeypatch.delenv("JOBCAST_SUPPORT_EMAIL", raising=False)
+    monkeypatch.delenv("JOBCAST_SUPPORT_EMAIL_WEREINAI", raising=False)
+    c = _client()
+    about = c.get("/about", base_url="http://wereinai.com").get_data(as_text=True)
+    assert '<meta property="og:url" content="https://wereinai.com/about">' in about
+    assert "support@jobbreak.ai" in about                      # shared inbox until the new one exists
+    monkeypatch.setenv("JOBCAST_SUPPORT_EMAIL_WEREINAI", "help@wereinai.com")
+    assert "help@wereinai.com" in c.get("/about", base_url="https://wereinai.com").get_data(as_text=True)
+    old = c.get("/about", base_url="https://getjobbreak.com").get_data(as_text=True)
+    assert "support@jobbreak.ai" in old and "wereinai" not in old.lower()

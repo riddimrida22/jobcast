@@ -44,7 +44,7 @@
   <meta property="og:site_name" content="JobBreak">
   <meta property="og:title" content="{{ self.title() }}">
   <meta property="og:description" content="{{ self.description() }}">
-  <meta property="og:url" content="{{ request.url }}">
+  <meta property="og:url" content="{{ request.url|replace('http://','https://') }}">
   <meta name="twitter:title" content="{{ self.title() }}">
   <meta name="twitter:description" content="{{ self.description() }}">
   {% block og_media %}<meta name="twitter:card" content="summary">{% endblock %}
