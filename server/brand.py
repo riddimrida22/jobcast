@@ -21,9 +21,9 @@ KEEP_OLD = "[[former-name]]"
 
 BRANDS = {
     "jobbreak": {"key": "jobbreak", "name": "JobBreak", "head": "Job", "tail": "Break",
-                 "host": "getjobbreak.com", "icon": "/static/icon.svg", "mark": "", "student_mark": "", "was": ""},
+                 "host": "getjobbreak.com", "support": "support@jobbreak.ai", "icon": "/static/icon.svg", "mark": "", "student_mark": "", "was": ""},
     "wereinai": {"key": "wereinai", "name": "WeReinAI", "head": "WeRein", "tail": "AI",
-                 "host": "wereinai.com", "icon": "/static/icon-wereinai.svg",
+                 "host": "wereinai.com", "support": "support@wereinai.com", "icon": "/static/icon-wereinai.svg",
                  # The emblem shown beside the name. It moves: the stallion rears once when the page opens,
                  # then holds the still mark. Main pages show a western rider; school and college pages
                  # show a graduate man and woman taking turns (BB, 9 Dec 2026). "icon" is the still
@@ -85,10 +85,13 @@ def url():
 
 
 def support_email():
-    """The inbox shown on the help pages. One per name can be set (JOBCAST_SUPPORT_EMAIL_WEREINAI)
-    once that mailbox exists; until then every name shows the shared one."""
-    own = os.environ.get("JOBCAST_SUPPORT_EMAIL_" + current()["key"].upper())
-    return (own or os.environ.get("JOBCAST_SUPPORT_EMAIL") or "support@jobbreak.ai").strip()
+    """The inbox shown on the help pages and used by the contact form: each name has its own
+    (both forward to the owner's mailbox, set up at the registrar 9 Dec 2026). The host can set
+    another: JOBCAST_SUPPORT_EMAIL for JobBreak, JOBCAST_SUPPORT_EMAIL_WEREINAI for WeReinAI."""
+    b = current()
+    own = os.environ.get("JOBCAST_SUPPORT_EMAIL_" + b["key"].upper())
+    shared = os.environ.get("JOBCAST_SUPPORT_EMAIL") if b is DEFAULT else None
+    return (own or shared or b["support"]).strip()
 
 
 def apply(text):
