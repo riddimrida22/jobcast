@@ -63,6 +63,8 @@ def test_new_address_shows_new_name_while_old_site_runs(monkeypatch):
     c = _client()
     new = c.get("/", base_url="https://wereinai.com")
     assert new.status_code == 200 and "WeReinAI" in new.get_data(as_text=True)
+    assert new.headers.get("X-Robots-Tag") == "noindex"      # search engines stay on the main address for now
+    assert "X-Robots-Tag" not in c.get("/", base_url="https://getjobbreak.com").headers
     old = c.get("/", base_url="https://getjobbreak.com").get_data(as_text=True)
     assert "JobBreak" in old and "WeReinAI" not in old
 
@@ -76,7 +78,8 @@ def test_after_the_move_old_addresses_lead_to_the_new_one(monkeypatch):
     for old in ("getjobbreak.com", "www.getjobbreak.com", "jobbreak.ai", "www.wereinai.com"):
         r = c.get("/school/sample?x=1", base_url="https://" + old)
         assert r.status_code == 301 and r.headers["Location"] == "https://wereinai.com/school/sample?x=1", old
-    assert "WeReinAI" in c.get("/", base_url="https://wereinai.com").get_data(as_text=True)
+    moved = c.get("/", base_url="https://wereinai.com")
+    assert "WeReinAI" in moved.get_data(as_text=True) and "X-Robots-Tag" not in moved.headers
     # A payment webhook still arrives at the old address; what it sends must carry the new name.
     with c.application.test_request_context("/webhooks/stripe", base_url="https://getjobbreak.com", method="POST"):
         assert brand.name() == "WeReinAI" and brand.site() == "wereinai.com"

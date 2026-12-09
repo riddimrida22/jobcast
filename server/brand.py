@@ -32,7 +32,7 @@ BRANDS = {
 DEFAULT = BRANDS["jobbreak"]
 
 
-def _by_host(host):
+def by_host(host):
     host = (host or "").split(":")[0].strip().lower()
     if host.startswith("www."):
         host = host[4:]
@@ -52,12 +52,12 @@ def current():
             host = (request.host or "").split(":")[0].lower()
             retired = {h.strip().lower() for h in (os.environ.get("JOBCAST_MOVE_FROM_HOSTS") or "").split(",")}
             if host not in retired:
-                here = _by_host(host)
+                here = by_host(host)
                 if here:
                     return here
     except Exception:   # outside Flask (a script, a scheduled job): fall through to the main address
         pass
-    return _by_host(os.environ.get("JOBCAST_PRIMARY_HOST")) or DEFAULT
+    return by_host(os.environ.get("JOBCAST_PRIMARY_HOST")) or DEFAULT
 
 
 def name():

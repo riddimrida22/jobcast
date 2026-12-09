@@ -332,6 +332,12 @@ def create_app() -> Flask:
             new = brand.apply(body)
             if new is not body:
                 resp.set_data(new)
+        # A second name running at its own address beside the main one (wereinai.com before the
+        # move): keep search engines on the main address until the old addresses forward to it.
+        host = (request.host or "").split(":")[0].lower()
+        here = brand.by_host(host)
+        if primary_host and here and here["host"] != primary_host:
+            resp.headers["X-Robots-Tag"] = "noindex"
         return resp
 
     @app.after_request
