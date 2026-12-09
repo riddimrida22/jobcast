@@ -44,13 +44,20 @@ def test_switch_renames_every_page(monkeypatch):
     for path in ("/school/sample", "/college/sample"):   # the pages schools were sent, under the old name
         page = c.get(path).get_data(as_text=True)
         assert "formerly JobBreak" in page, path
-        assert "/static/icon-wereinai-grad.svg" in page, path      # students see the rider in cap and gown
+        assert "/static/icon-wereinai-grad-anim.svg" in page, path  # students see the riders in cap and gown
     assert c.get("/static/icon-wereinai-grad.svg").status_code == 200
     home = c.get("/").get_data(as_text=True)
-    assert 'WeRein<span class="brk">AI</span>' in home and "/static/icon-wereinai.svg" in home
+    assert 'WeRein<span class="brk">AI</span>' in home and 'class="brand-mark" src="/static/icon-wereinai-anim.svg"' in home
     assert '<span class="s2-brand">WeRein<b>AI</b></span>' in home and ">Break<" not in home
     assert "Formerly JobBreak." in home          # old visitors and schools can see it is the same service
     assert c.get("/static/icon-wereinai.svg").status_code == 200
+    for name, riders in (("icon-wereinai-anim.svg", 1), ("icon-wereinai-grad-anim.svg", 2)):
+        svg = c.get("/static/" + name).get_data(as_text=True)     # the moving emblem beside the name
+        assert "@keyframes rear" in svg and "animation-iteration-count:1" in svg, name   # rears once, then still
+        assert "prefers-reduced-motion" in svg, name              # stays still for people who ask for no motion
+        assert svg.count('class="rider"') == riders, name         # graduates: a man and a woman take turns
+    still = c.get("/static/icon-wereinai.svg").get_data(as_text=True)
+    assert "@keyframes" not in still                              # browser tabs and phone tiles get the still one
     m = c.get("/manifest.webmanifest").get_json()
     assert m["name"] == "WeReinAI" and m["icons"][0]["src"] == "/static/icon-wereinai.svg"
 

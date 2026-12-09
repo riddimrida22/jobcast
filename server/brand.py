@@ -24,9 +24,12 @@ BRANDS = {
                  "host": "getjobbreak.com", "icon": "/static/icon.svg", "mark": "", "student_mark": "", "was": ""},
     "wereinai": {"key": "wereinai", "name": "WeReinAI", "head": "WeRein", "tail": "AI",
                  "host": "wereinai.com", "icon": "/static/icon-wereinai.svg",
-                 # The emblem shown beside the name; on school and college pages the rider wears a cap
-                 # and gown (BB, 9 Dec 2026). Both are placeholders until the illustrator's final art.
-                 "mark": "/static/icon-wereinai.svg", "student_mark": "/static/icon-wereinai-grad.svg",
+                 # The emblem shown beside the name. It moves: the stallion rears once when the page opens,
+                 # then holds the still mark. Main pages show a western rider; school and college pages
+                 # show a graduate man and woman taking turns (BB, 9 Dec 2026). "icon" is the still
+                 # version for browser tabs and phone tiles, which cannot move. All are placeholders
+                 # until the illustrator's final art.
+                 "mark": "/static/icon-wereinai-anim.svg", "student_mark": "/static/icon-wereinai-grad-anim.svg",
                  "was": OLD_NAME},
 }
 DEFAULT = BRANDS["jobbreak"]
