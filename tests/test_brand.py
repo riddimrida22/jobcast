@@ -141,7 +141,7 @@ def test_share_tag_is_https_and_support_address_can_differ_by_name(monkeypatch):
     c = _client()
     about = c.get("/about", base_url="http://wereinai.com").get_data(as_text=True)
     assert '<meta property="og:url" content="https://wereinai.com/about">' in about
-    assert "support@jobbreak.ai" in about                      # shared inbox until the new one exists
+    assert "support@wereinai.com" in about and "support@jobbreak.ai" not in about
     monkeypatch.setenv("JOBCAST_SUPPORT_EMAIL_WEREINAI", "help@wereinai.com")
     assert "help@wereinai.com" in c.get("/about", base_url="https://wereinai.com").get_data(as_text=True)
     old = c.get("/about", base_url="https://getjobbreak.com").get_data(as_text=True)
