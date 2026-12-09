@@ -264,3 +264,26 @@ def test_help_page_says_how_the_receipt_arrives():
     page = _client().get("/help").get_data(as_text=True)
     assert "We email you a link to your receipt right after you pay" in page
     assert "Stripe emails a receipt automatically" not in page
+
+
+def test_return_from_the_pay_page_is_https(monkeypatch):
+    """The host hands the app plain http. The link back from the pay page carries the buyer's
+    plan, so it must be https on our own addresses; a site run on this computer keeps http."""
+    from server import payments as pay
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    made = []
+
+    class Sessions:
+        @staticmethod
+        def create(**kw):
+            made.append(dict(kw))
+            return {"id": "cs_test_r", "url": "https://checkout.stripe.com/x"}
+    monkeypatch.setattr(pay, "_client", lambda: type("S", (), {"checkout": type("C", (), {"Session": Sessions})})())
+    monkeypatch.setattr(pay, "promo_code_id", lambda code: None)
+    c = _client()
+    for seen, want in (("http://getjobbreak.com", "https://getjobbreak.com"), ("http://wereinai.com", "https://wereinai.com"),
+                       ("https://wereinai.com", "https://wereinai.com"), ("http://localhost:5000", "http://localhost:5000")):
+        r = c.post("/checkout", json={"tier": "tier2", "period": "once"}, base_url=seen)
+        assert r.status_code == 200, (seen, r.get_data(as_text=True))
+        assert made[-1]["success_url"] == want + "/billing/success?session_id={CHECKOUT_SESSION_ID}", seen
+        assert made[-1]["cancel_url"] == want + "/billing/cancel", seen

@@ -1372,6 +1372,17 @@ def create_app() -> Flask:
             base = "https://" + base[len("http://"):]
         return base
 
+    def _here_base():
+        """The address this visitor is on, as https. Render ends the secure connection before the
+        app, so request.host_url arrives as http://; a link built from it (the return from the
+        pay page, which carries the buyer's plan link) would start on an unprotected hop. A site
+        run on this computer keeps http so local testing still works."""
+        base = request.host_url.rstrip("/")
+        local = (request.host or "").split(":")[0] in ("localhost", "127.0.0.1")
+        if base.startswith("http://") and not local:
+            base = "https://" + base[len("http://"):]
+        return base
+
     def _visitor_base():
         """Where links handed to this visitor lead (emails, share links): the address they are on
         when it is one of ours, so wereinai.com visitors are not sent to the other name's site."""
@@ -1473,7 +1484,7 @@ def create_app() -> Flask:
         # The job this purchase is for. A one-time buy unlocks ONLY this job; we take it from the
         # paywall (body) and fall back to the job in session, so a new job needs its own payment.
         soc = (body.get("soc") or session.get("jb_soc") or "").strip()
-        base = request.host_url.rstrip("/")
+        base = _here_base()
         # USD only for now (BB, 30 Nov 2026), whatever country the visitor picked.
         cur = "usd"
         success = base + "/billing/success?session_id={CHECKOUT_SESSION_ID}"
@@ -2111,7 +2122,7 @@ def create_app() -> Flask:
             return render_template("support_result.html", ok=False, heading="Billing is unavailable",
                                    message="We could not open your billing page right now. Please use the contact form.",
                                    version=VERSION, licensed=engine.snapshot.licensed)
-        base = request.host_url.rstrip("/")
+        base = _here_base()
         url, err = pay.billing_portal_url(sid, return_url=base + "/help")
         if err == "no_customer":
             return render_template("support_result.html", ok=False, heading="Nothing to manage",
