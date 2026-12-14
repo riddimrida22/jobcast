@@ -72,8 +72,9 @@ from flask import Flask, request, jsonify, render_template, redirect, url_for, s
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from riskcore import Profile, load_default_engine  # noqa: E402
 
-# Plan B, 4 Dec 2026: the visitor's own score is free again; the plan stays paid.
-SCORE_FREE = True
+# Plan B, 4 Dec 2026, made the visitor's own score free again. Locked again 13 Dec 2026 (BB: "no more free
+# scores", "just a few demo scores", "for fun careers like strippers"): only the demo jobs below show a level.
+SCORE_FREE = False
 from . import resume as resume_parser  # noqa: E402
 from . import brand  # noqa: E402
 
@@ -613,7 +614,8 @@ def create_app() -> Flask:
 
     # Three sample jobs whose score stays free while everyone else's is paid (BB 30 Nov 2026). The
     # site's own search maps "exotic dancer" to Dancers and "doctor" to Family Medicine Physicians.
-    FREE_SAMPLES = [("27-2031.00", "Exotic dancer"), ("23-1011.00", "Lawyer"), ("29-1215.00", "Doctor")]
+    FREE_SAMPLES = [("27-2031.00", "Exotic dancer"), ("11-1031.00", "Politician"), ("39-4031.00", "Mortician"),
+                    ("41-9012.00", "Model")]
     _free_cache = {}
 
     def free_samples():

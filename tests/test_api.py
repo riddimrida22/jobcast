@@ -686,7 +686,7 @@ def test_free_sample_scores_and_promo_line(client, monkeypatch):
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     from server import create_app
     app = client.application
-    assert app.jinja_env.globals["free_sample_socs"] == ["27-2031.00", "23-1011.00", "29-1215.00"]
+    assert app.jinja_env.globals["free_sample_socs"] == ["27-2031.00", "11-1031.00", "39-4031.00", "41-9012.00"]
     soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
     html = client.get("/jobs/" + soc).data.decode("utf-8")
     s3 = html.split('id="s3"')[1].split('<style>')[0]
@@ -918,7 +918,9 @@ def test_plan_b_free_score_screen3(client, monkeypatch):
     # with its tier colour, in the title and the search snippet. The plan stays paid: Pay, coupon,
     # refund promise and Jane remain; the sample-jobs line and the "no free scores" promo line go.
     import re
-    assert client.application.jinja_env.globals["score_free"] is True
+    # Locked again 13 Dec 2026 (BB: "no more free scores"); this tests the free behaviour behind the switch.
+    assert client.application.jinja_env.globals["score_free"] is False
+    monkeypatch.setitem(client.application.jinja_env.globals, "score_free", True)
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
     html = client.get("/jobs/" + soc).data.decode("utf-8")
@@ -941,7 +943,10 @@ def test_plan_b_free_score_screen3(client, monkeypatch):
 def test_plan_b_email_my_result(client, monkeypatch, tmp_path):
     # Plan B: "Email me my result" mails the level and a link back to the job, with the plan offer,
     # the refund promise and an unsubscribe link.
+    # Locked again 13 Dec 2026; this tests the free-score email behind the switch.
+    import server
     from server import store, emailer
+    monkeypatch.setattr(server, "SCORE_FREE", True)
     monkeypatch.setattr(store, "_db_path", lambda: tmp_path / "w.db")
     sent = []
     monkeypatch.setattr(emailer, "send", lambda to, subj, text, html="", reply_to="": (sent.append((to, subj, text, html)) or (True, "test")))
