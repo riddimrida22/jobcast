@@ -627,6 +627,23 @@ def test_pay_form_tracking(client, monkeypatch):
     assert "Payment form FAILED to load" in stats and "pay_form_ready_iab" in stats
 
 
+def test_pay_form_backup_and_error_log(client, monkeypatch, capsys):
+    # BB 25 Dec 2026 ("Yes"): a backup Stripe page when the form fails or is slow, and the reason is logged.
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    html = client.get("/jobs/" + soc).data.decode("utf-8")
+    assert 'id="up-pay-alt" hidden' in html and "payHosted('auto')" in html and "payHosted('tap')" in html
+    ua = {"User-Agent": "Mozilla/5.0", "CF-IPCountry": "US"}
+    r = client.post("/v1/ev", headers=ua, json={"name": "pay_err_detail", "detail":
+                    "start IntegrationError: bad\nsecret cs_live_abc123 for a@example.com " + "x" * 900})
+    assert r.status_code == 204
+    line = [l for l in capsys.readouterr().err.splitlines() if l.startswith("[payform]")]
+    assert len(line) == 1 and "US start IntegrationError: bad" in line[0] and len(line[0]) < 260
+    assert "cs_live" not in line[0] and "example.com" not in line[0]
+    monkeypatch.setenv("JOBCAST_ADMIN_KEY", "test-admin-key")
+    assert "Sent to the backup Stripe page" in client.get("/admin/stats?key=test-admin-key&days=7").data.decode("utf-8")
+
+
 def test_source_tracking_and_tiktok_events(client, monkeypatch):
     # 29 Nov: each visit is tagged tt/ig/fb/web and key steps are mirrored as src_<source>_<step>;
     # TikTok's pixel gets every score seen, Pay taps and the purchase; admin shows a by-source table.
