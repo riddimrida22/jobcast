@@ -35,7 +35,14 @@ Fits one phone screen, including inside the TikTok and Instagram browsers. Conta
 
 ### 3. Score and offer: NO SCROLLING
 
-**Plan B, in force from 4 Dec 2026 (Bertrand: "Yes, start Plan B"; docs/PLAN-B-2026-12-04.md).** The 30
+**In force: the score is LOCKED everywhere.** Locked again 13 Dec 2026 (Bertrand: "no more free scores", "just a
+few demo scores"), and in the UK too from 25 Dec 2026 ("No free scores anywhere anymore"). Only the four demo
+jobs show a level (exotic dancer, politician, mortician, model). UK visitors, who cannot buy yet, see "Your level
+and plan are not on sale in the UK yet." and "Email me when they are"; those addresses are stored with the source
+`uk_waitlist` and must be written to when UK sales open. The share card prints "?" and the job battle names the
+winner without levels, except that demo jobs keep their level on the card. The Plan B and UK notes below are history.
+
+**Plan B, 4 to 13 Dec 2026 (Bertrand: "Yes, start Plan B"; docs/PLAN-B-2026-12-04.md).** The 30
 Nov lock had about 500 views and no sales, so the visitor's own score is FREE again and the personal
 plan stays paid. Screen 3 now shows:
 - **The visitor's level**, with its tier colour, in the page title, description and search snippet too.
@@ -126,8 +133,8 @@ The locked version (30 Nov to 4 Dec), kept for reference:
 - Plan and ad copy: marketing/tiktok-direct-score-test.md.
 
 ## Still free elsewhere (not changed on 30 Nov; for a later decision)
-- The share card image for a job link (jobs/<soc>/card.png) still shows the level; it is what paid users
-  share with friends.
-- The Guess the Level game and the job battle (behind More info) show levels for their own job pairs.
+- Closed 25 Dec 2026: the share card image and the job battle no longer print levels.
+- The Guess the Level game shows levels for its own fixed set of jobs.
+- Visitors who choose the student path see the level before the .edu check.
 - The public API (/v1/...) and the page source still carry the number; only someone reading the code
   would see it.

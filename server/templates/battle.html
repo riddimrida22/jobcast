@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{% if a and b %}{{ a.label }} vs {{ b.label }}: who's safer from AI? | JobBreak{% else %}Job battle: whose job is safer from AI? | JobBreak{% endif %}{% endblock %}
-{% block description %}{% if a and b %}{{ a.label }} (Level {{ a.level }}/10) vs {{ b.label }} (Level {{ b.level }}/10) on AI exposure, from real US labor data. 10 = safest. Pick your own matchup free on JobBreak.{% else %}Pit any two jobs head to head on their AI Resilience Level (1 to 10, 10 = safest), from real US labor data. Free.{% endif %}{% endblock %}
+{% block description %}{% if a and b %}{{ a.label }} vs {{ b.label }} on AI exposure, from real US labor data. Pick your own matchup on JobBreak.{% else %}Pit any two jobs head to head on their AI Resilience Level (1 to 10, 10 = safest), from real US labor data.{% endif %}{% endblock %}
 {% block body_class %}battlepage{% endblock %}
 {% block content %}
 <style>
@@ -65,26 +65,25 @@
 <div class="bt">
   <p class="bt-k">Job battle</p>
   <h1 class="bt-h">Whose job is safer from AI?</h1>
-  <p class="bt-sub">Two jobs. Real government labor data. One winner. 10 = safest, 1 = most exposed.</p>
+  <p class="bt-sub">Two jobs. Real government labor data. One winner.</p>
 
   {% if a and b %}
   {% set aw = a.level > b.level %}{% set bw = b.level > a.level %}
   <div class="bt-arena">
     {% for f, won in [(a, aw), (b, bw)] %}
     {% if loop.index == 2 %}<div class="bt-vs" aria-hidden="true">VS</div>{% endif %}
-    <div class="bt-card {{ 'win' if won else ('lose' if (aw or bw) else '') }}" data-level="{{ f.level }}">
+    <div class="bt-card {{ 'win' if won else ('lose' if (aw or bw) else '') }}">
       <span class="bt-crown" aria-hidden="true">&#128081;</span>
       {% if f.char %}<img class="bt-fig" src="{{ url_for('static', filename='chars/' ~ f.soc ~ '.webp') }}" alt="" aria-hidden="true" width="170" height="170">{% else %}<div class="bt-ini" aria-hidden="true">{{ f.label[:1] }}</div>{% endif %}
       <div class="bt-name">{{ f.label }}</div>
-      <div class="bt-lv" style="color:{{ '#4fb58a' if f.level >= 8 else ('#d9a13a' if f.level >= 5 else '#e0613f') }}"><span class="bt-num">0</span><small>/10</small></div>
-      <div class="bt-pct">Safer than {{ f.safer_pct }}% of jobs</div>
+      {# No levels here (BB, 25 Dec 2026: "No free scores anywhere anymore"): any job can be picked, so the battle names the winner only. #}
       {% if f.people %}<div class="bt-pct"><b>{{ f.people.emp | ppl }}</b> people do this job{% if f.people.proj is not none and f.people.proj < 0 %}; BLS: {{ '%.0f' % (-f.people.proj) if f.people.proj <= -1 else '%.1f' % (-f.people.proj) }}% of these jobs gone by 2035{% endif %}</div>{% endif %}
       <a class="bt-why" href="/jobs/{{ f.soc }}">See why &#8250;</a>
     </div>
     {% endfor %}
   </div>
   <div class="bt-verdict" id="bt-verdict" aria-live="polite"
-       data-text="{% if aw %}{{ a.label }} win! Level {{ a.level }} beats {{ b.level }}.{% elif bw %}{{ b.label }} win! Level {{ b.level }} beats {{ a.level }}.{% else %}It's a draw at Level {{ a.level }}.{% endif %}"></div>
+       data-text="{% if aw %}{{ a.label }} win! Safer from AI than {{ b.label }}.{% elif bw %}{{ b.label }} win! Safer from AI than {{ a.label }}.{% else %}It's a draw.{% endif %}"></div>
   <div class="bt-actions">
     <button type="button" id="bt-share">Share this battle</button>
   </div>
@@ -92,9 +91,8 @@
   <div class="bt-offer" id="bt-offer">
     <p class="bt-offer-k">Your turn</p>
     <p class="bt-offer-h">Your job could be next.</p>
-    <p class="bt-offer-t">Check your own Level free.{% if not no_sale %} Then, if you want it, unlock which of your tasks AI takes first, your timeline and a step-by-step plan for {% if offer().active %}<b>{{ offer().price }}</b> one time (intro offer, normally {{ offer().regular }}, until {{ offer().ends_label }}).{% else %}<b>{{ offer().price }}</b> one time.{% endif %}{% endif %}</p>
-    <a class="bt-cta" href="/" onclick="try{window.jbEv&&window.jbEv('battle_offer')}catch(e){}">Check my job free &#8250;</a>
-    <p class="bt-offer-f">The score is always free.{% if not no_sale %} You only pay if you want the plan.{% endif %}</p>
+    <p class="bt-offer-t">{% if no_sale %}Find your job on JobBreak.{% else %}Unlock your own Level, which of your tasks AI takes first, your timeline and a step-by-step plan for {% if offer().active %}<b>{{ offer().price }}</b> one time (intro offer, normally {{ offer().regular }}, until {{ offer().ends_label }}).{% else %}<b>{{ offer().price }}</b> one time.{% endif %}{% endif %}</p>
+    <a class="bt-cta" href="/" onclick="try{window.jbEv&&window.jbEv('battle_offer')}catch(e){}">Check my job &#8250;</a>
   </div>
   <p class="bt-pct" style="margin-top:6px">Scored as O*NET &ldquo;{{ a.title }}&rdquo; and &ldquo;{{ b.title }}&rdquo;. Info only, not a job offer.</p>
   {% endif %}
@@ -122,11 +120,6 @@ window.addEventListener('DOMContentLoaded', function () {
   var cards = document.querySelectorAll('.bt-card');
   if (cards.length) {
     ev('battle_view');
-    cards.forEach(function (c) {
-      var target = parseInt(c.getAttribute('data-level'), 10), el = c.querySelector('.bt-num'), lv = c.querySelector('.bt-lv'), n = 0;
-      if (reduce) { el.textContent = target; return; }
-      var iv = setInterval(function () { n++; el.textContent = n; if (n >= target) { clearInterval(iv); lv.classList.add('pop'); } }, 75);
-    });
     var v = document.getElementById('bt-verdict');
     setTimeout(function () { v.textContent = v.getAttribute('data-text'); }, reduce ? 0 : 850);
     var off = document.getElementById('bt-offer'); if (off) setTimeout(function () { off.classList.add('on'); }, 30);

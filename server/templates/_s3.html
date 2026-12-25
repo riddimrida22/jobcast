@@ -23,7 +23,7 @@
     <div class="s3-num"><b id="s3-num">{{ s3_lvl }}</b><small>/10</small></div>
     <div class="s3-lab"><span class="s3-badge">{{ t('rv.badge.' ~ s3_tier) }}</span> 10 = safe, 1 = extinct</div>
     {% else %}
-    <div class="s3-ready">Your AI resilience level is ready</div>
+    <div class="s3-ready">{{ 'Your AI resilience level' if no_sale else 'Your AI resilience level is ready' }}</div>
     <div class="s3-num" aria-label="Level hidden until unlocked"><b id="s3-num"><svg class="s3-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/></svg></b><small>/10</small></div>
     <div class="s3-lab">Level 1 to 10 &middot; 10 = safe, 1 = extinct</div>
     {% endif %}
@@ -48,9 +48,9 @@
   </div>
 
   <div class="s3-pay">
-    {% if no_sale %}{# UK (BB, 6 Dec 2026): nothing on sale until VAT is settled, so the main button emails the result #}
-    <div class="s3-price">The full plan is not on sale in the UK yet. Your level is free.</div>
-    <button type="button" class="s3-go" id="s3-go">Email me my result &#8250;</button>
+    {% if no_sale %}{# UK (BB, 6 Dec 2026): nothing on sale until VAT is settled. Locked too since 25 Dec ("No free scores anywhere anymore") #}
+    <div class="s3-price">Your level and plan are not on sale in the UK yet.</div>
+    <button type="button" class="s3-go" id="s3-go">Email me when they are &#8250;</button>
     {% else %}
     <div class="s3-price">
       {% if offer().active %}<s>{{ offer().regular }}</s> {% endif %}<b>{{ offer().price }}</b>
@@ -182,7 +182,7 @@
   var stu; try { stu = sessionStorage.getItem('jb_aud') === 'stu'; } catch (e) {}
   if (stu) { s3.remove(); return; }   // students keep their own free path
   var INTRO = {{ offer().active | tojson }};
-  var NOSALE = {{ no_sale | tojson }};   // not on sale where this visitor is: the main button emails the result
+  var NOSALE = {{ no_sale | tojson }};   // not on sale where this visitor is: the main button takes an email address
   var MAILRES = {{ (s3_free and score_free) | tojson }};
   var ev = function (n) { try { window.jbEv && window.jbEv(n); } catch (e) {} };
   s3.hidden = false; document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
@@ -214,7 +214,7 @@
       if (!mf || mailSent) return;
       ev('s3_mail_open'); mo.hidden = true; mf.hidden = false; s3.classList.add('s3-mailing');
       if (NOSALE) document.getElementById('s3-go').style.display = 'none';
-      mn.className = 's3-mail-note'; mn.textContent = MAILRES ? 'We email you your result and its link, plus an alert if this job\'s outlook changes. Unsubscribe anytime.' : 'We email you this one link, plus an alert if this job\'s outlook changes. Unsubscribe anytime.';
+      mn.className = 's3-mail-note'; mn.textContent = NOSALE ? 'We email you when it is on sale in the UK, plus an alert if this job\'s outlook changes. Unsubscribe anytime.' : MAILRES ? 'We email you your result and its link, plus an alert if this job\'s outlook changes. Unsubscribe anytime.' : 'We email you this one link, plus an alert if this job\'s outlook changes. Unsubscribe anytime.';
       setTimeout(function () { try { mi.focus(); } catch (e) {} }, 50);
   }
   window.jbS3Mail = openMail;
@@ -229,7 +229,7 @@
         .then(function (r) { return r.json().then(function (d) { return [r.status, d]; }); })
         .then(function (x) {
           var d = x[1];
-          if (d && d.ok) { ev('s3_mail_sent'); mailSent = true; mf.hidden = true; s3.classList.remove('s3-mailing'); mn.className = 's3-mail-note ok'; mn.textContent = MAILRES ? 'Sent. Your result is in your inbox.' : 'Sent. Check your inbox and open the link in Safari or Chrome.'; return; }
+          if (d && d.ok) { ev('s3_mail_sent'); mailSent = true; mf.hidden = true; s3.classList.remove('s3-mailing'); mn.className = 's3-mail-note ok'; mn.textContent = NOSALE ? 'Done. We will email you when it is on sale in the UK.' : MAILRES ? 'Sent. Your result is in your inbox.' : 'Sent. Check your inbox and open the link in Safari or Chrome.'; return; }
           b.disabled = false; ev('s3_mail_err'); mn.className = 's3-mail-note';
           mn.textContent = d && d.error === 'invalid_email' ? 'Please check the email address.' : (d && d.error === 'too_many' ? 'Already sent. Check your inbox.' : 'Could not send right now. Please try again.');
         })
