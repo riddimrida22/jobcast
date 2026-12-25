@@ -74,6 +74,8 @@ from riskcore import Profile, load_default_engine  # noqa: E402
 
 # Plan B, 4 Dec 2026, made the visitor's own score free again. Locked again 13 Dec 2026 (BB: "no more free
 # scores", "just a few demo scores", "for fun careers like strippers"): only the demo jobs below show a level.
+# 25 Dec 2026 (BB: "No free scores anywhere anymore"): the UK, where nothing is on sale yet, is locked too, and
+# the share card and job battle no longer print the level of a job that is not one of the demo jobs.
 SCORE_FREE = False
 from . import resume as resume_parser  # noqa: E402
 from . import brand  # noqa: E402
@@ -296,8 +298,6 @@ def create_app() -> Flask:
         ads = ads and request.args.get("from") != "college"     # nor on Privacy, Terms or Methodology opened from a college page
         no_sale = not geo.sale_allowed(request)
         return {"noindex": noindex, "no_sale": no_sale,
-                # With nothing on sale there (the UK), the level is always free.
-                "score_free": app.jinja_env.globals["score_free"] or no_sale,
                 "stripe_enabled": pay.configured(),
                 "stripe_pk": pay.publishable_key(),
                 "entitlement": _effective_entitlement(),
@@ -1065,7 +1065,9 @@ def create_app() -> Flask:
         from flask import Response
         png = card_mod.render_card(
             occ["title"], result.get("base_level", 0),
-            ((result.get("timeline") or {}).get("band") or {}).get("label", ""))
+            ((result.get("timeline") or {}).get("band") or {}).get("label", ""),
+            # No session here (link previews are fetched by robots), so only the demo jobs print a level.
+            locked=not (SCORE_FREE or occ["soc"] in app.jinja_env.globals["free_sample_socs"]))
         return Response(png, mimetype="image/png",
                         headers={"Cache-Control": "public, max-age=86400"})
 
@@ -1267,7 +1269,11 @@ def create_app() -> Flask:
         except Exception:
             exp = dem = None
         try:
-            token = store.add_watch(email, soc, source="paylink", exposure=exp, demand=dem)
+            from . import geo
+            on_sale = geo.sale_allowed(request)
+            # "uk_waitlist": asked to hear when the plan goes on sale where they are (geo.NO_SALE).
+            token = store.add_watch(email, soc, source="paylink" if on_sale else "uk_waitlist",
+                                    exposure=exp, demand=dem)
         except Exception as e:
             print(f"[paylink] store failed: {e}", file=sys.stderr, flush=True)
             return jsonify({"ok": False, "error": "store"}), 500
@@ -1278,9 +1284,7 @@ def create_app() -> Flask:
         price = (f"{o['price']} one time until {o['ends_label']} (normally {o['regular']})" if o["active"]
                  else f"{o['price']} one time")
         lvl = None
-        from . import geo
-        on_sale = geo.sale_allowed(request)
-        if SCORE_FREE or not on_sale:
+        if SCORE_FREE:
             try:   # same path as the job page itself, so the emailed level matches the page
                 lvl = engine.assess(Profile(title=title)).get("base_level")
             except Exception:
@@ -1304,6 +1308,19 @@ def create_app() -> Flask:
                     f'<p><a href="{link}" style="display:inline-block;background:#e0262b;color:#fff;font-weight:800;'
                     f'padding:12px 20px;border-radius:10px;text-decoration:none">See my result &rsaquo;</a></p>'
                     + "".join(f"<p>{p}</p>" for p in pitch) +
+                    '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
+                    f'<a href="{unsub}">Stop these emails</a>. JobBreak, ' + brand.site() + '</p>')
+        elif not on_sale:
+            link = f"{base}/jobs/{soc}?utm_source=email&utm_medium=waitlist"
+            subject = f"You are on the JobBreak list: {title}"
+            text = (f"The JobBreak plan for {title} is not on sale in the UK yet. "
+                    "You asked us to email you when it is.\n\n"
+                    f"Your job page: {link}\n\n"
+                    f"We may also email you if this job's outlook changes. Stop these emails: {unsub}\n\n"
+                    "JobBreak, " + brand.site() + "\n")
+            html = (f'<p>The JobBreak plan for <b>{title}</b> is not on sale in the UK yet. '
+                    'You asked us to email you when it is.</p>'
+                    f'<p><a href="{link}">Your job page</a></p>'
                     '<p style="color:#888;font-size:12px">We may also email you if this job&#39;s outlook changes. '
                     f'<a href="{unsub}">Stop these emails</a>. JobBreak, ' + brand.site() + '</p>')
         else:

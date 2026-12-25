@@ -1903,7 +1903,7 @@
     })();
   </script>
   {% endif %}
-  {% if no_sale %}<p class="muted" style="margin:0 auto 14px;max-width:470px;line-height:1.55">The full plan is not on sale in the UK yet. Your level is free.</p>{% else %}
+  {% if no_sale %}<p class="muted" style="margin:0 auto 14px;max-width:470px;line-height:1.55">Your level and plan are not on sale in the UK yet.</p>{% else %}
   <p class="muted" style="margin:0 auto 20px;max-width:470px;line-height:1.55">{{ t('fo.sub', 'Unlock your AI-researched breakdown, a 2-minute skills test that matches you to safer jobs near yours, your safer direction, the timeline and the step-by-step plan.') }} {% if offer().active %}Intro offer: {{ offer().price }} one time (normally {{ offer().regular }}), until {{ offer().ends_label }}.{% else %}{{ t('fo.price', 'One-time $4.99.') | usd }}{% endif %}</p>
   {% if offer().active %}<p class="fo-intro" style="margin:-8px auto 12px;max-width:470px;font-size:15.5px;font-weight:800;line-height:1.45;color:var(--ink)">Take advantage of the {{ offer().price }} intro price to get a start on future-proofing your livelihood, <span style="color:var(--alarm,#e0262b)">for you and your family</span>.</p>{% endif %}
   <p class="fo-fomo" style="margin:-6px auto 14px;font-size:14.5px;color:var(--ink)">Others are already checking their jobs. <b>Don&#39;t get left behind.</b></p>
@@ -2371,7 +2371,7 @@
     });
   }
   var _upInit = false;
-  var NOSALE = {{ no_sale | tojson }};   // UK: no paywall at all; the score screen emails the result instead
+  var NOSALE = {{ no_sale | tojson }};   // UK: no paywall at all; the score screen takes an email address instead
   function openUpsell(onComplete) {
     if (NOSALE) { if (window.jbS3 && window.jbS3Mail) window.jbS3Mail(); return; }
     var up = document.getElementById('upsell'); if (!up) return;

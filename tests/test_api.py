@@ -380,7 +380,11 @@ def test_battle_page(client):
     r = client.get("/battle?a=%s&b=%s" % tuple(socs))
     assert r.status_code == 200
     assert r.data.count(b'class="bt-card') == 2
-    assert b"data-level=" in r.data
+    # BB 25 Dec 2026, "No free scores anywhere anymore": the battle names a winner but prints no level.
+    import re
+    body = r.data.decode("utf-8")
+    assert "data-level=" not in body and "bt-num" not in body and "score is always free" not in body
+    assert not re.search(r"Level \d", body.split('class="bt"')[1].split("<script")[0]) and "Safer from AI than" in body
     r2 = client.get("/battle?a=nope&b=nope")
     assert r2.status_code == 200
     assert b'class="bt-arena"' not in r2.data and b'id="bt-form"' in r2.data
@@ -1105,18 +1109,20 @@ def _intro(monkeypatch, on):
 
 
 @pytest.mark.parametrize("intro", [True, False])
-def test_uk_visitor_gets_a_free_level_and_nothing_to_buy(client, monkeypatch, intro):
-    # BB 6 Dec 2026 ("Yes, both"): no sale in the UK until VAT is settled. The level stays free.
+def test_uk_visitor_sees_a_locked_level_and_nothing_to_buy(client, monkeypatch, intro):
+    # BB 6 Dec 2026: no sale in the UK until VAT is settled. Locked there too since 25 Dec ("No free scores anywhere anymore").
     import re
     _intro(monkeypatch, intro)
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
-    monkeypatch.setitem(client.application.jinja_env.globals, "score_free", False)   # free there even if locked elsewhere
+    monkeypatch.setitem(client.application.jinja_env.globals, "score_free", False)
     gb = {"CF-IPCountry": "GB"}
     soc, _ = _local_soc(client, "uk")
     html = client.get("/jobs/" + soc, headers=gb).get_data(as_text=True)
     s3 = html.split('id="s3"')[1].split("<style>")[0]
-    assert "The full plan is not on sale in the UK yet. Your level is free." in s3
-    assert re.search(r'id="s3-num">\d', s3) and "Email me my result &#8250;</button>" in s3
+    assert "Your level and plan are not on sale in the UK yet." in s3 and "Email me when they are &#8250;</button>" in s3
+    assert not re.search(r'id="s3-num">\d', s3) and 'class="s3-lock"' in s3
+    head = html.split("</head>")[0]
+    assert not re.search(r"Level \d", head) and "Your level is free" not in html
     for gone in ('id="s3-code"', "no subscription", "Apple Pay", "refund"):
         assert gone not in s3, gone
     assert 'id="upsell"' not in html and 'id="rlock"' not in html and "jane-danielle-promo" not in html
@@ -1176,6 +1182,20 @@ def test_result_email_by_country(client, monkeypatch, tmp_path):
     for i, c in enumerate(("GB", "CA", "US")):
         assert client.post("/v1/email-link", json={"email": "c%d@example.com" % i, "soc": soc}, headers={"CF-IPCountry": c}).status_code == 200
     uk, ca, us = sent
-    assert " of 10" in uk and "/unsubscribe?t=" in uk and "$" not in uk and "full plan" not in uk and "refund" not in uk.lower()
+    assert " of 10" not in uk and "not on sale in the UK yet" in uk and "/unsubscribe?t=" in uk and "$" not in uk and "full plan" not in uk and "refund" not in uk.lower()
     assert "US$0.99 one time" in ca and "normally US$4.99" in ca
     assert "$0.99 one time" in us and "US$" not in us and "Full refund within 14 days" in us
+
+
+def test_share_card_hides_a_paid_level(client, monkeypatch):
+    # BB 25 Dec 2026, "No free scores anywhere anymore": the card on every job link prints "?" unless a demo job.
+    from server import card
+    seen = {}
+    real = card.render_card
+    monkeypatch.setattr(card, "render_card", lambda *a, **k: (seen.update(k), real(*a, **k))[1])
+    soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
+    assert client.get("/jobs/%s/card.png" % soc).status_code == 200 and seen["locked"] is True
+    monkeypatch.setitem(client.application.jinja_env.globals, "free_sample_socs", [soc])     # as a demo job
+    assert client.get("/jobs/%s/card.png" % soc).status_code == 200 and seen["locked"] is False
+    # The picture itself does not change with the level when locked.
+    assert real("Nurse", 2, "Soon", locked=True) == real("Nurse", 9, "Later", locked=True) != real("Nurse", 9, "Later")

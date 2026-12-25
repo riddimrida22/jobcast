@@ -54,8 +54,9 @@ def _wrap(draw, text, font, max_w, max_lines=2):
     return lines[:max_lines]
 
 
-def render_card(title, level, band_label):
-    """Return PNG bytes for the given occupation title, 1-10 resilience level, and timeline band."""
+def render_card(title, level, band_label, locked=False):
+    """Return PNG bytes for the given occupation title, 1-10 resilience level, and timeline band.
+    locked: the level is paid, so print "?" with no tier colour, bar fill or band."""
     W, H = 1200, 630
     level = max(1, min(10, int(round(level or 0))))
     img = Image.new("RGB", (W, H), NAVY)
@@ -77,10 +78,10 @@ def render_card(title, level, band_label):
         y += 70
 
     # big level, coloured by level (high = safe = green)
-    sc = _level_color(level)
+    sc = MUTED if locked else _level_color(level)
     nf = _font(True, 168)
     y += 18
-    num = str(level)
+    num = "?" if locked else str(level)
     d.text((pad, y), num, font=nf, fill=sc)
     nw = d.textlength(num, font=nf)
     d.text((pad + nw + 26, y + 34), "/ 10", font=_font(False, 44), fill=MUTED)
@@ -90,12 +91,12 @@ def render_card(title, level, band_label):
     bar_y = y + 196
     bar_w = W - 2 * pad
     d.rounded_rectangle([pad, bar_y, pad + bar_w, bar_y + 24], radius=12, fill=PANEL)
-    fill_w = int(bar_w * level / 10)
+    fill_w = 0 if locked else int(bar_w * level / 10)
     if fill_w > 0:
         d.rounded_rectangle([pad, bar_y, pad + max(24, fill_w), bar_y + 24], radius=12, fill=sc)
 
     # timeline band + footer
-    if band_label:
+    if band_label and not locked:
         d.text((pad, bar_y + 44), band_label, font=_font(True, 38), fill=WHITE)
     d.text((pad, H - 68), brand.apply("See your job's timeline at JobBreak"), font=_font(False, 34), fill=ORANGE)
 
