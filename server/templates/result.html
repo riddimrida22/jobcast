@@ -165,6 +165,7 @@
   <section class="up-step" data-up="pay">
     <h2 class="up-q">{{ t('up.pay.q', 'Secure checkout') }}</h2>
     <p class="up-note up-pay-status" id="up-pay-status">{{ t('up.pay.loading', 'Loading secure checkout&hellip;') }}</p>
+    <button type="button" class="up-pay-alt" id="up-pay-alt" hidden>{{ t('up.pay.alt', 'Form not showing? Pay on the secure Stripe page') }} &rsaquo;</button>
     <div class="up-pay-box" id="up-pay-box"></div>
     <p class="up-note">{{ t('up.pay.note', 'Processed securely by Stripe. We never see your card details.') }}</p>
   </section>
@@ -2400,13 +2401,13 @@
           var s = document.createElement('script');
           s.src = 'https://js.stripe.com/v3/';
           s.onload = function () { resolve(window.Stripe); };
-          s.onerror = function () { reject(new Error('stripe_js')); };
+          s.onerror = function () { _stripeJs = null; reject(new Error('stripe_js')); };
           document.head.appendChild(s);
         });
         return _stripeJs;
       }
       function destroyEmbedded() { if (_embedded) { try { _embedded.destroy(); } catch (e) {} _embedded = null; } }
-      function closeUp() { if (steps[ui] && steps[ui].getAttribute('data-up') === 'pay') { try { window.jbEv && window.jbEv('pay_form_close'); } catch (e) {} } destroyEmbedded(); up.hidden = true; up.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+      function closeUp() { if (steps[ui] && steps[ui].getAttribute('data-up') === 'pay') { try { window.jbEv && window.jbEv('pay_form_close'); } catch (e) {} } payLeft(); destroyEmbedded(); up.hidden = true; up.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
       function show(n) {
         var prev = steps[ui] && steps[ui].getAttribute('data-up');
         var target = Math.max(0, Math.min(steps.length - 1, n));
@@ -2418,7 +2419,7 @@
         }
         ui = target;
         // Leaving the pay screen (e.g. Back) tears down the mounted Stripe widget.
-        if (prev === 'pay' && steps[ui].getAttribute('data-up') !== 'pay') destroyEmbedded();
+        if (prev === 'pay' && steps[ui].getAttribute('data-up') !== 'pay') { payLeft(); destroyEmbedded(); }
         steps.forEach(function (s, k) { s.classList.toggle('active', k === ui); });
         dots.querySelectorAll('i').forEach(function (d, k) { d.classList.toggle('on', k === ui); });
         nav.classList.toggle('first', ui === 0);
@@ -2432,46 +2433,99 @@
       // promo code, asks the server for a client_secret, then mounts the widget. If no publishable
       // key is configured the server returns a hosted url instead and we redirect, so the sale is
       // never blocked.
+      // Backup (BB, 25 Dec 2026: "Yes" to a backup Stripe page and error logging): if the form cannot load, the
+      // buyer goes to Stripe's own page; if it is slow, a button offers that page. _pay is the current attempt:
+      // `at` is the step it has reached (server, script, start, frame, ready), so a failure says where it happened.
+      var _pay = null;
+      function payRequest(embedded) {
+        var y = up.querySelector('input[name=up_plan]:checked');
+        var codeEl = document.getElementById('up-code');
+        var code = window._jbCode || (codeEl ? codeEl.value.trim() : '');
+        return fetch('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tier: 'tier2', period: (y && y.value) || 'once', embedded: embedded || undefined, code: code || undefined }) })
+          .then(function (r) { return r.json(); });
+      }
+      // Which step failed, counted (pay_err_<step>) and with Stripe's or the browser's own words in the server log.
+      function payErr(at, err) {
+        payEv('pay_err_' + at);
+        try {
+          var d = ((err && (err.code || err.name)) || '') + ': ' + ((err && err.message) || err || '');
+          fetch('/v1/ev', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: 'pay_err_detail', detail: at + ' ' + d }) }).catch(function () {});
+        } catch (e) {}
+      }
+      function payLeft() { if (_pay && _pay.at !== 'ready' && !_pay.hosted) payEv('pay_left_' + _pay.at); _pay = null; }
+      window.addEventListener('pagehide', payLeft);
+      function payHosted(how) {
+        var me = _pay, status = document.getElementById('up-pay-status'), alt = document.getElementById('up-pay-alt');
+        if (!me || me.hosted) return;
+        me.hosted = true; payEv('pay_hosted_' + how);
+        if (alt) alt.hidden = true;
+        if (status) { status.textContent = '{{ t("up.pay.opening", "Opening the secure payment page...") }}'; status.classList.remove('err'); }
+        payRequest(false).then(function (d) {
+          if (_pay !== me) return;
+          if (d.ok && d.url) { window.location.href = d.url; return; }
+          throw new Error((d && d.error) || 'checkout');
+        }).catch(function (err) {
+          if (_pay !== me) return;
+          me.hosted = false; payErr('hosted', err);
+          if (status) { status.textContent = '{{ t("up.pay.err", "We could not load secure checkout. Please go back and try again.") }}'; status.classList.add('err'); }
+          if (alt) alt.hidden = false;
+        });
+      }
+      var payAlt = document.getElementById('up-pay-alt');
+      if (payAlt) payAlt.addEventListener('click', function () { payHosted('tap'); });
       function mountPay() {
         var status = document.getElementById('up-pay-status');
         var box = document.getElementById('up-pay-box'); if (box) box.innerHTML = '';
         destroyEmbedded();
+        var me = _pay = { at: 'server', hosted: false };
+        if (payAlt) payAlt.hidden = true;
         if (status) { status.textContent = '{{ t("up.pay.loading", "Loading secure checkout…") }}'; status.classList.remove('err'); }
         window.jbEv && window.jbEv('checkout');
         window.jbEv && window.jbEv(window.__jbIAB ? 'checkout_iab' : 'checkout_web');
-        var y = up.querySelector('input[name=up_plan]:checked');
-        var period = (y && y.value) || 'once';
-        var codeEl = document.getElementById('up-code');
-        var code = window._jbCode || (codeEl ? codeEl.value.trim() : '');
-        fetch('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tier: 'tier2', period: period, embedded: true, code: code || undefined }) })
-          .then(function (r) { return r.json(); })
+        var waiting = function () { return _pay === me && me.at !== 'ready' && !me.hosted; };
+        setTimeout(function () { if (waiting() && payAlt) payAlt.hidden = false; }, 8000);
+        setTimeout(function () { if (waiting()) payEv('pay_form_slow'); }, 12000);
+        payRequest(true)
           .then(function (d) {
+            if (_pay !== me || me.hosted) return;
             if (d.ok && d.client_secret && d.pk) {
+              me.at = 'script';
               return loadStripeJs().then(function (Stripe) {
+                if (_pay !== me || me.hosted) return null;
+                me.at = 'start';
                 return Stripe(d.pk).initEmbeddedCheckout({ clientSecret: d.client_secret });
               }).then(function (checkout) {
+                if (!checkout) return;
+                if (_pay !== me || me.hosted) { try { checkout.destroy(); } catch (e) {} return; }
+                me.at = 'frame';
                 _embedded = checkout; checkout.mount('#up-pay-box');
                 if (status) status.textContent = '';
                 // Did the Stripe form actually load for this visitor? (29 Nov: tell "could not pay"
                 // apart from "chose not to pay".) Ready = the Stripe frame finished loading.
-                var t0 = Date.now(), done = false;
-                function ready() { if (done) return; done = true; payEv('pay_form_ready'); }
+                function ready() { if (!waiting()) return; me.at = 'ready'; if (payAlt) payAlt.hidden = true; payEv('pay_form_ready'); }
                 var tries = 0, poll = setInterval(function () {
                   var fr = box && box.querySelector('iframe');
                   if (fr && !fr._jbw) { fr._jbw = true; fr.addEventListener('load', function () { clearInterval(poll); ready(); }); }
                   if (++tries > 60) clearInterval(poll);
                 }, 200);
-                setTimeout(function () { if (!done) payEv('pay_form_slow'); }, 12000);
               });
             }
-            if (d.ok && d.url) { window.location.href = d.url; return; }   // hosted fallback (no pk)
+            if (d.ok && d.url) { me.hosted = true; window.location.href = d.url; return; }   // hosted fallback (no pk)
             throw new Error((d && d.error) || 'checkout');
           })
           .catch(function (err) {
+            if (_pay !== me || me.hosted) return;
             payEv('pay_form_fail');
             payEv(err && err.message === 'stripe_js' ? 'pay_fail_js' : 'pay_fail_srv');
-            if (status) { status.textContent = '{{ t("up.pay.err", "We could not load secure checkout. Please go back and try again.") }}'; status.classList.add('err'); }
+            payErr(me.at, err);
+            destroyEmbedded();
+            if (err && err.message === 'not_on_sale_here') {
+              if (status) { status.textContent = '{{ t("up.pay.err", "We could not load secure checkout. Please go back and try again.") }}'; status.classList.add('err'); }
+              return;
+            }
+            payHosted('auto');
           });
       }
       // Payment-form events, plus an _iab copy inside TikTok/Instagram's own browsers.

@@ -1554,6 +1554,14 @@ def create_app() -> Flask:
             vid = hashlib.sha256(f"{ip}|{ua}|{day}|{app.secret_key}".encode("utf-8", "ignore")).hexdigest()[:16]
             from . import analytics_store as an
             from . import geo
+            if name == "pay_err_detail":
+                # Why a payment form failed, for the server log only: printable ASCII, short, with any
+                # Stripe id or secret and any email address removed.
+                d = re.sub(r"[^ -~]", " ", str(body.get("detail") or ""))[:400]
+                d = re.sub(r"\b(cs|pk|sk|pi|rk)_[A-Za-z0-9_]+|\S+@\S+", "[removed]", d)[:200]
+                print(f"[payform] {brand.current()['key']} {geo.visitor_country(request) or '--'} {d}",
+                      file=sys.stderr, flush=True)
+                return ("", 204)
             an.record("/_ev/" + name, "", vid, country=geo.visitor_country(request))
         except Exception:
             pass

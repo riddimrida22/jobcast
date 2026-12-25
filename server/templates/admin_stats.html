@@ -102,6 +102,9 @@
       <tr><td>&nbsp;&nbsp;Payment form FAILED to load (pay_form_fail)</td><td class="num">{{ uv(['pay_form_fail'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail']) }}</td></tr>
       <tr><td>&nbsp;&nbsp;Payment form slow, over 12 seconds (pay_form_slow)</td><td class="num">{{ uv(['pay_form_slow'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_slow']) }}</td></tr>
       <tr><td>&nbsp;&nbsp;Closed the payment form without paying (pay_form_close)</td><td class="num">{{ uv(['pay_form_close'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_close']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Sent to the backup Stripe page (pay_hosted_auto + pay_hosted_tap)</td><td class="num">{{ uv(['pay_hosted_auto','pay_hosted_tap'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_hosted_auto','pay_hosted_tap']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Backup page failed too (pay_err_hosted)</td><td class="num">{{ uv(['pay_err_hosted'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_err_hosted']) }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Left before the form loaded (pay_left_*)</td><td class="num">{{ uv(['pay_left_server','pay_left_script','pay_left_start','pay_left_frame'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_left_server','pay_left_script','pay_left_start','pay_left_frame']) }}</td></tr>
       <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form loaded (pay_form_ready_iab)</td><td class="num">{{ uv(['pay_form_ready_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_ready_iab']) }}</td></tr>
       <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form failed (pay_form_fail_iab)</td><td class="num">{{ uv(['pay_form_fail_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail_iab']) }}</td></tr>
     </table>
