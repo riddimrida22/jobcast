@@ -1,11 +1,13 @@
 {# Result-page side panels (fill the empty desktop gutters; stack under the result on phones).
    Every Level shown here comes from the engine via side_panels(); nothing is invented. #}
 {% set sp = side_panels() %}
+{# BB 26 Dec 2026: "no more free scores" beyond the demo jobs: other jobs show "?" here. #}
+{% set sp_open = (not stripe_enabled) or (entitlement and entitlement not in ('free', 'student')) or score_free or r.occupation.soc in free_sample_socs %}
 {% from "_jobo.html" import jobo %}
 {% macro lvrow(item) -%}
 <a class="sp-row" href="/jobs/{{ item.soc }}">
   {% set jp = job_people(item.soc) %}<span class="sp-name">{{ item.label }}{% if jp %}<small class="sp-ppl">{{ jp.emp | ppl(true) }} people</small>{% endif %}</span>
-  <span class="sp-lv {{ 'hi' if item.level >= 8 else ('mid' if item.level >= 5 else 'lo') }}">{{ item.level }}</span>
+  {% if item.soc in free_sample_socs %}<span class="sp-lv {{ 'hi' if item.level >= 8 else ('mid' if item.level >= 5 else 'lo') }}">{{ item.level }}</span>{% else %}<span class="sp-lv mid" title="In the full plan">?</span>{% endif %}
 </a>
 {%- endmacro %}
 <style>
@@ -42,7 +44,7 @@
     <p class="sp-kicker risk">On AI's menu</p>
     <p class="sp-title">Meanwhile, AI is coming for...</p>
     {% for it in sp.menu %}{{ lvrow(it) }}{% endfor %}
-    <p class="sp-foot">Level 1 to 10, 10 = safest. Tap any job to see why. Scored from the official O*NET job category.</p>
+    <p class="sp-foot">Level 1 to 10, 10 = safest. Levels are in the full plan; the demo jobs are free. Tap any job to see why. Scored from the official O*NET job category.</p>
   </div>{% endif %}
   {% endif %}
 </aside>
@@ -50,11 +52,12 @@
 <aside class="rx-side rx-right" aria-label="Share and trending jobs">
   <div class="sp-card" style="text-align:center">
     {# Tone rule: never celebrate someone's bad news. Jobo breakdances only for a safe Level (7+). #}
-    <div class="sp-jobo-rig">{{ jobo('breakdance' if r.base_level >= 7 else 'still', size=170) }}</div>
+    {% if sp_open %}<div class="sp-jobo-rig">{{ jobo('breakdance' if r.base_level >= 7 else 'still', size=170) }}</div>
     <p class="sp-title" style="margin-bottom:2px">Your job is a Level {{ r.base_level }}.</p>
     <p class="muted" style="font-size:13px;margin:0 0 6px">{{ "Think your friends can beat it?" if r.base_level >= 7 else "See where your friends land." }}</p>
     <button type="button" class="sp-btn" id="sp-share">Share my Level</button>
-    <button type="button" class="secondary sp-btn" id="sp-challenge">Challenge a friend</button>
+    <button type="button" class="secondary sp-btn" id="sp-challenge">Challenge a friend</button>{% else %}<div class="sp-jobo-rig">{{ jobo('still', size=170) }}</div>
+    <p class="sp-title" style="margin-bottom:2px">Your job's level is in the full plan.</p>{% endif %}
     <a class="secondary sp-btn" href="/battle?a={{ r.occupation.soc }}" style="text-decoration:none;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--ink)" onclick="try{window.jbEv&&window.jbEv('battle_entry_result')}catch(e){}">&#9876; Battle my job vs another</a>
     <div class="sp-note" id="sp-note" aria-live="polite"></div>
   </div>
@@ -69,7 +72,7 @@
 
 <script>
 (function () {
-  var lvl = {{ r.base_level | tojson }}, job = {{ (r.occupation.title or '') | tojson }};
+  var lvl = {{ (r.base_level if sp_open else none) | tojson }}, job = {{ (r.occupation.title or '') | tojson }};
   var home = location.origin + '/';
   var note = document.getElementById('sp-note');
   function ev(n) { try { if (window.jbEv) window.jbEv(n); } catch (e) {} }

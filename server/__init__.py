@@ -244,6 +244,12 @@ def create_app() -> Flask:
             error = "Incorrect username or password. Please try again."
         return render_template("login.html", error=error, next=nxt)
 
+    def _demo_socs():
+        """The demo jobs (FREE_SAMPLES, set below): anyone sees their level and the whole paid result,
+        so a visitor sees exactly what a purchase gives (BB 26 Dec 2026: "let those be free, with the
+        full reveal of what is given once a user pays", "but users wont be able to see any more free scores")."""
+        return {s for s, _ in FREE_SAMPLES}
+
     def _effective_entitlement():
         """Entitlement for the job the visitor is CURRENTLY on (session['jb_soc']).
         - an active SUBSCRIPTION (jb_sub) = open access to every job;
@@ -255,9 +261,11 @@ def create_app() -> Flask:
         sub = session.get("jb_sub")
         if sub:
             return sub
+        cur = session.get("jb_soc")
+        if cur in _demo_socs():
+            return "tier2"     # demo job: the full paid result, free to anyone (BB 26 Dec 2026)
         if session.get("jb_tier") == "student":
             return "student"
-        cur = session.get("jb_soc")
         jobs = session.get("jb_jobs") or {}
         if cur and isinstance(jobs, dict) and cur in jobs:
             return jobs[cur]
@@ -273,6 +281,8 @@ def create_app() -> Flask:
             return sub
         jobs = session.get("jb_jobs") or {}
         key = soc or session.get("jb_soc")     # only the job asked about; a buy unlocks just that job
+        if key in _demo_socs():
+            return "tier2"     # demo job: the full paid result, free to anyone (BB 26 Dec 2026)
         if key and isinstance(jobs, dict) and key in jobs:
             return jobs[key]
         return session.get("jb_tier", "free")   # older sessions that still carry a global tier
@@ -434,10 +444,33 @@ def create_app() -> Flask:
         q = request.args.get("q", "")
         return jsonify({"query": q, "suggestions": engine.snapshot.suggest_titles(q)})
 
+    def _level_open(soc):
+        """True when this visitor may see this job's level: payments off (preview), the score is free,
+        a demo job, or a paid tier for this job. Students without a paid tier do not (26 Dec 2026)."""
+        from . import payments as pay
+        if not pay.configured() or SCORE_FREE or soc in [s for s, _ in FREE_SAMPLES]:
+            return True
+        ent = _entitlement_for(soc)
+        return bool(ent) and ent not in ("free", "student")
+
+    def _strip_levels(result):
+        """Remove every level and exposure figure from an API answer (BB 26 Dec 2026: "no more free
+        scores"). Task names, sources and safer-move job titles stay: that is the basic information."""
+        for k in ("base_level", "base_exposure", "exposure", "exposure_range", "snapshot", "timeline",
+                  "key_drivers", "wages", "strategies", "geo"):
+            result.pop(k, None)
+        result["tasks"] = [{"name": t.get("name")} for t in (result.get("tasks") or []) if isinstance(t, dict)]
+        result["adjacent_lower_risk"] = [{"soc": a.get("soc"), "title": a.get("title")}
+                                         for a in (result.get("adjacent_lower_risk") or []) if isinstance(a, dict)]
+        result["locked"] = True
+        return result
+
     @app.post("/v1/assess")
     def api_assess():
         source = request.get_json(silent=True) or request.form
         result = engine.assess(profile_from(source))
+        if result.get("ok") and not _level_open((result.get("occupation") or {}).get("soc")):
+            result = _strip_levels(result)
         return jsonify(result), (200 if result.get("ok") else 404)
 
     @app.post("/v1/whatif")
@@ -445,6 +478,10 @@ def create_app() -> Flask:
         body = request.get_json(silent=True) or {}
         profile = profile_from(body.get("profile", {}))
         result = engine.what_if(profile, body.get("overrides", {}))
+        base = result.get("baseline") if isinstance(result, dict) else None
+        soc = ((base or {}).get("occupation") or {}).get("soc") if isinstance(base, dict) else None
+        if soc is None or not _level_open(soc):
+            return jsonify({"ok": False, "error": "payment_required", "locked": True}), 402
         return jsonify(result)
 
     @app.post("/v1/plan")
@@ -614,8 +651,9 @@ def create_app() -> Flask:
 
     # Three sample jobs whose score stays free while everyone else's is paid (BB 30 Nov 2026). The
     # site's own search maps "exotic dancer" to Dancers and "doctor" to Family Medicine Physicians.
-    FREE_SAMPLES = [("27-2031.00", "Exotic dancer"), ("11-1031.00", "Politician"), ("39-4031.00", "Mortician"),
-                    ("41-9012.00", "Model")]
+    # 26 Dec 2026 (BB): "the exotic dancer should be taken out", "lets keep politicians, fisherman, polic officer",
+    # "anyone should see the demo scores". Every other level is paid, for students too ("generic students not anymore").
+    FREE_SAMPLES = [("11-1031.00", "Politician"), ("45-3031.00", "Fisherman"), ("33-3051.00", "Police officer")]
     _free_cache = {}
 
     def free_samples():

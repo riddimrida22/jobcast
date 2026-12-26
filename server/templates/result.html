@@ -98,7 +98,9 @@
     <button type="button" id="rv-share" style="margin-top:14px;background:none;border:none;color:inherit;opacity:.85;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>{{ t('share.reveal') }}</button>
   </div>
 </div>
-<script id="reveal-data" type="application/json">{{ {"exposure": r.base_exposure, "level": r.base_level, "band": r.timeline.band.id, "title": r.occupation.title} | tojson }}</script>
+{# BB 26 Dec 2026: "no more free scores" beyond the demo jobs. A locked page never carries the level, not even in its code. #}
+{% set lvl_open = (not stripe_enabled) or (entitlement and entitlement not in ('free', 'student')) or score_free or r.occupation.soc in free_sample_socs %}
+<script id="reveal-data" type="application/json">{{ {"exposure": r.base_exposure if lvl_open else none, "level": r.base_level if lvl_open else none, "band": r.timeline.band.id, "title": r.occupation.title} | tojson }}</script>
 <script id="tasks-data" type="application/json">[{% for t in r.tasks %}{"name": {{ t.name|tojson }}, "mx": {{ (t.ai if t.ai >= t.robo else t.robo)|round|int }}, "exposed": {{ t.exposed|tojson }}}{{ "," if not loop.last }}{% endfor %}]</script>
 
 <!-- Full-screen upsell: pitch the AI plan, then a demo of the order flow -->
@@ -234,16 +236,20 @@
 {% set lvl = r.base_level %}
 {# Resilience LEVEL 1-10: 10 = safe, 1 = extinct. HIGH IS GOOD, so colour follows the level: low = danger (red). #}
 {% set lvlword = t('lvl.w.extinct', 'Extinction risk') if lvl <= 2 else (t('lvl.w.endangered', 'Endangered') if lvl <= 4 else (t('lvl.w.exposed', 'Exposed') if lvl <= 6 else (t('lvl.w.resilient', 'Resilient') if lvl <= 8 else t('lvl.w.safe', 'Future-proof')))) %}
-<div id="hero-score" class="hero-score hero-{{ 'hi' if lvl <= 3 else ('mid' if lvl <= 6 else 'lo') }}" aria-label="Your AI resilience level, 10 is safe and 1 is extinct">
+{% if lvl_open %}<div id="hero-score" class="hero-score hero-{{ 'hi' if lvl <= 3 else ('mid' if lvl <= 6 else 'lo') }}" aria-label="Your AI resilience level, 10 is safe and 1 is extinct">
   <div class="hs-num"><b id="hs-num">{{ lvl }}</b><span>/10</span></div>
   <div class="hs-meta">
     <div class="hs-lvl" id="hs-lvl">{{ lvlword }}</div>
-    <div class="hs-sub">{{ t('lvl.scale', '10 = safe, 1 = extinct') }} &middot; {{ t('lvl.safer', 'safer than') }} {{ (100 - be)|round|int }}% {{ t('lvl.ofjobs', 'of jobs') }}</div>
+    <div class="hs-sub">{{ t('lvl.scale', '10 = safe, 1 = extinct') }} &middot; {{ t('lvl.safer', 'safer than') }} {{ (100 - be)|round|int }}% {{ t('lvl.ofjobs', 'of jobs') }}</div>{% else %}<div id="hero-score" class="hero-score hero-mid" aria-label="AI resilience level, part of the full plan">
+  <div class="hs-num"><b id="hs-num">?</b><span>/10</span></div>
+  <div class="hs-meta">
+    <div class="hs-lvl" id="hs-lvl">{{ t('lvl.locked', 'Part of the full plan') }}</div>
+    <div class="hs-sub">{{ t('lvl.scale', '10 = safe, 1 = extinct') }}</div>{% endif %}
   </div>
 </div>
 {% set win_lab = '2027&ndash;2029' if bid == 'near_term_high' else ('2031&ndash;2036' if bid == 'partial_5_10yr' else 'late 2030s+') %}
-<div class="hud-readout hero-{{ 'hi' if lvl <= 3 else ('mid' if lvl <= 6 else 'lo') }}" id="hud-readout" aria-hidden="true">
-  <div class="hr-meter"><i id="hs-meter-i" style="width:{{ lvl * 10 }}%"></i></div>
+<div class="hud-readout hero-{{ ('hi' if lvl <= 3 else ('mid' if lvl <= 6 else 'lo')) if lvl_open else 'mid' }}" id="hud-readout" aria-hidden="true">
+  <div class="hr-meter"><i id="hs-meter-i" style="width:{{ (lvl * 10) if lvl_open else 0 }}%"></i></div>
   <div class="hr-chips">
     <span class="hr-chip"><b>Resilience</b></span>
     <span class="hr-chip"><b>Window</b> <span class="hv" id="hr-win">{{ win_lab|safe }}</span></span>
@@ -251,7 +257,7 @@
   </div>
 </div>
 <p class="verdict"><strong>{{ t('seo.short', 'The short version:') }}</strong> {{ t('seo.v.pre', 'this role is') }} {{ vlvl }} {{ t('seo.v.mid', 'to automation,') }} {{ vtim }}{{ t('seo.v.suf', '. It is a sourced range, not a verdict, and the detail is below.') }}</p>
-{% from "_workforce.html" import job_numbers, ubi_card %}{% if not paid %}{{ job_numbers(r) }}{% from "_findings.html" import findings_flash %}{{ findings_flash('ff-job') }}{{ ubi_card(r) }}{% endif %}
+{% from "_workforce.html" import job_numbers, ubi_card %}{% if not paid %}{{ job_numbers(r, lvl_open) }}{% from "_findings.html" import findings_flash %}{{ findings_flash('ff-job') }}{{ ubi_card(r) }}{% endif %}
 {# The promo rail (localize CTA, trust, share, refer-a-friend) only shows for PAID users. The
    FREE score page stays the clean hook - just the score + one "see what to do" offer (-> buy).
    Students get their generic block. (funnel-score-then-sale: score = the only free thing.) #}
@@ -2221,6 +2227,7 @@
   } catch (e) {}{% endif %}
   var data = {}; try { data = JSON.parse(document.getElementById('reveal-data').textContent) || {}; } catch (e) {}
   var exp = Math.round(+data.exposure || 0);
+  var LVL_LOCKED = (data.level == null);   // 26 Dec 2026: a locked page carries no level
   var lvl = Math.round(+data.level || 0);  // resilience LEVEL 1-10 (10 = safe, 1 = extinct); HIGH is GOOD
   // Payment state: when Stripe is live the paywall goes to real checkout; subscribers skip it.
   var STRIPE = {{ stripe_enabled|tojson }}, ENT = {{ entitlement|tojson }}, STRIPE_PK = {{ stripe_pk|tojson }};
@@ -2250,6 +2257,7 @@
     }
     var cr = document.getElementById('rv-crunch'); if (cr) cr.hidden = true;
     var done = document.getElementById('rv-done'); if (done) done.hidden = false;
+    if (LVL_LOCKED) { var rn = document.getElementById('rv-num'); if (rn) rn.textContent = '?'; var rb = document.getElementById('rv-badge'); if (rb) rb.textContent = 'Your level is in the full plan'; var rm = document.getElementById('rv-msg'); if (rm) rm.textContent = ''; return; }
     var tier = lvl <= 3 ? 'storm' : (lvl >= 7 ? 'safe' : 'mixed');  // low level = danger
     ov.classList.add(tier);
     var badge = document.getElementById('rv-badge'), msg = document.getElementById('rv-msg');
