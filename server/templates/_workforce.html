@@ -160,14 +160,15 @@
 {% endif %}
 {%- endmacro %}
 
-{% macro job_numbers(r) -%}
+{% macro job_numbers(r, lvl_open=true) -%}
 {# Result page: how many people do this job, its share of US jobs, the BLS trend, and where it sits
    in the US by Level. Facts only, no jokes (tone rule: visitor's own job). #}
 {% set wf = workforce() %}
 {% set jp = job_people(r.occupation.soc) %}
 {% if wf.total %}
 {% set lvl = r.base_level %}
-{% set band = 'Level 1-3' if lvl <= 3 else ('Level 4-6' if lvl <= 6 else 'Level 7-10') %}
+{# A locked page (26 Dec 2026) names no slice, so the chart does not give the level away. #}
+{% set band = ('Level 1-3' if lvl <= 3 else ('Level 4-6' if lvl <= 6 else 'Level 7-10')) if lvl_open else '' %}
 {% set bandn = wf.bands.low if lvl <= 3 else (wf.bands.mid if lvl <= 6 else wf.bands.high) %}
 <section class="wf-card" style="width:100%;margin:14px 0 0" aria-label="How many people do this job">
   <p class="wf-k" style="color:var(--muted)">The people behind this score</p>
@@ -180,14 +181,14 @@
   {% endif %}
   {% endif %}
   <div class="wf-split">
-    {{ donut([(wf.bands.low, '#e0613f', 'Level 1-3'), (wf.bands.mid, '#d9a13a', 'Level 4-6'), (wf.bands.high, '#4fb58a', 'Level 7-10')], size=140, big=(wf.total | ppl(true)), small='US jobs', dim=band) }}
+    {{ donut([(wf.bands.low, '#e0613f', 'Level 1-3'), (wf.bands.mid, '#d9a13a', 'Level 4-6'), (wf.bands.high, '#4fb58a', 'Level 7-10')], size=140, big=(wf.total | ppl(true)), small='US jobs', dim=(band or none)) }}
     <ul class="wf-leg">
-      <li{% if band != 'Level 1-3' %} style="opacity:.55"{% endif %}><i style="background:#e0613f"></i><span>Level 1-3, most exposed</span><b>{{ wf.bands.low | ppl(true) }}</b></li>
-      <li{% if band != 'Level 4-6' %} style="opacity:.55"{% endif %}><i style="background:#d9a13a"></i><span>Level 4-6</span><b>{{ wf.bands.mid | ppl(true) }}</b></li>
-      <li{% if band != 'Level 7-10' %} style="opacity:.55"{% endif %}><i style="background:#4fb58a"></i><span>Level 7-10, safest</span><b>{{ wf.bands.high | ppl(true) }}</b></li>
+      <li{% if band and band != 'Level 1-3' %} style="opacity:.55"{% endif %}><i style="background:#e0613f"></i><span>Level 1-3, most exposed</span><b>{{ wf.bands.low | ppl(true) }}</b></li>
+      <li{% if band and band != 'Level 4-6' %} style="opacity:.55"{% endif %}><i style="background:#d9a13a"></i><span>Level 4-6</span><b>{{ wf.bands.mid | ppl(true) }}</b></li>
+      <li{% if band and band != 'Level 7-10' %} style="opacity:.55"{% endif %}><i style="background:#4fb58a"></i><span>Level 7-10, safest</span><b>{{ wf.bands.high | ppl(true) }}</b></li>
     </ul>
   </div>
-  <p class="wf-sub" style="margin:0">This job is in the <b>{{ band }}</b> slice, with {{ bandn | ppl }} US workers.</p>
+  {% if band %}<p class="wf-sub" style="margin:0">This job is in the <b>{{ band }}</b> slice, with {{ bandn | ppl }} US workers.</p>{% else %}<p class="wf-sub" style="margin:0">Where this job sits is part of the full plan.</p>{% endif %}
   <p class="wf-foot">Sources: BLS employment counts (May 2025) and BLS Employment Projections (to 2035), across the {{ wf.total | ppl }} jobs in the occupations we score. <a class="wf-geek" href="/methodology">How we calculate this &#8250;</a></p>
 </section>
 {% endif %}

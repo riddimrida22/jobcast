@@ -707,7 +707,7 @@ def test_free_sample_scores_and_promo_line(client, monkeypatch):
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     from server import create_app
     app = client.application
-    assert app.jinja_env.globals["free_sample_socs"] == ["27-2031.00", "11-1031.00", "39-4031.00", "41-9012.00"]
+    assert app.jinja_env.globals["free_sample_socs"] == ["11-1031.00", "45-3031.00", "33-3051.00"]
     soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
     html = client.get("/jobs/" + soc).data.decode("utf-8")
     s3 = html.split('id="s3"')[1].split('<style>')[0]
@@ -1216,3 +1216,14 @@ def test_share_card_hides_a_paid_level(client, monkeypatch):
     assert client.get("/jobs/%s/card.png" % soc).status_code == 200 and seen["locked"] is False
     # The picture itself does not change with the level when locked.
     assert real("Nurse", 2, "Soon", locked=True) == real("Nurse", 9, "Later", locked=True) != real("Nurse", 9, "Later")
+
+
+def test_locked_job_carries_no_level_anywhere(client, monkeypatch):
+    """BB 26 Dec 2026: "no more free scores" beyond the demo jobs, students included."""
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_x")
+    html = client.get("/jobs/23-1011").get_data(as_text=True)
+    assert 'id="hs-num">?<' in html
+    assert '"level": null' in html and "Your job is a Level" not in html and "slice, with" not in html
+    api = client.post("/v1/assess", json={"title": "lawyer"}).get_json()
+    assert api.get("locked") is True and "base_level" not in api and "exposure" not in api
+    assert all(set(a) <= {"soc", "title"} for a in api.get("adjacent_lower_risk", []))

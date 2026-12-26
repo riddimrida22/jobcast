@@ -35,6 +35,8 @@ Fits one phone screen, including inside the TikTok and Instagram browsers. Conta
 
 ### 3. Score and offer: NO SCROLLING
 
+**26 Dec 2026 (Bertrand, typed in chat):** "show the selected free careers on the select your career page to show them what they can get if they buy", "but no free scores", "the exotic dancer should be taken out", "lets keep politicians, fisherman, polic officer", "let those be free, with the full reveal of what is given once a user pays", "but users wont be able to see any more free scores beyond those", "generic students not anymore", "they can get basic information". So: the demo jobs are Politician, Fisherman and Police officer; each opens the FULL paid result free; screen 2 gains one line linking them ("Free examples, see what you get"). Every other job's level is gone from the page code, the side panels, the slice chart and the /v1/assess and /v1/whatif answers, for students as well; students keep the basic information (named safer careers, no levels). Students at a school that pays for the portal keep their portal access.
+
 **In force: the score is LOCKED everywhere.** Locked again 13 Dec 2026 (Bertrand: "no more free scores", "just a
 few demo scores"), and in the UK too from 25 Dec 2026 ("No free scores anywhere anymore"). Only the four demo
 jobs show a level (exotic dancer, politician, mortician, model). UK visitors, who cannot buy yet, see "Your level
