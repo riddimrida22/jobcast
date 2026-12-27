@@ -20,7 +20,7 @@
       .groups summary { margin:0; padding:13px 14px; cursor:pointer; display:flex; justify-content:space-between; font-size:16.5px; } .groups summary::after { content:"+"; font-size:20px; line-height:1; color:var(--muted); } .groups details[open] summary::after { content:"-"; }
       .groups .in { padding:0 10px 4px; } .find { margin:14px 0 18px; } .find button { padding:12px 16px; } }
 {% endblock %}
-{% macro card(k) %}{% set on = c.open and k.soc in c.open %}<a class="card{{ (' full' if on else ' later') if c.open }}" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}{% if c.open %}<span class="tag">{{ 'Open in this demo' if on else 'Full portal only' }}</span>{% endif %}</span><span class="lv t-{{ k.tone }}"><span class="vh">Level </span>{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endmacro %}
+{% macro card(k) %}{% set on = c.open and k.soc in c.open %}<a class="card{{ (' full' if on else ' later') if c.open }}" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}{% if c.open %}<span class="tag">{{ 'Open in this demo' if on else 'Full portal only' }}</span>{% endif %}</span>{% if c.sample %}<span class="lv t-open"><span class="vh">Level </span>?</span>{% else %}<span class="lv t-{{ k.tone }}"><span class="vh">Level </span>{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span>{% endif %}</a>{% endmacro %}
 {% block content %}
 {% block intro %}<h1>Will AI change the career you are studying for?</h1>
 <p class="lead">Pick a career to see how exposed it is, which tasks are likely to change, and where the same skills could take you. Free for {{ c.name }} students.</p>{% endblock %}
@@ -39,7 +39,7 @@
 {% if c.open %}<h2>Open in this demo: try these {{ c.open|length }}</h2>
 <div class="now">{% for name, cards in groups %}{% for k in cards if k.soc in c.open %}{{ card(k) }}{% endfor %}{% endfor %}</div>
 <h2>Only in the full portal</h2>
-<p class="small sub">These open on {{ 'a school' if c.kind == 'school' else 'a college' }}'s own portal, which has more than 1,000 careers. Here you see only the level.</p>
+<p class="small sub">These open on {{ 'a school' if c.kind == 'school' else 'a college' }}'s own portal, which has more than 1,000 careers, each with its level.</p>
 {% else %}<h2>Or start with one of these</h2>{% endif %}
 <div class="groups">
   {% for name, cards in groups %}<details open><summary>{{ name }}</summary><div class="in">
