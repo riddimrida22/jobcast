@@ -218,3 +218,18 @@ def test_sample_opens_five_careers_and_a_real_page_opens_all(make, monkeypatch):
     assert "What you can do now" in text(c, "/school/north/47-2111.00") and "card full" not in text(c, "/school/north")
     real = text(c, "/school/north") + text(c, "/school/north/13-2011.00") + text(c, "/school/north/counselors")
     assert "demo" not in real.lower() and "full portal" not in real.lower() and "Or start with one of these" in real
+
+
+def test_demo_pages_show_no_level(make, monkeypatch):
+    # BB, 27 Dec 2026: the demo is public, so no career level shows on it; a school's own portal keeps them.
+    import re
+    monkeypatch.setenv("JOBCAST_COLLEGE_SAMPLE", "1")
+    c = enter(make(one(open=["29-1141.00"]), sample=True))
+    lv = re.compile(r'class="(?:lv|num) t?-?c?-?(?:low|mid|high)"|Level \d|level \d|\d+<small> of 10')
+    for path in ("/school/sample", "/school/sample/counselors", "/school/sample/13-2011.00", "/school/sample/23-1011.00",
+                 "/college/sample", "/college/sample/13-2011.00", "/college/sample/23-1011.00"):
+        h = text(c, path)
+        assert not lv.search(h), (path, lv.findall(h)[:3])
+        assert "?" in h, path
+    real = text(c, "/school/north") + text(c, "/school/north/13-2011.00")
+    assert re.search(r"Level \d|\d+<small> of 10", real)

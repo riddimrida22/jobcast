@@ -8,8 +8,8 @@
 {% endblock %}
 {% block content %}
 <a class="noprint" href="{{ c.base }}">Choose another career</a>
-<h1 style="margin-top:8px">{{ r.title }} <span class="lv t-{{ r.tone }}" style="font-size:18px;height:34px;vertical-align:middle">Level {{ r.low if r.firm else r.low ~ ' to ' ~ r.high }}</span></h1>
-<p class="lead"><b>Not open in this demo.</b> This career opens in the full portal. In the demo you see only its level.</p>
+<h1 style="margin-top:8px">{{ r.title }} <span class="lv t-open" style="font-size:18px;height:34px;vertical-align:middle">Level ?</span></h1>
+<p class="lead"><b>Not open in this demo.</b> This career, with its level, opens in the full portal.</p>
 <div class="two">
   <section class="box"><h2>What the full portal has</h2><ul>
     <li>The {{ place }}'s name and color{{ ', and its logo if it wishes' if c.kind == 'school' }}</li>
@@ -22,6 +22,6 @@
     <li>No ads, prices or accounts</li>
     <li>Totals of which careers students look at, and nothing about any one student</li>{% endif %}</ul>
     <p style="margin:12px 0 0">To ask about a portal for your {{ place }}, please write to {{ support_email }}.</p></section>
-  <section class="box"><h2>Open in this demo</h2>{% for k in opens %}<a class="card" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-{{ k.tone }}">{{ k.low if k.low == k.high else k.low ~ ' to ' ~ k.high }}</span></a>{% endfor %}</section>
+  <section class="box"><h2>Open in this demo</h2>{% for k in opens %}<a class="card" href="{{ c.base }}/{{ k.soc }}"><span>{{ k.title }}</span><span class="lv t-open">?</span></a>{% endfor %}</section>
 </div>
 {% endblock %}

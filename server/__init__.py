@@ -875,7 +875,9 @@ def create_app() -> Flask:
             parts = occ["title"].split(",")
             qual = len(parts) > 1 and parts[1].strip().split(" ")[0] in ("Except", "All", "General", "Including")
             items.append({"soc": occ["soc"], "title": (parts[0] if qual else occ["title"]).strip(),
-                          "level": engine.resilience_level(round(engine.display_exposure(occ))),
+                          # Only the three demo jobs carry a level (BB, 27 Dec 2026: no free levels).
+                          "level": engine.resilience_level(round(engine.display_exposure(occ)))
+                                   if occ["soc"] in _demo_socs() else None,
                           "mins": max(1, int((now - r["ts"]) // 60))})
         data = {"ok": True, "items": items}
         _recent_cache.update(ts=now, data=data)
@@ -2094,8 +2096,9 @@ def create_app() -> Flask:
 
     @app.get("/play")
     def play():
-        """Guess the Level, moved off the landing path (BB funnel, 29 Nov): linked small from it."""
-        return render_template("play.html", version=VERSION, licensed=engine.snapshot.licensed)
+        """Guess the Level is off the site (BB, 27 Dec 2026): it gave away the level of 26 jobs.
+        Old links land on the home page."""
+        return redirect(url_for("index"))
 
     # --- Customer support ---------------------------------------------------------------
     SUPPORT_TOPICS = {"refund": "Refund request", "cancel": "Cancel subscription",

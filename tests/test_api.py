@@ -454,6 +454,9 @@ def test_live_checks_feed(client):
     assert client.post("/v1/seen", json={"soc": "nope"}).status_code == 204
     d = client.get("/v1/recent").get_json()
     assert d["ok"] is True and isinstance(d["items"], list)
+    # BB, 27 Dec 2026: the feed gives no level except for the three demo jobs.
+    demo = set(client.application.jinja_env.globals["free_sample_socs"])
+    assert d["items"] and all(i["level"] is None for i in d["items"] if i["soc"] not in demo)
 
 
 def test_in_app_browser_prompt(client, monkeypatch):
@@ -484,9 +487,9 @@ def test_simple_funnel(client, monkeypatch):
     # job picker; game/news/Jane/free-student bar are off the path; the free preview teases only.
     home = client.get("/").data.decode("utf-8")
     assert 'id="jd-open"' not in home and 'class="freebar"' not in home
-    assert 'href="/play"' in client.get("/how").data.decode("utf-8")   # side links live behind More info
+    assert 'href="/play"' not in client.get("/how").data.decode("utf-8")   # the game is off the site (27 Dec)
     assert "CEO of Anthropic" not in home and 'id="sk-go"' in home and "shock_auto" in home
-    assert client.get("/play").status_code == 200 and client.get("/methodology").status_code == 200
+    assert client.get("/play").status_code == 302 and client.get("/methodology").status_code == 200
     soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]
     paid = client.get("/jobs/" + soc).data.decode("utf-8")           # no Stripe -> paid view
     assert 'class="ubi-row"' not in paid
@@ -530,7 +533,7 @@ def test_findings_flash_and_sources_footer(client, monkeypatch):
     import server
     home = client.get("/").data.decode("utf-8")
     assert 'id="ff-lp"' in home and "Challenger, Gray and Christmas" in home and 'class="src-foot"' in home
-    for path in ("/how", "/methodology", "/help", "/play"):
+    for path in ("/how", "/methodology", "/help"):
         assert 'class="src-foot"' in client.get(path).data.decode("utf-8"), path
     monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
     soc = client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]

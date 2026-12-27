@@ -27,16 +27,20 @@
   <button type="button" class="pr noprint" onclick="window.print()">Print for my {{ c.advisor }}</button></div>
 <div class="grid"><div class="col">
   <section class="box" aria-labelledby="h-level"><h2 id="h-level" class="vh">Level</h2>
-    <div class="head"><div class="num c-{{ r.tone }}">{{ r.low if r.firm else r.low ~ ' to ' ~ r.high }}<small> of 10</small></div>
+    {# The demo is public, so it shows no level (BB, 27 Dec 2026: no free levels beyond the three demo jobs). #}
+    {% if c.sample %}<div class="head"><div class="num c-open">?<small> of 10</small></div>
+      <div><b class="c-open">In the full portal</b><span class="small">Each career's level shows in the {{ 'school' if c.kind == 'school' else 'college' }}'s own portal.</span></div></div>
+    <div class="scale c-open" aria-hidden="true">{% for i in range(1, 11) %}<i></i>{% endfor %}</div>
+    {% else %}<div class="head"><div class="num c-{{ r.tone }}">{{ r.low if r.firm else r.low ~ ' to ' ~ r.high }}<small> of 10</small></div>
       <div><b class="c-{{ r.tone }}">{{ r.word }}</b><span class="small">{% if r.firm %}Compared with all careers. One level apart is about equal.{% else %}Some federal data for this career is missing, so we show a range.{% endif %}</span></div></div>
-    <div class="scale c-{{ r.tone }}" aria-hidden="true">{% for i in range(1, 11) %}<i{{ ' class="on"'|safe if (r.firm and i <= r.low) or (not r.firm and r.low <= i <= r.high) }}></i>{% endfor %}</div>
+    <div class="scale c-{{ r.tone }}" aria-hidden="true">{% for i in range(1, 11) %}<i{{ ' class="on"'|safe if (r.firm and i <= r.low) or (not r.firm and r.low <= i <= r.high) }}></i>{% endfor %}</div>{% endif %}
     <div class="ends"><span>1: most exposed to AI</span><span>10: safest</span></div>
   </section>
-  {% if r.when is not none %}<section class="box" aria-labelledby="h-when"><h2 id="h-when">When a large part of the work is likely to change</h2>
+  {% if r.when is not none and not c.sample %}<section class="box" aria-labelledby="h-when"><h2 id="h-when">When a large part of the work is likely to change</h2>
     <ul class="when">{% for w in ('Near term', '5 to 10 years', 'Later, if at all') %}<li{{ ' aria-current="true"'|safe if loop.index0 == r.when }}>{{ w }}</li>{% endfor %}</ul>
     <p class="small" style="margin:0">An estimate from the level and the government's job outlook, not a date.</p></section>{% endif %}
   {% if r.look %}<section class="box" aria-labelledby="h-moves"><h2 id="h-moves">Safer careers that use similar skills</h2>
-    {% for m in r.moves %}<div class="mv"><h3><span><a href="{{ c.base }}/{{ m.soc }}">{{ m.title }}</a>{% if c.open and m.soc not in c.open %} <span class="tag">Full portal only</span>{% endif %}</span><span class="lv {{ 't-high' if m.level >= 8 else 't-mid' if m.level >= 5 else 't-low' }}">Level {{ m.level }}</span></h3>
+    {% for m in r.moves %}<div class="mv"><h3><span><a href="{{ c.base }}/{{ m.soc }}">{{ m.title }}</a>{% if c.open and m.soc not in c.open %} <span class="tag">Full portal only</span>{% endif %}</span>{% if c.sample %}<span class="lv t-open">Level ?</span>{% else %}<span class="lv {{ 't-high' if m.level >= 8 else 't-mid' if m.level >= 5 else 't-low' }}">Level {{ m.level }}</span>{% endif %}</h3>
       <p>{{ usd(m.pay) }} median pay. Jobs {{ pct(m.growth) }} by 2035. Shares {{ m.k }} of {{ m.m }} main tasks.{% if c.kind == 'school' %} To start: {{ m.school|lower }}.{% elif m.more_school %} Usually needs more education.{% endif %}</p></div>
     {% else %}<p style="margin:0">We looked and did not find one that shares enough of the work, is safer and is not expected to shrink. {{ 'A' if c.advisor == 'counselor' else 'An' }} {{ c.advisor }} can help you look more widely.</p>{% endfor %}
     {% if r.moves %}<p class="small" style="margin:6px 0 0">Please check training, licenses and local openings with your {{ c.advisor }}.</p>{% endif %}</section>{% endif %}
