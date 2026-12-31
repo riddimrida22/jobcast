@@ -1566,6 +1566,17 @@
         if (window.ttq && TT[n]) ttq.track(TT[n]);
       } catch (e) {}
     };
+    // The Back button closes an open box (the payment form, Jane's example) instead of leaving the page (31 Dec 2026).
+    // open(close) when a box opens; done() when the visitor closes it some other way.
+    (function () {
+      var boxes = [], skip = false, owed = false;
+      window.jbBack = {
+        open: function (close) { boxes.push(close); if (owed) { owed = false; return; } try { history.pushState({ jbBox: 1 }, ''); } catch (e) {} },
+        done: function () { if (!boxes.length) return; boxes.pop(); owed = true;
+          setTimeout(function () { if (!owed) return; owed = false; skip = true; history.back(); }, 0); }
+      };
+      window.addEventListener('popstate', function () { if (skip) { skip = false; return; } var close = boxes.pop(); if (close) close(); });
+    })();
     // Real people (31 Dec 2026): most page loads turned out to be programs that open pages in a real
     // browser and never touch them. The first real touch, click, mouse wheel or key press sends 'human'.
     // Plain scroll events do not count: a script can cause those. window.jbHuman(fn) runs fn at that moment.

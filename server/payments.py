@@ -117,6 +117,23 @@ def promo_code_id(code):
         return None
 
 
+def promo_price(code):
+    """What a typed coupon does to the one-time price: {"valid": False}, or {"valid": True, "cents": n} (n is None when
+    Stripe does not say how much it takes off). Raises when Stripe cannot be asked, so that is never read as a bad code."""
+    code = (code or "").strip()[:60]
+    if not code:
+        return {"valid": False}
+    data = _get(_client().PromotionCode.list(code=code, active=True, limit=1), "data") or []
+    if not data:
+        return {"valid": False}
+    coupon = _get(data[0], "coupon") or _get(_get(data[0], "promotion") or {}, "coupon")
+    full, off, amount = PRICE_CENTS[("tier2", "once")], None, None
+    if coupon and not isinstance(coupon, str):
+        off, amount = _get(coupon, "percent_off"), _get(coupon, "amount_off")
+    cents = round(full * (1 - off / 100)) if off else max(0, full - amount) if amount else None
+    return {"valid": True, "cents": cents}
+
+
 def create_checkout_session(tier, period, success_url, cancel_url, email=None, ref=None,
                             promo_code=None, currency="usd", ui_mode="hosted", return_url=None,
                             soc=None):
