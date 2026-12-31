@@ -188,6 +188,11 @@ def create_app() -> Flask:
     demo_user = os.environ.get("JOBCAST_DEMO_USER")
     demo_pass = os.environ.get("JOBCAST_DEMO_PASS")
     noindex = os.environ.get("JOBCAST_NOINDEX") == "1"
+    if not os.environ.get("JOBCAST_SECRET"):
+        from .datadir import stored_secret
+        kept = stored_secret()
+        if kept:
+            os.environ["JOBCAST_SECRET"] = kept
     app.secret_key = os.environ.get("JOBCAST_SECRET") or ("jobcast-preview-" + (demo_pass or "dev"))
 
     # Domain move (BB, 5 Dec 2026: "can we switch to a .com url?"): getjobbreak.com is the main address
