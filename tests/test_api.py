@@ -1253,3 +1253,17 @@ def test_locked_job_carries_no_level_anywhere(client, monkeypatch):
     api = client.post("/v1/assess", json={"title": "lawyer"}).get_json()
     assert api.get("locked") is True and "base_level" not in api and "exposure" not in api
     assert all(set(a) <= {"soc", "title"} for a in api.get("adjacent_lower_risk", []))
+
+
+def test_the_site_makes_and_keeps_its_own_secret(monkeypatch, tmp_path):
+    from server import datadir
+    monkeypatch.delenv("JOBCAST_DATA_DIR", raising=False)
+    monkeypatch.setattr(datadir, "_MOUNTED_DISK", tmp_path / "none")
+    assert datadir.stored_secret() == ""                    # no lasting disk: nothing is made
+    monkeypatch.setenv("JOBCAST_DATA_DIR", str(tmp_path))
+    first = datadir.stored_secret()
+    assert len(first) == 64 and datadir.stored_secret() == first
+    (tmp_path / "site-secret").write_text("short")
+    monkeypatch.setattr(datadir.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError):
+        datadir.stored_secret()
