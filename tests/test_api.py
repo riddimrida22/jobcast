@@ -1267,3 +1267,23 @@ def test_the_site_makes_and_keeps_its_own_secret(monkeypatch, tmp_path):
     monkeypatch.setattr(datadir.time, "sleep", lambda s: None)
     with pytest.raises(RuntimeError):
         datadir.stored_secret()
+
+
+def test_a_wrong_coupon_is_called_wrong(client, monkeypatch):
+    from types import SimpleNamespace as NS
+    from server import payments as pay
+    monkeypatch.setenv("JOBCAST_STRIPE_SECRET_KEY", "sk_test_placeholder")
+    live = {"HALF": {"id": "p1", "coupon": {"percent_off": 50}}, "OFF1": {"id": "p2", "coupon": {"amount_off": 100}}, "ODD": {"id": "p3"}}
+    monkeypatch.setattr(pay, "_client", lambda: NS(PromotionCode=NS(list=lambda code, **k: {"data": [live[code]] if code in live else []})))
+    ask = lambda code: client.post("/v1/coupon", json={"code": code}).get_json()      # noqa: E731
+    assert ask("NOPE") == {"ok": True, "valid": False, "price": None} == ask("") == ask(None)
+    assert ask("HALF")["price"] == "$2.50" and ask("OFF1")["price"] == "$3.99"
+    assert ask("ODD") == {"ok": True, "valid": True, "price": None}
+
+    def down():
+        raise RuntimeError("no answer")
+    monkeypatch.setattr(pay, "_client", down)
+    r = client.post("/v1/coupon", json={"code": "HALF"})
+    assert r.status_code == 502 and r.get_json() == {"ok": False}                     # never read as a bad code
+    html = client.get("/jobs/" + client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]).get_data(as_text=True)
+    assert "Code added" not in html and "jbBack.open" in html

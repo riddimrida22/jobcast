@@ -196,7 +196,17 @@
     ev('s3_code');
     if (INTRO) { note.className = 's3-code-note'; note.textContent = 'The intro price is already the lowest price. Codes work again after the intro ends.'; return; }
     if (c === 'JOBBREAK') { note.className = 's3-code-note ok'; note.textContent = 'Code JOBBREAK applied: 40% off, {{ "$2.99" | usd }}'; price.textContent = '{{ "$2.99" | usd }}'; return; }
-    note.className = 's3-code-note'; note.textContent = 'Code added. Your discount shows on the payment screen.';
+    var full = {{ offer().price | tojson }}, us = {{ (offer().price | usd)[:2] | tojson }} === 'US' ? 'US' : '';
+    price.textContent = us + full; note.className = 's3-code-note'; note.textContent = 'Checking the code...';
+    fetch('/v1/coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c }) })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if ((code.value || '').trim().toUpperCase() !== c) return;      // typed something else meanwhile
+        if (!d.ok) throw new Error('check');
+        if (!d.valid) { note.textContent = 'That code is not active. Please check the spelling. The price stays ' + us + full + '.'; return; }
+        note.className = 's3-code-note ok';
+        note.textContent = 'Code ' + c + ' applied' + (d.price ? ': ' + us + d.price : '. The discount shows on the payment screen.');
+        if (d.price) price.textContent = us + d.price;
+      }).catch(function () { note.textContent = 'We could not check the code just now. If it is active, the discount shows on the payment screen before you pay.'; });
   }
   if (code) document.getElementById('s3-code-apply').addEventListener('click', applyCode);
   if (code) code.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCode(); } });
@@ -252,9 +262,9 @@
   var jb = document.getElementById('s3-jane'), jm = document.getElementById('jd-demo');
   if (jb && jm) {
     var jv = document.getElementById('jd-video'), jx = document.getElementById('jd-x'), jc = document.getElementById('jd-cta');
-    var jshow = function () { jm.hidden = false; ev('example_open'); ev('s3_jane');
+    var jshow = function () { jm.hidden = false; if (window.jbBack) window.jbBack.open(function () { jhide(true); }); ev('example_open'); ev('s3_jane');
       if (jv) { try { jv.currentTime = 0; var p = jv.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } };
-    var jhide = function () { jm.hidden = true; if (jv) { try { jv.pause(); } catch (e) {} } };
+    var jhide = function (viaBack) { if (jm.hidden) return; jm.hidden = true; if (viaBack !== true && window.jbBack) window.jbBack.done(); if (jv) { try { jv.pause(); } catch (e) {} } };
     jb.addEventListener('click', jshow);
     if (jx) jx.addEventListener('click', jhide);
     jm.addEventListener('click', function (e) { if (e.target === jm) jhide(); });

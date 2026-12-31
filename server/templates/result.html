@@ -2415,7 +2415,7 @@
         return _stripeJs;
       }
       function destroyEmbedded() { if (_embedded) { try { _embedded.destroy(); } catch (e) {} _embedded = null; } }
-      function closeUp() { if (steps[ui] && steps[ui].getAttribute('data-up') === 'pay') { try { window.jbEv && window.jbEv('pay_form_close'); } catch (e) {} } payLeft(); destroyEmbedded(); up.hidden = true; up.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+      function closeUp(viaBack) { if (up.hidden) return; if (viaBack !== true && window.jbBack) window.jbBack.done(); if (steps[ui] && steps[ui].getAttribute('data-up') === 'pay') { try { window.jbEv && window.jbEv('pay_form_close'); } catch (e) {} } payLeft(); destroyEmbedded(); up.hidden = true; up.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
       function show(n) {
         var prev = steps[ui] && steps[ui].getAttribute('data-up');
         var target = Math.max(0, Math.min(steps.length - 1, n));
@@ -2464,6 +2464,9 @@
       }
       function payLeft() { if (_pay && _pay.at !== 'ready' && !_pay.hosted) payEv('pay_left_' + _pay.at); _pay = null; }
       window.addEventListener('pagehide', payLeft);
+      // Back from Stripe's own page can show this page as it was left, stuck on "Opening": close the form instead.
+      window.addEventListener('pageshow', function (e) { if (e.persisted && !up.hidden) closeUp(); });
+      up._close = closeUp;
       function payHosted(how) {
         var me = _pay, status = document.getElementById('up-pay-status'), alt = document.getElementById('up-pay-alt');
         if (!me || me.hosted) return;
@@ -2610,8 +2613,13 @@
           codeNote.innerHTML = 'Code <b>JOBBREAK</b> applied — 40% off, {{ "$2.99" | usd }}';
           codeNote.classList.add('ok');
         } else {
-          codeNote.textContent = 'Code added — your discount shows at payment.';
-          codeNote.classList.remove('ok');
+          codeNote.textContent = 'Checking the code...'; codeNote.classList.remove('ok');
+          fetch('/v1/coupon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: codeInput.value.trim() }) })
+            .then(function (r) { return r.json(); }).then(function (d) {
+              if (!d.ok) throw new Error('check');
+              codeNote.textContent = d.valid ? 'Code applied' + (d.price ? ': ' + d.price : '. The discount shows at payment.') : 'That code is not active. Please check the spelling.';
+              codeNote.classList.toggle('ok', !!d.valid);
+            }).catch(function () { codeNote.textContent = 'We could not check the code just now. If it is active, the discount shows before you pay.'; });
         }
       }
       if (codeApply) codeApply.addEventListener('click', applyCode);
@@ -2627,6 +2635,7 @@
       up._plansIdx = steps.findIndex(function (s) { return s.getAttribute('data-up') === 'plans'; });
       up._payIdx = steps.findIndex(function (s) { return s.getAttribute('data-up') === 'pay'; });
     }
+    if (up.hidden && window.jbBack) window.jbBack.open(function () { up._close(true); });   // the phone's Back button closes the form
     up.hidden = false; up.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
     var _start = (typeof STRIPE !== 'undefined' && STRIPE && up._plansIdx > 0) ? up._plansIdx : 0;
     up._show(_start);

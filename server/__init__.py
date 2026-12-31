@@ -1488,6 +1488,21 @@ def create_app() -> Flask:
         return Response(json.dumps(statements), mimetype="application/json")
 
     # ---- Payments (Stripe hosted Checkout; env-driven, test-mode ready) ----
+    @app.post("/v1/coupon")
+    def api_coupon():
+        """Is this coupon real, and what is the price with it? Asked before the buyer reaches the payment form, so a
+        mistyped code is never answered with "added" (31 Dec 2026)."""
+        from . import payments as pay
+        if not pay.configured():
+            return jsonify({"ok": False}), 503
+        try:
+            got = pay.promo_price((request.get_json(silent=True) or {}).get("code"))
+        except Exception as e:
+            print(f"[payments] coupon check failed: {type(e).__name__}", file=sys.stderr, flush=True)
+            return jsonify({"ok": False}), 502
+        cents = got.get("cents")
+        return jsonify({"ok": True, "valid": got["valid"], "price": "$%.2f" % (cents / 100) if cents is not None else None})
+
     @app.post("/checkout")
     def checkout():
         from . import payments as pay
