@@ -165,7 +165,16 @@
    in the US by Level. Facts only, no jokes (tone rule: visitor's own job). #}
 {% set wf = workforce() %}
 {% set jp = job_people(r.occupation.soc) %}
-{% if wf.total %}
+{% if r.country in ('ca', 'uk') %}
+{# Canadian and UK pages show their own country's numbers, never American ones (31 Dec 2026). #}
+{% set ab = job_abroad(r.occupation.soc, r.country) %}
+{% if ab %}<section class="wf-card" style="width:100%;margin:14px 0 0" aria-label="How many people do this job">
+  <p class="wf-k" style="color:var(--muted)">The people behind this score</p>
+  <h2 class="wf-h"><b style="color:var(--ink)">{{ ab.jobs | ppl }}</b> people do this kind of work in {{ ab.nat.in }}.</h2>
+  {% if ab.growth is not none and ab.growth is defined %}<p class="wf-sub">The Government of Canada projects the number of jobs to <b>{{ 'grow' if ab.growth >= 0 else 'shrink' }} {{ '%.1f' % (ab.growth | abs) }}% from 2026 to 2035</b>{% if ab.outlook %}. Its outlook: {{ ab.outlook | lower }}{{ ' between workers and openings' if ab.outlook | lower == 'balance' }}{% endif %}.</p>{% endif %}
+  <p class="wf-foot">Official job group: {{ ab.group }}. {{ ab.nat.source }}</p>
+</section>{% endif %}
+{% elif wf.total %}
 {% set lvl = r.base_level %}
 {# A locked page (26 Dec 2026) names no slice, so the chart does not give the level away. #}
 {% set band = ('Level 1-3' if lvl <= 3 else ('Level 4-6' if lvl <= 6 else 'Level 7-10')) if lvl_open else '' %}

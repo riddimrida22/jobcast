@@ -1,5 +1,6 @@
 {% extends "college_career.html" %}
-{% from "college_figures.html" import pct, usd %}
+{% from "college_figures.html" import pct, usd, many %}
+{% set N = c.nat %}
 {% block steps %}
       <li><b>Get to know the parts AI does least.</b> {% if r.least %}For example, people in this job {{ r.least[0] }}.{% elif r.spread %}They are at the bottom of the task list on this page.{% else %}Ask someone who does this job which parts still need a person.{% endif %} Look for a class, club, volunteer role or summer job that is close to the work.</li>
       <li><b>Learn to check AI's work.</b> People who know the subject well can tell when AI gets it wrong, so the basics still matter.</li>
@@ -7,8 +8,9 @@
       <li><b>Talk to {{ c.office }}.</b> {% if r.moves %}Ask which classes keep both this career and {{ r.moves[0].title }} open to you.{% else %}Bring this page and ask which classes keep the most options open.{% endif %}</li>
 {% endblock %}
 {% block jobs %}<section class="box" aria-labelledby="h-jobs"><h2 id="h-jobs">Schooling, pay and jobs</h2>
-    <dl class="facts"><div><dt>Schooling usually needed to start</dt><dd>{{ r.school }}</dd></div>
-      <div><dt>Number of US jobs, 2025 to 2035</dt><dd>{{ pct(r.growth) if r.growth is not none else 'Not published' }}</dd></div>
-      {% if c.area %}<div><dt>Median pay, {{ c.area_name }}</dt><dd>{{ usd(r.local) if r.local else 'Not published' }}</dd></div>{% endif %}
-      <div><dt>Median pay, US</dt><dd>{{ usd(r.pay) if r.pay else 'Not published' }}</dd></div></dl>
-    <p class="small" style="margin:8px 0 0">Pay is for all workers. People starting out usually earn less.</p></section>{% endblock %}
+    <dl class="facts">{% if N.school %}<div><dt>Schooling usually needed to start</dt><dd>{{ r.school }}</dd></div>{% endif %}
+      {% if N.code != 'us' %}<div><dt>People in this work, {{ N.in }}</dt><dd>{{ many(r.people) if r.people else 'Not published' }}</dd></div>{% endif %}
+      {% if N.growth %}<div><dt>Number of {{ 'US jobs' if N.code == 'us' else 'jobs in ' ~ N.in }}, {{ N.span }}</dt><dd>{{ pct(r.growth) if r.growth is not none else 'Not published' }}</dd></div>{% endif %}
+      {% if c.area %}<div><dt>Median pay, {{ c.area_name }}</dt><dd>{{ usd(r.local, N.symbol) if r.local else 'Not published' }}</dd></div>{% endif %}
+      <div><dt>Median pay, {{ N.name }}{{ ' (2024)' if r.older }}</dt><dd>{{ usd(r.pay, N.symbol) if r.pay else 'Not published' }}</dd></div></dl>
+    <p class="small" style="margin:8px 0 0">Pay is for all workers. People starting out usually earn less.{% if N.code == 'ca' and r.outlook %} Government of Canada outlook to 2035: {{ r.outlook|lower }}{{ ' between workers and openings' if r.outlook|lower == 'balance' }}.{% endif %}{% if N.code != 'us' and r.group %} Figures are for the official job group "{{ r.group }}".{% endif %}{% if N.code == 'uk' %} We do not show a UK job outlook yet; safer careers are checked against the US outlook.{% endif %}</p></section>{% endblock %}

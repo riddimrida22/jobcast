@@ -843,6 +843,14 @@ def create_app() -> Flask:
     app.jinja_env.globals["job_fields"] = job_fields
     app.jinja_env.globals["workforce"] = workforce
     app.jinja_env.globals["job_people"] = job_people
+
+    def job_abroad(soc, code):
+        """The country's own job figures for a Canadian or UK page, or None."""
+        from . import nations
+        f = nations.figures(engine, soc or "", code) if code in ("ca", "uk") else None
+        return {**f, "nat": nations.nation(code)} if f and f.get("jobs") else None
+
+    app.jinja_env.globals["job_abroad"] = job_abroad
     app.jinja_env.filters["ppl"] = people_fmt
 
     # "Guess the Level" home-page game: attention-grabbing jobs (never boring ones), each scored

@@ -30,7 +30,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-from . import brand
+from . import brand, nations
 
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{1,39}")
 COLOR = "#1f3a5f"
@@ -52,6 +52,16 @@ GROUPS = [
 # A sample opens only these careers in full. The others say that they open on a partner's own page, so the sample cannot stand in for one.
 SAMPLE = {"name": "Example City College", "office": "Career Services", "ends": "2027-06-30", "sample": True,
           "open": ["29-1141.00", "13-2011.00", "15-1252.00", "49-9021.00", "25-2021.00"]}
+
+# A trial opens the whole portal to people Bertrand sends its link to (31 Dec 2026). The link ends in ?code=...; only a scramble of the
+# code is kept here, because this repository is public. A new code shuts out the old links.
+TRIAL = {"trial": {"name": "Your College", "office": "Career Services", "ends": "2027-06-30", "code_sha": "8446f6eac68506c178f31f562050777b61ed2027c4b9ebc87aa349fba79847b0"}}
+
+
+def trial_ok(c: Dict[str, Any], typed: Any) -> bool:
+    t = re.sub(r"[\s-]", "", str(typed or "")).lower()[:60]
+    return bool(c.get("trial")) and hmac.compare_digest(hashlib.sha256(t.encode()).hexdigest(), c["trial"])
+
 
 # Shorter names for the cards. The career page also gives the official title.
 SHORT = {"49-2011.00": "Computer and Office Machine Repairers", "49-9021.00": "Heating and Cooling Technicians", "43-3031.00": "Bookkeeping and Accounting Clerks",
@@ -92,7 +102,7 @@ def _clean(slug: str, c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             return None                             # one wrong domain could let anyone in
         return {"slug": slug, "name": str(c["name"]).strip()[:80], "office": str(c.get("office") or "Career Services").strip()[:60],
                 "ends": date.fromisoformat(c["ends"]), "color": color, "groups": groups, "sample": bool(c.get("sample")), "open": list(c["open"]) if c.get("sample") else None, "domains": domains,
-                "kind": "college", "base": f"/college/{slug}", "find": "/v1/suggest", "layout": "college_base.html", "advisor": "advisor"}
+                "nat": nations.nation(c.get("country")), "trial": None, "kind": "college", "base": f"/college/{slug}", "find": "/v1/suggest", "layout": "college_base.html", "advisor": "advisor"}
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
 
@@ -108,10 +118,14 @@ def load() -> Dict[str, Dict[str, Any]]:
     raw = {k: {**v, "sample": False} if isinstance(v, dict) else v for k, v in raw.items()}      # only the made-up college opens without signing in
     if os.environ.get("JOBCAST_COLLEGE_SAMPLE") == "1":
         raw["sample"] = SAMPLE
+    if os.environ.get("JOBCAST_SECRET"):          # the pass in the cookie is only as good as the secret behind it
+        raw.update(TRIAL)
     out = {}
     for slug, c in raw.items():
         ok = _clean(slug, c)
-        if ok and (ok["sample"] or (ok["domains"] and os.environ.get("JOBCAST_SECRET"))):
+        if ok and TRIAL.get(slug) is c:
+            out[slug] = {**ok, "trial": c["code_sha"]}
+        elif ok and (ok["sample"] or (ok["domains"] and os.environ.get("JOBCAST_SECRET"))):
             out[slug] = ok
         else:
             print(f"[colleges] settings not usable for {str(slug)[:40]!r}; page left out", file=sys.stderr, flush=True)
@@ -181,8 +195,8 @@ class Careers:
             out[t["soc"]] = {"soc": t["soc"], "title": SHORT.get(t["soc"], t["title"]), "level": t["max_level"], "pay": t["median_wage"], "growth": t["growth"],
                              "k": t["qualified_k"], "m": t["qualified_m"], "more_school": (t["job_zone"] or 0) > zone}
         if hand is not None:
-            return [out[s] for s in hand if s in out]
-        return list(out.values())[:2]
+            return [{**out[s], "picked": True} for s in hand if s in out]
+        return [{**m, "picked": False} for m in out.values()]
 
     def career(self, soc) -> Optional[Dict[str, Any]]:
         if soc in self.seen:
@@ -207,7 +221,8 @@ class Careers:
             "firm": firm, "tasks": tasks, "spread": spread, "pay": o.get("median_wage_national"), "growth": o.get("projection_pct"), "people": o.get("employment_national"),
             "when": None if not firm else {"near_term_high": 0, "partial_5_10yr": 1}.get(band, 2),
             "most": quote([t for t in tasks if t["ai"] >= 45]) if spread else [], "least": quote([t for t in tasks[::-1] if t["ai"] <= 30]) if spread else [],
-            "moves": self.moves(o, r["low"]) if firm and r["low"] <= 7 else [], "look": firm and r["low"] <= 7})
+            "moves_all": self.moves(o, r["low"]) if firm and r["low"] <= 7 else [], "look": firm and r["low"] <= 7})
+        r["moves"] = r["moves_all"] if r["moves_all"] and r["moves_all"][0]["picked"] else r["moves_all"][:2]
         self.seen[soc] = r
         return r
 
@@ -294,7 +309,7 @@ def register(app, engine) -> Careers:
 
     def passed(c):
         """The same for everyone at the college, so it cannot be matched to an address."""
-        return hmac.new(str(app.secret_key).encode(), f"college|{c['slug']}|{','.join(c['domains'])}".encode(), hashlib.sha256).hexdigest()[:32]
+        return hmac.new(str(app.secret_key).encode(), f"college|{c['slug']}|{','.join(c['domains'])}{c['trial'] or ''}".encode(), hashlib.sha256).hexdigest()[:32]
 
     def allowed(c):
         return c["sample"] or hmac.compare_digest(request.cookies.get(PASS, "").encode(), passed(c).encode())
@@ -318,12 +333,21 @@ def register(app, engine) -> Careers:
             count(c["slug"], v, soc)
         return resp
 
+    def enter(c):
+        resp = redirect(c["base"], 303)
+        resp.headers["Cache-Control"] = "private, no-store"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.set_cookie(PASS, passed(c), max_age=86400 * min(180, (c["ends"] - today()).days + 1), path=c["base"], httponly=True, samesite="Lax", secure=secure())
+        return resp
+
     def college(slug):
         return colleges.get(slug) or abort(404)
 
     @app.get("/college/<slug>")
     def college_home(slug):
         c = college(slug)
+        if today() <= c["ends"] and trial_ok(c, request.args.get("code")):
+            return enter(c)
         if not allowed(c):
             return page(c, "college_signin.html", step="email")
         q = (request.args.get("q") or "").strip()[:80]
@@ -341,7 +365,7 @@ def register(app, engine) -> Careers:
     def college_enter(slug):
         """First the address, then the code we emailed to it."""
         c, now, secret = college(slug), time.time(), str(app.secret_key)
-        if c["sample"] or today() > c["ends"]:
+        if c["sample"] or c["trial"] or today() > c["ends"]:
             return redirect(c["base"], 303)
         email = address(c, request.form.get("email"))
         if not email:
@@ -349,10 +373,7 @@ def register(app, engine) -> Careers:
         if "code" in request.form:
             if not right_code(secret, slug, email, request.form["code"], now):
                 return page(c, "college_signin.html", status=403, step="code", email=email, wrong="code")
-            resp = redirect(c["base"], 303)
-            resp.headers["Cache-Control"] = "private, no-store"
-            resp.set_cookie(PASS, passed(c), max_age=86400 * min(180, (c["ends"] - today()).days + 1), path=c["base"], httponly=True, samesite="Lax", secure=secure())
-            return resp
+            return enter(c)
         if not limit.ok(slug, hmac.new(secret.encode(), email.encode(), hashlib.sha256).hexdigest(), now):
             return page(c, "college_signin.html", status=429, step="code", email=email, wrong="often")
         code = make_code(secret, slug, email, now)
@@ -375,7 +396,7 @@ def register(app, engine) -> Careers:
             return redirect(f"/college/{slug}")
         if c["open"] and soc not in c["open"]:
             return page(c, "sample_career.html", r=r, opens=[careers.card(s) for s in c["open"]])
-        return page(c, "college_career.html", soc=soc, r=r)
+        return page(c, "college_career.html", soc=soc, r=r if c["nat"]["code"] == "us" else nations.localize(engine, r, c["nat"]["code"]))
 
     @app.get("/admin/colleges.json")
     def admin_colleges():

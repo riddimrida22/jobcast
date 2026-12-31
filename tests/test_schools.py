@@ -21,7 +21,10 @@ def make(monkeypatch, tmp_path):
     monkeypatch.setattr(dd, "data_dir", lambda: tmp_path)
     monkeypatch.setenv("JOBCAST_SNAPSHOT", str(Path(__file__).resolve().parents[1] / "data" / "demo" / "snapshot.json"))
 
-    def _make(listed=None, sample=False):
+    real = schools.TRIALS
+
+    def _make(listed=None, sample=False, trials=False):
+        monkeypatch.setattr(schools, "TRIALS", real if trials else {})
         monkeypatch.setenv("JOBCAST_SCHOOLS", listed if isinstance(listed, str) else json.dumps(listed or {}))
         monkeypatch.setenv("JOBCAST_SCHOOL_SAMPLE", "1" if sample else "")
         app = create_app()
@@ -233,3 +236,42 @@ def test_demo_pages_show_no_level(make, monkeypatch):
         assert "?" in h, path
     real = text(c, "/school/north") + text(c, "/school/north/13-2011.00")
     assert re.search(r"Level \d|\d+<small> of 10", real)
+
+
+def test_trials_open_only_with_their_link_and_show_their_own_country(make, monkeypatch):
+    import hashlib
+    for t in schools.TRIALS.values():
+        monkeypatch.setitem(t, "code_sha", hashlib.sha256(b"testcode2222").hexdigest())
+    app = make(trials=True)
+    for slug, sign, other in (("trial-canada", "C$", "\u00a3"), ("trial-uk", "\u00a3", "C$"), ("trial-us", "$", "C$")):
+        c = app.test_client()
+        base = "/school/" + slug
+        for u in (base, base + "?code=wrong", base + "/13-2011.00", base + "/counselors"):
+            assert "private link we sent" in text(c, u), u
+        assert c.get(base + "/find?q=nurse", headers=UA).status_code == 403
+        assert c.get(base + "?code=testcode2222", headers=UA).status_code == 303
+        for u in ("", "/13-2011.00", "/29-1141.00", "/47-2111.00", "/11-1031.00", "/counselors", "/about", "?q=nurse"):
+            h = text(c, base + u)
+            assert other not in h, (slug, u)
+            if slug != "trial-us":
+                assert "Bureau of Labor" not in h and "Median pay, US" not in h and "US jobs, 2025" not in h, (slug, u)
+        assert "Private trial" in text(c, base) and sign in text(c, base + "/13-2011.00")
+    assert "Toronto region" in text(enter_trial(app, "trial-canada"), "/school/trial-canada/13-2011.00")
+
+
+def enter_trial(app, slug):
+    c = app.test_client()
+    assert c.get(f"/school/{slug}?code=testcode2222", headers=UA).status_code == 303
+    return c
+
+
+def test_canadian_and_uk_figures_match_the_official_files():
+    from server import nations
+    root = Path(__file__).resolve().parents[1] / "data"
+    ca = json.loads((root / "overlays" / "ca_wages.json").read_text(encoding="utf-8"))
+    cops = json.loads((root / "sources" / "ca" / "cops_2026_2035.json").read_text(encoding="utf-8"))
+    assert ca["soc_jobs"]["13-2011.00"]["jobs"] == cops["11100"]["jobs"] == 246500 and cops["11100"]["growth_pct"] == 5.7
+    uk = json.loads((root / "overlays" / "uk_wages.json").read_text(encoding="utf-8"))
+    aps = json.loads((root / "sources" / "uk" / "aps_soc2020_2026.json").read_text(encoding="utf-8"))
+    assert uk["soc_jobs"]["13-2011"]["jobs"] == aps["2421"]["jobs"] and "13-2011" not in uk["soc_older"] and "27-1012" in uk["soc_older"]
+    assert nations.schooling({"teer": "2"})[0].startswith("College diploma") and nations.schooling(None) == ("Not published", None)
