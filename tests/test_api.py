@@ -1287,3 +1287,9 @@ def test_a_wrong_coupon_is_called_wrong(client, monkeypatch):
     assert r.status_code == 502 and r.get_json() == {"ok": False}                     # never read as a bad code
     html = client.get("/jobs/" + client.get("/v1/suggest?q=software developer").get_json()["suggestions"][0]["soc"]).get_data(as_text=True)
     assert "Code added" not in html and "jbBack.open" in html
+
+
+def test_pictures_and_videos_are_kept_for_a_day_and_pages_are_not(client):
+    assert "max-age=86400" in client.get("/static/video/tornado.jpg").headers["Cache-Control"]
+    assert "max-age" not in (client.get("/").headers.get("Cache-Control") or "")
+    assert "max-age=86400" not in (client.get("/sw.js").headers.get("Cache-Control") or "")
