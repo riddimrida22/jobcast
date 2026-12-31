@@ -175,6 +175,8 @@ def _build_jane(engine):
 def create_app() -> Flask:
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024  # 6 MB resume cap
+    # Browsers keep pictures and videos for a day instead of fetching them again (the host charges for traffic over 5 GB a month).
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 86400
     engine = load_default_engine()
     jane_demo = _build_jane(engine)
 
