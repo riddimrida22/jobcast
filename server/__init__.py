@@ -603,22 +603,7 @@ def create_app() -> Flask:
                 if lv is not None:
                     out.append({"soc": soc, "label": label, "level": lv})
             return out
-        trending = []
-        try:
-            from . import analytics_store as an
-            for days in (1, 7):
-                for j in an.top_jobs(days=days, limit=12):
-                    lv = _level_of(j["soc"])
-                    if lv is None or any(t["soc"] == j["soc"] for t in trending):
-                        continue
-                    trending.append({"soc": j["soc"], "label": j["title"], "level": lv})
-                    if len(trending) >= 6:
-                        break
-                if len(trending) >= 6:
-                    break
-        except Exception:
-            trending = []
-        data = {"safe": rows(_SIDE_SAFE), "menu": rows(_SIDE_MENU), "trending": trending}
+        data = {"safe": rows(_SIDE_SAFE), "menu": rows(_SIDE_MENU)}
         _side_cache.update(ts=_t.time(), data=data)
         return data
 
@@ -841,8 +826,8 @@ def create_app() -> Flask:
 
     @app.post("/v1/seen")
     def api_seen():
-        """A real browser viewed a job's score (sent by the result page's script, which bots do
-        not run). Records the job only (no personal data) so the 'just checked' feed is real."""
+        """A person looked at a job page (sent by the page at the visitor's first touch, click or key press,
+        because programs that only open pages run its script too). Records the job only, no personal data."""
         body = request.get_json(silent=True) or {}
         soc = str(body.get("soc") or "")[:12]
         occ = engine.snapshot.occupation(soc)
@@ -851,46 +836,10 @@ def create_app() -> Flask:
         try:
             from . import analytics_store as an
             an.record_assessment(occ["soc"], occ["title"], round(engine.display_exposure(occ)), "seen")
-            _recent_cache.clear()
         except Exception:
             pass
         return ("", 204)
 
-    _recent_cache = {}
-
-    @app.get("/v1/recent")
-    def api_recent():
-        """Jobs people really checked in the last 24 hours, newest first: short name, Level and
-        minutes ago. Powers the landing 'someone just checked' feed (FOMO + rubbernecking)."""
-        import time as _t
-        now = _t.time()
-        if _recent_cache.get("ts") and now - _recent_cache["ts"] < 30:
-            return jsonify(_recent_cache["data"])
-        from . import analytics_store as an
-        items = []
-        for r in an.recent_checks(hours=24, limit=12):
-            occ = engine.snapshot.occupation(r["soc"])
-            if occ is None:
-                continue
-            parts = occ["title"].split(",")
-            qual = len(parts) > 1 and parts[1].strip().split(" ")[0] in ("Except", "All", "General", "Including")
-            items.append({"soc": occ["soc"], "title": (parts[0] if qual else occ["title"]).strip(),
-                          # Only the three demo jobs carry a level (BB, 27 Dec 2026: no free levels).
-                          "level": engine.resilience_level(round(engine.display_exposure(occ)))
-                                   if occ["soc"] in _demo_socs() else None,
-                          "mins": max(1, int((now - r["ts"]) // 60))})
-        data = {"ok": True, "items": items}
-        _recent_cache.update(ts=now, data=data)
-        return jsonify(data)
-
-    def checks_this_week(soc):
-        try:
-            from . import analytics_store as an
-            return an.checks_for(soc, days=7)
-        except Exception:
-            return 0
-
-    app.jinja_env.globals["checks_this_week"] = checks_this_week
     app.jinja_env.globals["job_fields"] = job_fields
     app.jinja_env.globals["workforce"] = workforce
     app.jinja_env.globals["job_people"] = job_people

@@ -138,12 +138,19 @@ def assessment_totals(days: int = 30) -> Dict[str, int]:
         return {"searches": 0, "jobs": 0, "green_n": 0}
 
 
+# Visitors who touched, clicked, wheeled or typed (event 'human', from 31 Dec 2026). The visitor hash changes
+# daily, so a visitor is a person on the day they did it. People who only look and leave are missed: a low count.
+_PEOPLE = "vid IN (SELECT vid FROM pageviews WHERE ts>=? AND path='/_ev/human')"
+
+
 def _window(conn, cutoff: int) -> Dict[str, int]:
     row = conn.execute(
         "SELECT COUNT(*) v, COUNT(DISTINCT vid) u FROM pageviews WHERE ts>=?",
         (cutoff,),
     ).fetchone()
-    return {"views": row["v"] or 0, "visitors": row["u"] or 0}
+    people = conn.execute("SELECT COUNT(DISTINCT vid) n FROM pageviews WHERE ts>=? AND path='/_ev/human'",
+                          (cutoff,)).fetchone()["n"]
+    return {"views": row["v"] or 0, "visitors": row["u"] or 0, "people": people or 0}
 
 
 def summary(days: int = 30) -> Dict[str, Any]:
@@ -180,8 +187,11 @@ def summary(days: int = 30) -> Dict[str, Any]:
             ev1 = {r["path"]: (r["v"], r["u"]) for r in conn.execute(
                 "SELECT path, COUNT(*) v, COUNT(DISTINCT vid) u FROM pageviews "
                 "WHERE ts>=? AND path LIKE '/_ev/%' GROUP BY path", (cutoff1,)).fetchall()}
+            evp = {r["path"]: r["u"] for r in conn.execute(
+                "SELECT path, COUNT(DISTINCT vid) u FROM pageviews "
+                "WHERE ts>=? AND path LIKE '/_ev/%' AND " + _PEOPLE + " GROUP BY path", (cutoff, cutoff)).fetchall()}
             events = [
-                {"name": r["path"][5:], "views": r["v"], "visitors": r["u"],
+                {"people": evp.get(r["path"], 0), "name": r["path"][5:], "views": r["v"], "visitors": r["u"],
                  "views_24h": ev1.get(r["path"], (0, 0))[0], "visitors_24h": ev1.get(r["path"], (0, 0))[1]}
                 for r in conn.execute(
                     "SELECT path, COUNT(*) v, COUNT(DISTINCT vid) u FROM pageviews "
@@ -214,7 +224,7 @@ def summary(days: int = 30) -> Dict[str, Any]:
         }
     except Exception as e:
         print(f"[analytics] summary failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
-        z = {"views": 0, "visitors": 0}
+        z = {"views": 0, "visitors": 0, "people": 0}
         return {"days": days, "today": z, "last7": z, "window": z, "all_time": z,
                 "by_day": [], "top_paths": [], "top_refs": [], "events": [], "by_country": []}
 
@@ -243,34 +253,12 @@ def daily(days: int = 30) -> Dict[str, Any]:
                               "WHERE ts>=? AND country<>'' GROUP BY day, country ORDER BY day, country", conn),
             "sources": rows("SELECT day, ref source, COUNT(*) views, COUNT(DISTINCT vid) visitors FROM pageviews "
                             "WHERE ts>=? AND ref<>'' GROUP BY day, ref ORDER BY day, ref", conn),
+            "people": [dict(r) for r in conn.execute(
+                "SELECT day, SUBSTR(path, 6) name, COUNT(DISTINCT vid) visitors FROM pageviews "
+                "WHERE ts>=? AND path LIKE '/_ev/%' AND " + _PEOPLE + " GROUP BY day, path ORDER BY day, path",
+                (first, first)).fetchall()],
             "jobs": rows("SELECT day, soc, title, COUNT(*) searches FROM assessments "
                          "WHERE ts>=? GROUP BY day, soc, title ORDER BY day, title", conn),
         }
     finally:
         conn.close()
-
-
-def recent_checks(hours: int = 24, limit: int = 12) -> List[Dict[str, Any]]:
-    """The most recent distinct jobs people checked (job facts only, no personal data), newest
-    first, within the last `hours`. Feeds the honest 'someone just checked' ticker."""
-    try:
-        cutoff = int(time.time()) - hours * 3600
-        with _conn() as conn:
-            rows = conn.execute(
-                "SELECT soc, title, MAX(ts) ts FROM assessments WHERE ts>=? AND soc<>'' "
-                "GROUP BY soc ORDER BY ts DESC LIMIT ?", (cutoff, limit)).fetchall()
-        return [{"soc": r["soc"], "title": r["title"], "ts": r["ts"]} for r in rows]
-    except Exception as e:
-        print(f"[analytics] recent_checks failed: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
-        return []
-
-
-def checks_for(soc: str, days: int = 7) -> int:
-    """How many times this job was checked in the last `days` days."""
-    try:
-        cutoff = int(time.time()) - days * 86400
-        with _conn() as conn:
-            row = conn.execute("SELECT COUNT(*) n FROM assessments WHERE ts>=? AND soc=?", (cutoff, soc)).fetchone()
-        return int(row["n"] or 0)
-    except Exception:
-        return 0

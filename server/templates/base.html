@@ -1566,6 +1566,21 @@
         if (window.ttq && TT[n]) ttq.track(TT[n]);
       } catch (e) {}
     };
+    // Real people (31 Dec 2026): most page loads turned out to be programs that open pages in a real
+    // browser and never touch them. The first real touch, click, mouse wheel or key press sends 'human'.
+    // Plain scroll events do not count: a script can cause those. window.jbHuman(fn) runs fn at that moment.
+    (function () {
+      var done = false, waiting = [], KINDS = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+      function first(e) {
+        if (done || !e.isTrusted || navigator.webdriver) return;
+        done = true;
+        KINDS.forEach(function (k) { window.removeEventListener(k, first, true); });
+        window.jbEv('human');
+        waiting.forEach(function (fn) { try { fn(); } catch (x) {} });
+      }
+      KINDS.forEach(function (k) { window.addEventListener(k, first, { capture: true, passive: true }); });
+      window.jbHuman = function (fn) { if (done) fn(); else waiting.push(fn); };
+    })();
   </script>
   <script>
     if ('serviceWorker' in navigator) {

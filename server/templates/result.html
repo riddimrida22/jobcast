@@ -2220,10 +2220,10 @@
   if (flag !== '1') { try { window.jbEv && window.jbEv('score_direct'); } catch (e) {} }
   {% if seo %}try {
     var seenKey = 'jb_seen_' + {{ r.occupation.soc | tojson }};
-    if (!sessionStorage.getItem(seenKey)) {
+    if (!sessionStorage.getItem(seenKey) && window.jbHuman) window.jbHuman(function () {
       sessionStorage.setItem(seenKey, '1');
       fetch('/v1/seen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ soc: {{ r.occupation.soc | tojson }} }), keepalive: true });
-    }
+    });
   } catch (e) {}{% endif %}
   var data = {}; try { data = JSON.parse(document.getElementById('reveal-data').textContent) || {}; } catch (e) {}
   var exp = Math.round(+data.exposure || 0);

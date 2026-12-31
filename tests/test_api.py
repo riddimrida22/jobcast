@@ -447,16 +447,37 @@ def test_admin_stats_funnel(client, monkeypatch):
     assert b"Funnel (unique visitors)" in r.data and b"All funnel events" in r.data
 
 
-def test_live_checks_feed(client):
-    # A real view of a job page is recorded (job only) and appears in the recent-checks feed.
+def test_public_pages_show_no_visitor_counts(client):
+    # 31 Dec 2026: "N people checked this job" and "Most checked today" were counting automated programs.
+    from server import analytics_store as an
     soc = client.get("/v1/suggest?q=nurse").get_json()["suggestions"][0]["soc"]
-    assert client.post("/v1/seen", json={"soc": soc}).status_code == 204
+    for _ in range(5):
+        assert client.post("/v1/seen", json={"soc": soc}).status_code == 204
     assert client.post("/v1/seen", json={"soc": "nope"}).status_code == 204
-    d = client.get("/v1/recent").get_json()
-    assert d["ok"] is True and isinstance(d["items"], list)
-    # BB, 27 Dec 2026: the feed gives no level except for the three demo jobs.
-    demo = set(client.application.jinja_env.globals["free_sample_socs"])
-    assert d["items"] and all(i["level"] is None for i in d["items"] if i["soc"] not in demo)
+    assert any(j["soc"] == soc and j["n"] >= 5 for j in an.top_jobs(days=1, limit=500))   # still kept for the owner
+    html = client.get("/jobs/" + soc).get_data(as_text=True)
+    assert "checked this job" not in html and "Most checked" not in html
+    assert client.get("/v1/recent").status_code == 404
+
+
+def test_people_are_visitors_who_touched_the_page(client):
+    # A program that opens pages sends the funnel events but never the 'human' one.
+    import time
+    from server import analytics_store as an
+    count = lambda name: sum(r["visitors"] for r in an.daily(1)["people"] if r["name"] == name)    # noqa: E731
+    before, people, steps = an.summary(7)["today"], count("human"), count("s3_view")
+    now = int(time.time())
+    for v in ("prog-1", "prog-2", "prog-3", "person-1"):
+        an.record("/jobs/x", "www.google.com", v, ts=now)
+        an.record("/_ev/s3_view", "", v, ts=now)
+    an.record("/_ev/human", "", "person-1", ts=now)
+    an.record("/_ev/human", "", "person-1", ts=now)
+    after = an.summary(7)
+    assert after["today"]["visitors"] == before["visitors"] + 4
+    assert after["today"]["people"] == before["people"] + 1
+    assert count("human") == people + 1 and count("s3_view") == steps + 1
+    html = client.get("/").get_data(as_text=True)
+    assert "window.jbEv('human')" in html and "e.isTrusted" in html
 
 
 def test_in_app_browser_prompt(client, monkeypatch):
