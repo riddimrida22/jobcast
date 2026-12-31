@@ -41,7 +41,7 @@
 <body>
   <div class="wrap">
     <h1><b>JobBreak</b> traffic</h1>
-    <div class="sub">First-party, cookie-free. Visitors are counted once per day. All times UTC.</div>
+    <div class="sub">First-party, cookie-free. People = visitors who touched, clicked or typed, counted once per day from 31 Dec 2026; those who only look are missed. Visitors includes automated programs. All times UTC.</div>
 
     <div class="ranges">
       {% for d in [7,30,90,365] %}
@@ -50,10 +50,10 @@
     </div>
 
     <div class="tiles">
-      <div class="tile"><div class="k">Today</div><div class="v">{{ "{:,}".format(s.today.visitors) }} <small>visitors</small></div><div class="k" style="margin-top:6px">{{ "{:,}".format(s.today.views) }} views</div></div>
-      <div class="tile"><div class="k">Last 7 days</div><div class="v">{{ "{:,}".format(s.last7.visitors) }} <small>visitors</small></div><div class="k" style="margin-top:6px">{{ "{:,}".format(s.last7.views) }} views</div></div>
-      <div class="tile"><div class="k">Last {{ days }} days</div><div class="v">{{ "{:,}".format(s.window.visitors) }} <small>visitors</small></div><div class="k" style="margin-top:6px">{{ "{:,}".format(s.window.views) }} views</div></div>
-      <div class="tile"><div class="k">All time</div><div class="v">{{ "{:,}".format(s.all_time.visitors) }} <small>visitors</small></div><div class="k" style="margin-top:6px">{{ "{:,}".format(s.all_time.views) }} views</div></div>
+      <div class="tile"><div class="k">Today</div><div class="v">{{ "{:,}".format(s.today.people) }} <small>people</small></div><div class="k" style="margin-top:6px">{{ "{:,}".format(s.today.visitors) }} visitors with bots</div></div>
+      <div class="tile"><div class="k">Last 7 days</div><div class="v">{{ "{:,}".format(s.last7.people) }} <small>people</small></div><div class="k" style="margin-top:6px">{{ "{:,}".format(s.last7.visitors) }} visitors with bots</div></div>
+      <div class="tile"><div class="k">Last {{ days }} days</div><div class="v">{{ "{:,}".format(s.window.people) }} <small>people</small></div><div class="k" style="margin-top:6px">{{ "{:,}".format(s.window.visitors) }} visitors with bots</div></div>
+      <div class="tile"><div class="k">All time</div><div class="v">{{ "{:,}".format(s.all_time.people) }} <small>people</small></div><div class="k" style="margin-top:6px">{{ "{:,}".format(s.all_time.visitors) }} visitors with bots</div></div>
     </div>
 
     <div class="tiles" style="grid-template-columns:repeat(2,1fr)">
@@ -89,24 +89,24 @@
     {% macro uv(names, key='visitors') -%}{% set ns = namespace(t=0) %}{% for n in names %}{% if ev.get(n) %}{% set ns.t = ns.t + ev[n][key] %}{% endif %}{% endfor %}{{ ns.t }}{%- endmacro %}
     <h2>Funnel (unique visitors)</h2>
     <table>
-      <tr><th>Step</th><th class="num">Last 24h</th><th class="num">Window</th></tr>
-      <tr><td>Landed (lp_view)</td><td class="num">{{ uv(['lp_view'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_view']) }}</td></tr>
-      <tr><td>Saw the shock intro (shock_view)</td><td class="num">{{ uv(['shock_view'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_view']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;watched to the end / tapped check my job / skipped</td><td class="num">{{ uv(['shock_auto'], 'visitors_24h') }} / {{ uv(['shock_go'], 'visitors_24h') }} / {{ uv(['shock_skip'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_auto']) }} / {{ uv(['shock_go']) }} / {{ uv(['shock_skip']) }}</td></tr>
-      <tr><td>Picked a field or job (lp_field_tap + lp_grid_tap + lp_fun_tap)</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap']) }}</td></tr>
-      <tr><td>Saw a score (reveal + score_direct)</td><td class="num">{{ uv(['reveal','score_direct'], 'visitors_24h') }}</td><td class="num">{{ uv(['reveal','score_direct']) }}</td></tr>
-      <tr><td>Reached the offer on the job page (offer_seen)</td><td class="num">{{ uv(['offer_seen'], 'visitors_24h') }}</td><td class="num">{{ uv(['offer_seen']) }}</td></tr>
-      <tr><td>Opened the price screen (paywall)</td><td class="num">{{ uv(['paywall'], 'visitors_24h') }}</td><td class="num">{{ uv(['paywall']) }}</td></tr>
-      <tr><td>Started checkout (checkout)</td><td class="num">{{ uv(['checkout'], 'visitors_24h') }}</td><td class="num">{{ uv(['checkout']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;Payment form loaded (pay_form_ready)</td><td class="num">{{ uv(['pay_form_ready'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_ready']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;Payment form FAILED to load (pay_form_fail)</td><td class="num">{{ uv(['pay_form_fail'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;Payment form slow, over 12 seconds (pay_form_slow)</td><td class="num">{{ uv(['pay_form_slow'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_slow']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;Closed the payment form without paying (pay_form_close)</td><td class="num">{{ uv(['pay_form_close'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_close']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;Sent to the backup Stripe page (pay_hosted_auto + pay_hosted_tap)</td><td class="num">{{ uv(['pay_hosted_auto','pay_hosted_tap'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_hosted_auto','pay_hosted_tap']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;Backup page failed too (pay_err_hosted)</td><td class="num">{{ uv(['pay_err_hosted'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_err_hosted']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;Left before the form loaded (pay_left_*)</td><td class="num">{{ uv(['pay_left_server','pay_left_script','pay_left_start','pay_left_frame'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_left_server','pay_left_script','pay_left_start','pay_left_frame']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form loaded (pay_form_ready_iab)</td><td class="num">{{ uv(['pay_form_ready_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_ready_iab']) }}</td></tr>
-      <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form failed (pay_form_fail_iab)</td><td class="num">{{ uv(['pay_form_fail_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail_iab']) }}</td></tr>
+      <tr><th>Step</th><th class="num">Last 24h</th><th class="num">Window</th><th class="num">People, window</th></tr>
+      <tr><td>Landed (lp_view)</td><td class="num">{{ uv(['lp_view'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_view']) }}</td><td class="num">{{ uv(['lp_view'], 'people') }}</td></tr>
+      <tr><td>Saw the shock intro (shock_view)</td><td class="num">{{ uv(['shock_view'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_view']) }}</td><td class="num">{{ uv(['shock_view'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;watched to the end / tapped check my job / skipped</td><td class="num">{{ uv(['shock_auto'], 'visitors_24h') }} / {{ uv(['shock_go'], 'visitors_24h') }} / {{ uv(['shock_skip'], 'visitors_24h') }}</td><td class="num">{{ uv(['shock_auto']) }} / {{ uv(['shock_go']) }} / {{ uv(['shock_skip']) }}</td><td class="num">{{ uv(['shock_auto'], 'people') }} / {{ uv(['shock_go'], 'people') }} / {{ uv(['shock_skip'], 'people') }}</td></tr>
+      <tr><td>Picked a field or job (lp_field_tap + lp_grid_tap + lp_fun_tap)</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap'], 'visitors_24h') }}</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap']) }}</td><td class="num">{{ uv(['lp_field_tap','lp_grid_tap','lp_fun_tap'], 'people') }}</td></tr>
+      <tr><td>Saw a score (reveal + score_direct)</td><td class="num">{{ uv(['reveal','score_direct'], 'visitors_24h') }}</td><td class="num">{{ uv(['reveal','score_direct']) }}</td><td class="num">{{ uv(['reveal','score_direct'], 'people') }}</td></tr>
+      <tr><td>Reached the offer on the job page (offer_seen)</td><td class="num">{{ uv(['offer_seen'], 'visitors_24h') }}</td><td class="num">{{ uv(['offer_seen']) }}</td><td class="num">{{ uv(['offer_seen'], 'people') }}</td></tr>
+      <tr><td>Opened the price screen (paywall)</td><td class="num">{{ uv(['paywall'], 'visitors_24h') }}</td><td class="num">{{ uv(['paywall']) }}</td><td class="num">{{ uv(['paywall'], 'people') }}</td></tr>
+      <tr><td>Started checkout (checkout)</td><td class="num">{{ uv(['checkout'], 'visitors_24h') }}</td><td class="num">{{ uv(['checkout']) }}</td><td class="num">{{ uv(['checkout'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Payment form loaded (pay_form_ready)</td><td class="num">{{ uv(['pay_form_ready'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_ready']) }}</td><td class="num">{{ uv(['pay_form_ready'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Payment form FAILED to load (pay_form_fail)</td><td class="num">{{ uv(['pay_form_fail'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail']) }}</td><td class="num">{{ uv(['pay_form_fail'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Payment form slow, over 12 seconds (pay_form_slow)</td><td class="num">{{ uv(['pay_form_slow'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_slow']) }}</td><td class="num">{{ uv(['pay_form_slow'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Closed the payment form without paying (pay_form_close)</td><td class="num">{{ uv(['pay_form_close'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_close']) }}</td><td class="num">{{ uv(['pay_form_close'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Sent to the backup Stripe page (pay_hosted_auto + pay_hosted_tap)</td><td class="num">{{ uv(['pay_hosted_auto','pay_hosted_tap'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_hosted_auto','pay_hosted_tap']) }}</td><td class="num">{{ uv(['pay_hosted_auto','pay_hosted_tap'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Backup page failed too (pay_err_hosted)</td><td class="num">{{ uv(['pay_err_hosted'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_err_hosted']) }}</td><td class="num">{{ uv(['pay_err_hosted'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;Left before the form loaded (pay_left_*)</td><td class="num">{{ uv(['pay_left_server','pay_left_script','pay_left_start','pay_left_frame'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_left_server','pay_left_script','pay_left_start','pay_left_frame']) }}</td><td class="num">{{ uv(['pay_left_server','pay_left_script','pay_left_start','pay_left_frame'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form loaded (pay_form_ready_iab)</td><td class="num">{{ uv(['pay_form_ready_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_ready_iab']) }}</td><td class="num">{{ uv(['pay_form_ready_iab'], 'people') }}</td></tr>
+      <tr><td>&nbsp;&nbsp;In TikTok/Instagram browser: form failed (pay_form_fail_iab)</td><td class="num">{{ uv(['pay_form_fail_iab'], 'visitors_24h') }}</td><td class="num">{{ uv(['pay_form_fail_iab']) }}</td><td class="num">{{ uv(['pay_form_fail_iab'], 'people') }}</td></tr>
     </table>
     <h3 style="margin:22px 0 6px">By country (from 6 Dec 2026)</h3>
     {% if s.by_country %}<table>

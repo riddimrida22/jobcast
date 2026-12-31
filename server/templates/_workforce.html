@@ -172,7 +172,6 @@
 {% set bandn = wf.bands.low if lvl <= 3 else (wf.bands.mid if lvl <= 6 else wf.bands.high) %}
 <section class="wf-card" style="width:100%;margin:14px 0 0" aria-label="How many people do this job">
   <p class="wf-k" style="color:var(--muted)">The people behind this score</p>
-  {% set cw = checks_this_week(r.occupation.soc) %}{% if cw >= 3 %}<p class="wf-sub" style="margin:0 0 6px"><b style="color:var(--alarm,#e0262b)">{{ cw }} people</b> checked this job on JobBreak in the last 7 days.</p>{% endif %}
   {% if jp %}
   <h2 class="wf-h"><b style="color:var(--ink)">{{ jp.emp | ppl }}</b> people {{ 'work in this BLS job group' if jp.shared else 'do this job' }} in the US: {{ '%.1f' % jp.share if jp.share >= 0.1 else '%.2f' % jp.share }}% of all US jobs.</h2>
   {% if jp.proj is not none %}
