@@ -13,5 +13,5 @@
   <div><label for="code">School code</label><input id="code" name="code" type="text" maxlength="60" required autocapitalize="none" autocorrect="off" spellcheck="false" autofocus></div>
   <button type="submit">Open</button>
 </form>
-<p class="small">Don't have the code? Please ask {{ c.office }}.</p>
+<p class="small">Don't have the code? {% if c.trial %}Please open the private link we sent, or write to {{ support_email }}.{% else %}Please ask {{ c.office }}.{% endif %}</p>
 {% endblock %}

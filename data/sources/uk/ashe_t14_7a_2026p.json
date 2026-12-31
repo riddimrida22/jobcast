@@ -1,0 +1,2073 @@
+{
+"_meta": {
+"source": "UK ONS Annual Survey of Hours and Earnings (ASHE), Table 14.7a Annual pay - Gross, All employees",
+"edition": "2026 provisional",
+"url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14",
+"licence": "Open Government Licence v3.0",
+"classification": "SOC2020 4-digit unit groups",
+"currency": "GBP",
+"measure": "median gross annual pay",
+"field": "median_annual_gbp",
+"note": "a missing median was withheld by ONS as unreliable or disclosive"
+},
+"1111": {
+"title": "Chief executives and senior officials",
+"median_annual_gbp": 60000.0,
+"n_jobs_thousand": 220.0
+},
+"1112": {
+"title": "Elected officers and representatives",
+"median_annual_gbp": null,
+"n_jobs_thousand": 6.0
+},
+"1121": {
+"title": "Production managers and directors in manufacturing",
+"median_annual_gbp": 50801.6,
+"n_jobs_thousand": 453.0
+},
+"1122": {
+"title": "Production managers and directors in construction",
+"median_annual_gbp": 56836.6,
+"n_jobs_thousand": 97.0
+},
+"1123": {
+"title": "Production managers and directors in mining and energy",
+"median_annual_gbp": 63853.5,
+"n_jobs_thousand": 10.0
+},
+"1131": {
+"title": "Financial managers and directors",
+"median_annual_gbp": 67113.4,
+"n_jobs_thousand": 426.0
+},
+"1132": {
+"title": "Marketing, sales and advertising directors",
+"median_annual_gbp": 92352.7,
+"n_jobs_thousand": 211.0
+},
+"1133": {
+"title": "Public relations and communications directors",
+"median_annual_gbp": 75929.9,
+"n_jobs_thousand": 16.0
+},
+"1134": {
+"title": "Purchasing managers and directors",
+"median_annual_gbp": 56987.8,
+"n_jobs_thousand": 54.0
+},
+"1135": {
+"title": "Charitable organisation managers and directors",
+"median_annual_gbp": 50010.9,
+"n_jobs_thousand": null
+},
+"1136": {
+"title": "Human resource managers and directors",
+"median_annual_gbp": 56544.3,
+"n_jobs_thousand": 180.0
+},
+"1137": {
+"title": "Information technology directors",
+"median_annual_gbp": 95486.3,
+"n_jobs_thousand": 66.0
+},
+"1139": {
+"title": "Functional managers and directors n.e.c.",
+"median_annual_gbp": 76761.2,
+"n_jobs_thousand": 143.0
+},
+"1140": {
+"title": "Directors in logistics, warehousing and transport",
+"median_annual_gbp": null,
+"n_jobs_thousand": 12.0
+},
+"1150": {
+"title": "Managers and directors in retail and wholesale",
+"median_annual_gbp": 36593.9,
+"n_jobs_thousand": 294.0
+},
+"1161": {
+"title": "Officers in armed forces",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"1162": {
+"title": "Senior police officers",
+"median_annual_gbp": 70384.8,
+"n_jobs_thousand": 15.0
+},
+"1163": {
+"title": "Senior officers in fire, ambulance, prison and related services",
+"median_annual_gbp": 62780.7,
+"n_jobs_thousand": null
+},
+"1171": {
+"title": "Health services and public health managers and directors",
+"median_annual_gbp": 58445.6,
+"n_jobs_thousand": 74.0
+},
+"1172": {
+"title": "Social services managers and directors",
+"median_annual_gbp": 44778.2,
+"n_jobs_thousand": 12.0
+},
+"1211": {
+"title": "Managers and proprietors in agriculture and horticulture",
+"median_annual_gbp": 36003.2,
+"n_jobs_thousand": 14.0
+},
+"1212": {
+"title": "Managers and proprietors in forestry, fishing and related services",
+"median_annual_gbp": null,
+"n_jobs_thousand": 8.0
+},
+"1221": {
+"title": "Hotel and accommodation managers and proprietors",
+"median_annual_gbp": 34928.2,
+"n_jobs_thousand": 20.0
+},
+"1222": {
+"title": "Restaurant and catering establishment managers and proprietors",
+"median_annual_gbp": 32670.5,
+"n_jobs_thousand": 49.0
+},
+"1223": {
+"title": "Publicans and managers of licensed premises",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"1224": {
+"title": "Leisure and sports managers",
+"median_annual_gbp": 32728.8,
+"n_jobs_thousand": 39.0
+},
+"1225": {
+"title": "Travel agency managers and proprietors",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"1231": {
+"title": "Health care practice managers",
+"median_annual_gbp": 38761.7,
+"n_jobs_thousand": 14.0
+},
+"1232": {
+"title": "Residential, day and domiciliary care managers and proprietors",
+"median_annual_gbp": 41354.3,
+"n_jobs_thousand": 52.0
+},
+"1233": {
+"title": "Early education and childcare services proprietors",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"1241": {
+"title": "Managers in transport and distribution",
+"median_annual_gbp": 48436.2,
+"n_jobs_thousand": 62.0
+},
+"1242": {
+"title": "Managers in storage and warehousing",
+"median_annual_gbp": 38117.0,
+"n_jobs_thousand": 89.0
+},
+"1243": {
+"title": "Managers in logistics",
+"median_annual_gbp": 48747.0,
+"n_jobs_thousand": 31.0
+},
+"1251": {
+"title": "Property, housing and estate managers",
+"median_annual_gbp": 42408.3,
+"n_jobs_thousand": 116.0
+},
+"1252": {
+"title": "Garage managers and proprietors",
+"median_annual_gbp": null,
+"n_jobs_thousand": 6.0
+},
+"1253": {
+"title": "Hairdressing and beauty salon managers and proprietors",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"1254": {
+"title": "Waste disposal and environmental services managers",
+"median_annual_gbp": 57779.9,
+"n_jobs_thousand": 7.0
+},
+"1255": {
+"title": "Managers and directors in the creative industries",
+"median_annual_gbp": 54912.7,
+"n_jobs_thousand": 26.0
+},
+"1256": {
+"title": "Betting shop and gambling establishment managers",
+"median_annual_gbp": 30449.7,
+"n_jobs_thousand": null
+},
+"1257": {
+"title": "Hire services managers and proprietors",
+"median_annual_gbp": 40378.2,
+"n_jobs_thousand": null
+},
+"1258": {
+"title": "Directors in consultancy services",
+"median_annual_gbp": null,
+"n_jobs_thousand": 14.0
+},
+"1259": {
+"title": "Managers and proprietors in other services n.e.c.",
+"median_annual_gbp": 49765.1,
+"n_jobs_thousand": 29.0
+},
+"2111": {
+"title": "Chemical scientists",
+"median_annual_gbp": 41339.3,
+"n_jobs_thousand": 15.0
+},
+"2112": {
+"title": "Biological scientists",
+"median_annual_gbp": 45962.0,
+"n_jobs_thousand": 14.0
+},
+"2113": {
+"title": "Biochemists and biomedical scientists",
+"median_annual_gbp": 46524.6,
+"n_jobs_thousand": 59.0
+},
+"2114": {
+"title": "Physical scientists",
+"median_annual_gbp": 50237.1,
+"n_jobs_thousand": 13.0
+},
+"2115": {
+"title": "Social and humanities scientists",
+"median_annual_gbp": 43273.0,
+"n_jobs_thousand": 12.0
+},
+"2119": {
+"title": "Natural and social science professionals n.e.c.",
+"median_annual_gbp": 43025.0,
+"n_jobs_thousand": 35.0
+},
+"2121": {
+"title": "Civil engineers",
+"median_annual_gbp": 51070.7,
+"n_jobs_thousand": 65.0
+},
+"2122": {
+"title": "Mechanical engineers",
+"median_annual_gbp": 51711.4,
+"n_jobs_thousand": 70.0
+},
+"2123": {
+"title": "Electrical engineers",
+"median_annual_gbp": 62291.6,
+"n_jobs_thousand": 34.0
+},
+"2124": {
+"title": "Electronics engineers",
+"median_annual_gbp": 55907.4,
+"n_jobs_thousand": null
+},
+"2125": {
+"title": "Production and process engineers",
+"median_annual_gbp": 48307.4,
+"n_jobs_thousand": 55.0
+},
+"2126": {
+"title": "Aerospace engineers",
+"median_annual_gbp": 58924.4,
+"n_jobs_thousand": null
+},
+"2127": {
+"title": "Engineering project managers and project engineers",
+"median_annual_gbp": 53403.3,
+"n_jobs_thousand": 67.0
+},
+"2129": {
+"title": "Engineering professionals n.e.c.",
+"median_annual_gbp": 49686.5,
+"n_jobs_thousand": 153.0
+},
+"2131": {
+"title": "IT project managers",
+"median_annual_gbp": 58985.8,
+"n_jobs_thousand": 32.0
+},
+"2132": {
+"title": "IT managers",
+"median_annual_gbp": 55685.5,
+"n_jobs_thousand": 218.0
+},
+"2133": {
+"title": "IT business analysts, architects and systems designers",
+"median_annual_gbp": 63819.8,
+"n_jobs_thousand": 189.0
+},
+"2134": {
+"title": "Programmers and software development professionals",
+"median_annual_gbp": 58770.1,
+"n_jobs_thousand": 380.0
+},
+"2135": {
+"title": "Cyber security professionals",
+"median_annual_gbp": 55313.5,
+"n_jobs_thousand": 43.0
+},
+"2136": {
+"title": "IT quality and testing professionals",
+"median_annual_gbp": 44243.6,
+"n_jobs_thousand": 22.0
+},
+"2137": {
+"title": "IT network professionals",
+"median_annual_gbp": 56095.7,
+"n_jobs_thousand": 26.0
+},
+"2139": {
+"title": "Information technology professionals n.e.c.",
+"median_annual_gbp": 56664.3,
+"n_jobs_thousand": 70.0
+},
+"2141": {
+"title": "Web design professionals",
+"median_annual_gbp": 49642.2,
+"n_jobs_thousand": 12.0
+},
+"2142": {
+"title": "Graphic and multimedia designers",
+"median_annual_gbp": 33147.4,
+"n_jobs_thousand": 55.0
+},
+"2151": {
+"title": "Conservation professionals",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"2152": {
+"title": "Environment professionals",
+"median_annual_gbp": 42968.3,
+"n_jobs_thousand": 52.0
+},
+"2161": {
+"title": "Research and development (R&D) managers",
+"median_annual_gbp": 56530.9,
+"n_jobs_thousand": 84.0
+},
+"2162": {
+"title": "Other researchers, unspecified discipline",
+"median_annual_gbp": 43113.4,
+"n_jobs_thousand": 21.0
+},
+"2211": {
+"title": "Generalist medical practitioners",
+"median_annual_gbp": 53860.9,
+"n_jobs_thousand": 99.0
+},
+"2212": {
+"title": "Specialist medical practitioners",
+"median_annual_gbp": 98541.5,
+"n_jobs_thousand": 221.0
+},
+"2221": {
+"title": "Physiotherapists",
+"median_annual_gbp": 40819.1,
+"n_jobs_thousand": 68.0
+},
+"2222": {
+"title": "Occupational therapists",
+"median_annual_gbp": 39883.6,
+"n_jobs_thousand": 42.0
+},
+"2223": {
+"title": "Speech and language therapists",
+"median_annual_gbp": 32826.0,
+"n_jobs_thousand": 19.0
+},
+"2224": {
+"title": "Psychotherapists and cognitive behaviour therapists",
+"median_annual_gbp": 39949.3,
+"n_jobs_thousand": 11.0
+},
+"2225": {
+"title": "Clinical psychologists",
+"median_annual_gbp": 48563.9,
+"n_jobs_thousand": 16.0
+},
+"2226": {
+"title": "Other psychologists",
+"median_annual_gbp": 39740.1,
+"n_jobs_thousand": 20.0
+},
+"2229": {
+"title": "Therapy professionals n.e.c.",
+"median_annual_gbp": 33045.0,
+"n_jobs_thousand": 28.0
+},
+"2231": {
+"title": "Midwifery nurses",
+"median_annual_gbp": 38479.5,
+"n_jobs_thousand": 56.0
+},
+"2232": {
+"title": "Community nurses",
+"median_annual_gbp": 35631.9,
+"n_jobs_thousand": 83.0
+},
+"2233": {
+"title": "Specialist nurses",
+"median_annual_gbp": 40845.3,
+"n_jobs_thousand": 91.0
+},
+"2234": {
+"title": "Nurse practitioners",
+"median_annual_gbp": 42836.9,
+"n_jobs_thousand": 117.0
+},
+"2235": {
+"title": "Mental health nurses",
+"median_annual_gbp": 39660.0,
+"n_jobs_thousand": 27.0
+},
+"2236": {
+"title": "Children's nurses",
+"median_annual_gbp": 36510.3,
+"n_jobs_thousand": 16.0
+},
+"2237": {
+"title": "Other nursing professionals",
+"median_annual_gbp": 39484.2,
+"n_jobs_thousand": 702.0
+},
+"2240": {
+"title": "Veterinarians",
+"median_annual_gbp": 42540.9,
+"n_jobs_thousand": 18.0
+},
+"2251": {
+"title": "Pharmacists",
+"median_annual_gbp": 48075.8,
+"n_jobs_thousand": 71.0
+},
+"2252": {
+"title": "Optometrists",
+"median_annual_gbp": 47693.6,
+"n_jobs_thousand": 11.0
+},
+"2253": {
+"title": "Dental practitioners",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"2254": {
+"title": "Medical radiographers",
+"median_annual_gbp": 44023.0,
+"n_jobs_thousand": 55.0
+},
+"2255": {
+"title": "Paramedics",
+"median_annual_gbp": 48770.3,
+"n_jobs_thousand": 49.0
+},
+"2256": {
+"title": "Podiatrists",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"2259": {
+"title": "Other health professionals n.e.c.",
+"median_annual_gbp": 39291.4,
+"n_jobs_thousand": 99.0
+},
+"2311": {
+"title": "Higher education teaching professionals",
+"median_annual_gbp": 46357.2,
+"n_jobs_thousand": 319.0
+},
+"2312": {
+"title": "Further education teaching professionals",
+"median_annual_gbp": 39589.4,
+"n_jobs_thousand": 61.0
+},
+"2313": {
+"title": "Secondary education teaching professionals",
+"median_annual_gbp": 46376.3,
+"n_jobs_thousand": 446.0
+},
+"2314": {
+"title": "Primary education teaching professionals",
+"median_annual_gbp": 43813.7,
+"n_jobs_thousand": 348.0
+},
+"2315": {
+"title": "Nursery education teaching professionals",
+"median_annual_gbp": 31412.8,
+"n_jobs_thousand": 11.0
+},
+"2316": {
+"title": "Special needs education teaching professionals",
+"median_annual_gbp": 39741.0,
+"n_jobs_thousand": 41.0
+},
+"2317": {
+"title": "Teachers of English as a foreign language",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"2319": {
+"title": "Teaching professionals n.e.c.",
+"median_annual_gbp": null,
+"n_jobs_thousand": 50.0
+},
+"2321": {
+"title": "Head teachers and principals",
+"median_annual_gbp": 72634.4,
+"n_jobs_thousand": 66.0
+},
+"2322": {
+"title": "Education managers",
+"median_annual_gbp": 46233.2,
+"n_jobs_thousand": 50.0
+},
+"2323": {
+"title": "Education advisers and school inspectors",
+"median_annual_gbp": 42586.8,
+"n_jobs_thousand": 24.0
+},
+"2324": {
+"title": "Early education and childcare services managers",
+"median_annual_gbp": 31069.4,
+"n_jobs_thousand": 26.0
+},
+"2329": {
+"title": "Other educational professionals n.e.c",
+"median_annual_gbp": 32869.7,
+"n_jobs_thousand": 26.0
+},
+"2411": {
+"title": "Barristers and judges",
+"median_annual_gbp": 38196.2,
+"n_jobs_thousand": 26.0
+},
+"2412": {
+"title": "Solicitors and lawyers",
+"median_annual_gbp": 54296.4,
+"n_jobs_thousand": 127.0
+},
+"2419": {
+"title": "Legal professionals n.e.c.",
+"median_annual_gbp": 37471.0,
+"n_jobs_thousand": 77.0
+},
+"2421": {
+"title": "Chartered and certified accountants",
+"median_annual_gbp": 47114.1,
+"n_jobs_thousand": 69.0
+},
+"2422": {
+"title": "Finance and investment analysts and advisers",
+"median_annual_gbp": 50526.1,
+"n_jobs_thousand": 202.0
+},
+"2423": {
+"title": "Taxation experts",
+"median_annual_gbp": 46239.7,
+"n_jobs_thousand": 27.0
+},
+"2431": {
+"title": "Management consultants and business analysts",
+"median_annual_gbp": 54272.0,
+"n_jobs_thousand": 229.0
+},
+"2432": {
+"title": "Marketing and commercial managers",
+"median_annual_gbp": 52260.1,
+"n_jobs_thousand": 114.0
+},
+"2433": {
+"title": "Actuaries, economists and statisticians",
+"median_annual_gbp": 59799.1,
+"n_jobs_thousand": 53.0
+},
+"2434": {
+"title": "Business and related research professionals",
+"median_annual_gbp": 40818.0,
+"n_jobs_thousand": 96.0
+},
+"2435": {
+"title": "Professional/Chartered company secretaries",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"2439": {
+"title": "Business, research and administrative professionals n.e.c.",
+"median_annual_gbp": 57431.0,
+"n_jobs_thousand": 96.0
+},
+"2440": {
+"title": "Business and financial project management professionals",
+"median_annual_gbp": 61136.6,
+"n_jobs_thousand": 307.0
+},
+"2451": {
+"title": "Architects",
+"median_annual_gbp": 44893.4,
+"n_jobs_thousand": 29.0
+},
+"2452": {
+"title": "Chartered architectural technologists, planning officers and consultants",
+"median_annual_gbp": 41501.7,
+"n_jobs_thousand": 23.0
+},
+"2453": {
+"title": "Quantity surveyors",
+"median_annual_gbp": 51514.4,
+"n_jobs_thousand": 45.0
+},
+"2454": {
+"title": "Chartered surveyors",
+"median_annual_gbp": 47331.2,
+"n_jobs_thousand": 58.0
+},
+"2455": {
+"title": "Construction project managers and related professionals",
+"median_annual_gbp": 47175.9,
+"n_jobs_thousand": 33.0
+},
+"2461": {
+"title": "Social workers",
+"median_annual_gbp": 44075.0,
+"n_jobs_thousand": 105.0
+},
+"2462": {
+"title": "Probation officers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"2463": {
+"title": "Clergy",
+"median_annual_gbp": 31558.0,
+"n_jobs_thousand": 38.0
+},
+"2464": {
+"title": "Youth work professionals",
+"median_annual_gbp": 36067.6,
+"n_jobs_thousand": null
+},
+"2469": {
+"title": "Welfare professionals n.e.c.",
+"median_annual_gbp": 38441.0,
+"n_jobs_thousand": 16.0
+},
+"2471": {
+"title": "Librarians",
+"median_annual_gbp": 32436.9,
+"n_jobs_thousand": 12.0
+},
+"2472": {
+"title": "Archivists and curators",
+"median_annual_gbp": 35643.2,
+"n_jobs_thousand": 10.0
+},
+"2481": {
+"title": "Quality control and planning engineers",
+"median_annual_gbp": 43935.7,
+"n_jobs_thousand": 49.0
+},
+"2482": {
+"title": "Quality assurance and regulatory professionals",
+"median_annual_gbp": 50680.7,
+"n_jobs_thousand": 144.0
+},
+"2483": {
+"title": "Environmental health professionals",
+"median_annual_gbp": 44383.9,
+"n_jobs_thousand": 11.0
+},
+"2491": {
+"title": "Newspaper and periodical editors",
+"median_annual_gbp": 43390.3,
+"n_jobs_thousand": 26.0
+},
+"2492": {
+"title": "Newspaper and periodical journalists and reporters",
+"median_annual_gbp": 46360.7,
+"n_jobs_thousand": 16.0
+},
+"2493": {
+"title": "Public relations professionals",
+"median_annual_gbp": 36411.6,
+"n_jobs_thousand": 45.0
+},
+"2494": {
+"title": "Advertising accounts managers and creative directors",
+"median_annual_gbp": 48545.0,
+"n_jobs_thousand": 34.0
+},
+"3111": {
+"title": "Laboratory technicians",
+"median_annual_gbp": 27750.5,
+"n_jobs_thousand": 54.0
+},
+"3112": {
+"title": "Electrical and electronics technicians",
+"median_annual_gbp": 37637.0,
+"n_jobs_thousand": 14.0
+},
+"3113": {
+"title": "Engineering technicians",
+"median_annual_gbp": 45149.3,
+"n_jobs_thousand": 78.0
+},
+"3114": {
+"title": "Building and civil engineering technicians",
+"median_annual_gbp": 36233.1,
+"n_jobs_thousand": 10.0
+},
+"3115": {
+"title": "Quality assurance technicians",
+"median_annual_gbp": 36043.6,
+"n_jobs_thousand": 45.0
+},
+"3116": {
+"title": "Planning, process and production technicians",
+"median_annual_gbp": 36826.7,
+"n_jobs_thousand": 55.0
+},
+"3119": {
+"title": "Science, engineering and production technicians n.e.c.",
+"median_annual_gbp": 35320.7,
+"n_jobs_thousand": 132.0
+},
+"3120": {
+"title": "CAD, drawing and architectural technicians",
+"median_annual_gbp": 34931.3,
+"n_jobs_thousand": 39.0
+},
+"3131": {
+"title": "IT operations technicians",
+"median_annual_gbp": 36850.9,
+"n_jobs_thousand": 68.0
+},
+"3132": {
+"title": "IT user support technicians",
+"median_annual_gbp": 35321.5,
+"n_jobs_thousand": 135.0
+},
+"3133": {
+"title": "Database administrators and web content technicians",
+"median_annual_gbp": 38588.0,
+"n_jobs_thousand": 36.0
+},
+"3211": {
+"title": "Dispensing opticians",
+"median_annual_gbp": 30218.0,
+"n_jobs_thousand": 6.0
+},
+"3212": {
+"title": "Pharmaceutical technicians",
+"median_annual_gbp": 27504.6,
+"n_jobs_thousand": 29.0
+},
+"3213": {
+"title": "Medical and dental technicians",
+"median_annual_gbp": 30148.0,
+"n_jobs_thousand": 34.0
+},
+"3214": {
+"title": "Complementary health associate professionals",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3219": {
+"title": "Health associate professionals n.e.c.",
+"median_annual_gbp": 27307.3,
+"n_jobs_thousand": 10.0
+},
+"3221": {
+"title": "Youth and community workers",
+"median_annual_gbp": 28284.2,
+"n_jobs_thousand": 93.0
+},
+"3222": {
+"title": "Child and early years officers",
+"median_annual_gbp": 30041.6,
+"n_jobs_thousand": 53.0
+},
+"3223": {
+"title": "Housing officers",
+"median_annual_gbp": 32975.9,
+"n_jobs_thousand": 48.0
+},
+"3224": {
+"title": "Counsellors",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3229": {
+"title": "Welfare and housing associate professionals n.e.c.",
+"median_annual_gbp": 27691.1,
+"n_jobs_thousand": 151.0
+},
+"3231": {
+"title": "Higher level teaching assistants",
+"median_annual_gbp": 23038.3,
+"n_jobs_thousand": 38.0
+},
+"3232": {
+"title": "Early education and childcare practitioners",
+"median_annual_gbp": 20464.1,
+"n_jobs_thousand": 128.0
+},
+"3240": {
+"title": "Veterinary nurses",
+"median_annual_gbp": 28591.6,
+"n_jobs_thousand": 17.0
+},
+"3311": {
+"title": "Non-commissioned officers and other ranks",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3312": {
+"title": "Police officers (sergeant and below)",
+"median_annual_gbp": 52120.9,
+"n_jobs_thousand": 232.0
+},
+"3313": {
+"title": "Fire service officers (watch manager and below)",
+"median_annual_gbp": 41583.5,
+"n_jobs_thousand": 52.0
+},
+"3314": {
+"title": "Prison service officers (below principal officer)",
+"median_annual_gbp": 38487.3,
+"n_jobs_thousand": 14.0
+},
+"3319": {
+"title": "Protective service associate professionals n.e.c.",
+"median_annual_gbp": 42489.3,
+"n_jobs_thousand": 41.0
+},
+"3411": {
+"title": "Artists",
+"median_annual_gbp": null,
+"n_jobs_thousand": 7.0
+},
+"3412": {
+"title": "Authors, writers and translators",
+"median_annual_gbp": 37617.8,
+"n_jobs_thousand": 22.0
+},
+"3413": {
+"title": "Actors, entertainers and presenters",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3414": {
+"title": "Dancers and choreographers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3415": {
+"title": "Musicians",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3416": {
+"title": "Arts officers, producers and directors",
+"median_annual_gbp": 38039.7,
+"n_jobs_thousand": 29.0
+},
+"3417": {
+"title": "Photographers, audio-visual and broadcasting equipment operators",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3421": {
+"title": "Interior designers",
+"median_annual_gbp": 37135.7,
+"n_jobs_thousand": 16.0
+},
+"3422": {
+"title": "Clothing, fashion and accessories designers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3429": {
+"title": "Design occupations n.e.c.",
+"median_annual_gbp": 42091.0,
+"n_jobs_thousand": 20.0
+},
+"3431": {
+"title": "Sports players",
+"median_annual_gbp": null,
+"n_jobs_thousand": 13.0
+},
+"3432": {
+"title": "Sports coaches, instructors and officials",
+"median_annual_gbp": null,
+"n_jobs_thousand": 70.0
+},
+"3433": {
+"title": "Fitness and wellbeing instructors",
+"median_annual_gbp": 11624.3,
+"n_jobs_thousand": 27.0
+},
+"3511": {
+"title": "Aircraft pilots and air traffic controllers",
+"median_annual_gbp": 96622.6,
+"n_jobs_thousand": 9.0
+},
+"3512": {
+"title": "Ship and hovercraft officers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"3520": {
+"title": "Legal associate professionals",
+"median_annual_gbp": 33929.3,
+"n_jobs_thousand": 40.0
+},
+"3531": {
+"title": "Brokers",
+"median_annual_gbp": 60412.7,
+"n_jobs_thousand": 19.0
+},
+"3532": {
+"title": "Insurance underwriters",
+"median_annual_gbp": 47329.8,
+"n_jobs_thousand": 28.0
+},
+"3533": {
+"title": "Financial and accounting technicians",
+"median_annual_gbp": 54659.1,
+"n_jobs_thousand": 36.0
+},
+"3534": {
+"title": "Financial accounts managers",
+"median_annual_gbp": 46729.6,
+"n_jobs_thousand": 132.0
+},
+"3541": {
+"title": "Estimators, valuers and assessors",
+"median_annual_gbp": 40008.9,
+"n_jobs_thousand": 50.0
+},
+"3542": {
+"title": "Importers and exporters",
+"median_annual_gbp": 33501.8,
+"n_jobs_thousand": null
+},
+"3543": {
+"title": "Project support officers",
+"median_annual_gbp": 34995.4,
+"n_jobs_thousand": 75.0
+},
+"3544": {
+"title": "Data analysts",
+"median_annual_gbp": 39926.5,
+"n_jobs_thousand": 75.0
+},
+"3549": {
+"title": "Business associate professionals n.e.c.",
+"median_annual_gbp": 35750.4,
+"n_jobs_thousand": 101.0
+},
+"3551": {
+"title": "Buyers and procurement officers",
+"median_annual_gbp": 37569.8,
+"n_jobs_thousand": 59.0
+},
+"3552": {
+"title": "Business sales executives",
+"median_annual_gbp": 40000.0,
+"n_jobs_thousand": 161.0
+},
+"3553": {
+"title": "Merchandisers",
+"median_annual_gbp": 26688.4,
+"n_jobs_thousand": 21.0
+},
+"3554": {
+"title": "Marketing associate professionals",
+"median_annual_gbp": 31708.5,
+"n_jobs_thousand": 139.0
+},
+"3555": {
+"title": "Estate agents and auctioneers",
+"median_annual_gbp": 28091.3,
+"n_jobs_thousand": 25.0
+},
+"3556": {
+"title": "Sales accounts and business development managers",
+"median_annual_gbp": 56920.4,
+"n_jobs_thousand": 401.0
+},
+"3557": {
+"title": "Events managers and organisers",
+"median_annual_gbp": 29576.4,
+"n_jobs_thousand": 50.0
+},
+"3560": {
+"title": "Public services associate professionals",
+"median_annual_gbp": 39067.9,
+"n_jobs_thousand": 97.0
+},
+"3571": {
+"title": "Human resources and industrial relations officers",
+"median_annual_gbp": 34432.5,
+"n_jobs_thousand": 148.0
+},
+"3572": {
+"title": "Careers advisers and vocational guidance specialists",
+"median_annual_gbp": 31788.0,
+"n_jobs_thousand": 21.0
+},
+"3573": {
+"title": "Information technology trainers",
+"median_annual_gbp": 37209.1,
+"n_jobs_thousand": null
+},
+"3574": {
+"title": "Other vocational and industrial trainers",
+"median_annual_gbp": 34895.8,
+"n_jobs_thousand": 122.0
+},
+"3581": {
+"title": "Inspectors of standards and regulations",
+"median_annual_gbp": 38078.4,
+"n_jobs_thousand": 23.0
+},
+"3582": {
+"title": "Health and safety managers and officers",
+"median_annual_gbp": 45529.8,
+"n_jobs_thousand": 66.0
+},
+"4111": {
+"title": "National government administrative occupations",
+"median_annual_gbp": 31926.6,
+"n_jobs_thousand": 216.0
+},
+"4112": {
+"title": "Local government administrative occupations",
+"median_annual_gbp": 28354.9,
+"n_jobs_thousand": 57.0
+},
+"4113": {
+"title": "Officers of non-governmental organisations",
+"median_annual_gbp": 24888.5,
+"n_jobs_thousand": 12.0
+},
+"4121": {
+"title": "Credit controllers",
+"median_annual_gbp": 28306.2,
+"n_jobs_thousand": 21.0
+},
+"4122": {
+"title": "Book-keepers, payroll managers and wages clerks",
+"median_annual_gbp": 28876.4,
+"n_jobs_thousand": 244.0
+},
+"4123": {
+"title": "Bank and post office clerks",
+"median_annual_gbp": 28847.0,
+"n_jobs_thousand": 77.0
+},
+"4124": {
+"title": "Finance officers",
+"median_annual_gbp": 29859.5,
+"n_jobs_thousand": 27.0
+},
+"4129": {
+"title": "Financial administrative occupations n.e.c.",
+"median_annual_gbp": 26541.6,
+"n_jobs_thousand": 96.0
+},
+"4131": {
+"title": "Records clerks and assistants",
+"median_annual_gbp": 26598.0,
+"n_jobs_thousand": 133.0
+},
+"4132": {
+"title": "Pensions and insurance clerks and assistants",
+"median_annual_gbp": 29594.7,
+"n_jobs_thousand": 36.0
+},
+"4133": {
+"title": "Stock control clerks and assistants",
+"median_annual_gbp": 30708.9,
+"n_jobs_thousand": 67.0
+},
+"4134": {
+"title": "Transport and distribution clerks and assistants",
+"median_annual_gbp": 33619.8,
+"n_jobs_thousand": 58.0
+},
+"4135": {
+"title": "Library clerks and assistants",
+"median_annual_gbp": 20649.1,
+"n_jobs_thousand": 17.0
+},
+"4136": {
+"title": "Human resources administrative occupations",
+"median_annual_gbp": 26569.6,
+"n_jobs_thousand": 20.0
+},
+"4141": {
+"title": "Office managers",
+"median_annual_gbp": 35909.0,
+"n_jobs_thousand": 185.0
+},
+"4142": {
+"title": "Office supervisors",
+"median_annual_gbp": 33918.8,
+"n_jobs_thousand": 55.0
+},
+"4143": {
+"title": "Customer service managers",
+"median_annual_gbp": 37652.8,
+"n_jobs_thousand": 64.0
+},
+"4151": {
+"title": "Sales administrators",
+"median_annual_gbp": 28066.0,
+"n_jobs_thousand": 45.0
+},
+"4152": {
+"title": "Data entry administrators",
+"median_annual_gbp": 28415.7,
+"n_jobs_thousand": 15.0
+},
+"4159": {
+"title": "Other administrative occupations n.e.c.",
+"median_annual_gbp": 24068.0,
+"n_jobs_thousand": 638.0
+},
+"4211": {
+"title": "Medical secretaries",
+"median_annual_gbp": 24699.7,
+"n_jobs_thousand": 44.0
+},
+"4212": {
+"title": "Legal secretaries",
+"median_annual_gbp": 25280.7,
+"n_jobs_thousand": 22.0
+},
+"4213": {
+"title": "School secretaries",
+"median_annual_gbp": 24472.1,
+"n_jobs_thousand": 20.0
+},
+"4214": {
+"title": "Company secretaries and administrators",
+"median_annual_gbp": 12570.0,
+"n_jobs_thousand": 16.0
+},
+"4215": {
+"title": "Personal assistants and other secretaries",
+"median_annual_gbp": 25263.7,
+"n_jobs_thousand": 148.0
+},
+"4216": {
+"title": "Receptionists",
+"median_annual_gbp": 18886.1,
+"n_jobs_thousand": 168.0
+},
+"4217": {
+"title": "Typists and related keyboard occupations",
+"median_annual_gbp": 26297.6,
+"n_jobs_thousand": null
+},
+"5111": {
+"title": "Farmers",
+"median_annual_gbp": 33522.6,
+"n_jobs_thousand": 7.0
+},
+"5112": {
+"title": "Horticultural trades",
+"median_annual_gbp": 25992.1,
+"n_jobs_thousand": null
+},
+"5113": {
+"title": "Gardeners and landscape gardeners",
+"median_annual_gbp": 27867.1,
+"n_jobs_thousand": 36.0
+},
+"5114": {
+"title": "Groundsmen and greenkeepers",
+"median_annual_gbp": 28178.5,
+"n_jobs_thousand": 40.0
+},
+"5119": {
+"title": "Agricultural and fishing trades n.e.c.",
+"median_annual_gbp": 29318.4,
+"n_jobs_thousand": 17.0
+},
+"5211": {
+"title": "Sheet metal workers",
+"median_annual_gbp": 33634.0,
+"n_jobs_thousand": 8.0
+},
+"5212": {
+"title": "Metal plate workers, smiths, moulders and related occupations",
+"median_annual_gbp": 35104.0,
+"n_jobs_thousand": null
+},
+"5213": {
+"title": "Welding trades",
+"median_annual_gbp": 35951.8,
+"n_jobs_thousand": 38.0
+},
+"5214": {
+"title": "Pipe fitters",
+"median_annual_gbp": 41084.2,
+"n_jobs_thousand": null
+},
+"5221": {
+"title": "Metal machining setters and setter-operators",
+"median_annual_gbp": 36048.0,
+"n_jobs_thousand": 47.0
+},
+"5222": {
+"title": "Tool makers, tool fitters and markers-out",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5223": {
+"title": "Metal working production and maintenance fitters",
+"median_annual_gbp": 41147.9,
+"n_jobs_thousand": 213.0
+},
+"5224": {
+"title": "Precision instrument makers and repairers",
+"median_annual_gbp": 37860.3,
+"n_jobs_thousand": 11.0
+},
+"5225": {
+"title": "Air-conditioning and refrigeration installers and repairers",
+"median_annual_gbp": 42946.1,
+"n_jobs_thousand": 8.0
+},
+"5231": {
+"title": "Vehicle technicians, mechanics and electricians",
+"median_annual_gbp": 36949.9,
+"n_jobs_thousand": 110.0
+},
+"5232": {
+"title": "Vehicle body builders and repairers",
+"median_annual_gbp": 35511.7,
+"n_jobs_thousand": 17.0
+},
+"5233": {
+"title": "Vehicle paint technicians",
+"median_annual_gbp": 37444.6,
+"n_jobs_thousand": 6.0
+},
+"5234": {
+"title": "Aircraft maintenance and related trades",
+"median_annual_gbp": 48154.6,
+"n_jobs_thousand": 10.0
+},
+"5235": {
+"title": "Boat and ship builders and repairers",
+"median_annual_gbp": 33228.4,
+"n_jobs_thousand": null
+},
+"5236": {
+"title": "Rail and rolling stock builders and repairers",
+"median_annual_gbp": 67620.7,
+"n_jobs_thousand": 6.0
+},
+"5241": {
+"title": "Electricians and electrical fitters",
+"median_annual_gbp": 39917.6,
+"n_jobs_thousand": 102.0
+},
+"5242": {
+"title": "Telecoms and related network installers and repairers",
+"median_annual_gbp": 41413.9,
+"n_jobs_thousand": 42.0
+},
+"5243": {
+"title": "TV, video and audio servicers and repairers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5244": {
+"title": "Computer system and equipment installers and servicers",
+"median_annual_gbp": 37850.3,
+"n_jobs_thousand": 11.0
+},
+"5245": {
+"title": "Security system installers and repairers",
+"median_annual_gbp": 38094.3,
+"n_jobs_thousand": 9.0
+},
+"5246": {
+"title": "Electrical service and maintenance mechanics and repairers",
+"median_annual_gbp": 43463.5,
+"n_jobs_thousand": 39.0
+},
+"5249": {
+"title": "Electrical and electronic trades n.e.c.",
+"median_annual_gbp": 49658.7,
+"n_jobs_thousand": 24.0
+},
+"5250": {
+"title": "Skilled metal, electrical and electronic trades supervisors",
+"median_annual_gbp": 47377.0,
+"n_jobs_thousand": 63.0
+},
+"5311": {
+"title": "Steel erectors",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5312": {
+"title": "Stonemasons and related trades",
+"median_annual_gbp": 30825.6,
+"n_jobs_thousand": null
+},
+"5313": {
+"title": "Bricklayers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5314": {
+"title": "Roofers, roof tilers and slaters",
+"median_annual_gbp": 31213.6,
+"n_jobs_thousand": 13.0
+},
+"5315": {
+"title": "Plumbers & heating and ventilating installers and repairers",
+"median_annual_gbp": 37794.0,
+"n_jobs_thousand": 56.0
+},
+"5316": {
+"title": "Carpenters and joiners",
+"median_annual_gbp": 35164.2,
+"n_jobs_thousand": 57.0
+},
+"5317": {
+"title": "Glaziers, window fabricators and fitters",
+"median_annual_gbp": 31132.0,
+"n_jobs_thousand": 17.0
+},
+"5319": {
+"title": "Construction and building trades n.e.c.",
+"median_annual_gbp": 34667.0,
+"n_jobs_thousand": 40.0
+},
+"5321": {
+"title": "Plasterers",
+"median_annual_gbp": 34832.9,
+"n_jobs_thousand": 7.0
+},
+"5322": {
+"title": "Floorers and wall tilers",
+"median_annual_gbp": 34466.7,
+"n_jobs_thousand": 9.0
+},
+"5323": {
+"title": "Painters and decorators",
+"median_annual_gbp": 31819.5,
+"n_jobs_thousand": 21.0
+},
+"5330": {
+"title": "Construction and building trades supervisors",
+"median_annual_gbp": 44960.5,
+"n_jobs_thousand": 47.0
+},
+"5411": {
+"title": "Upholsterers",
+"median_annual_gbp": 31446.4,
+"n_jobs_thousand": null
+},
+"5412": {
+"title": "Footwear and leather working trades",
+"median_annual_gbp": 27930.7,
+"n_jobs_thousand": null
+},
+"5413": {
+"title": "Tailors and dressmakers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5419": {
+"title": "Textiles, garments and related trades n.e.c.",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5421": {
+"title": "Pre-press technicians",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5422": {
+"title": "Printers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5423": {
+"title": "Print finishing and binding workers",
+"median_annual_gbp": 26835.8,
+"n_jobs_thousand": 6.0
+},
+"5431": {
+"title": "Butchers",
+"median_annual_gbp": 28745.3,
+"n_jobs_thousand": 24.0
+},
+"5432": {
+"title": "Bakers and flour confectioners",
+"median_annual_gbp": 25724.2,
+"n_jobs_thousand": 14.0
+},
+"5433": {
+"title": "Fishmongers and poultry dressers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5434": {
+"title": "Chefs",
+"median_annual_gbp": 29409.6,
+"n_jobs_thousand": 121.0
+},
+"5435": {
+"title": "Cooks",
+"median_annual_gbp": 19069.9,
+"n_jobs_thousand": 50.0
+},
+"5436": {
+"title": "Catering and bar managers",
+"median_annual_gbp": 28325.9,
+"n_jobs_thousand": 48.0
+},
+"5441": {
+"title": "Glass and ceramics makers, decorators and finishers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5442": {
+"title": "Furniture makers and other craft woodworkers",
+"median_annual_gbp": 29997.9,
+"n_jobs_thousand": 11.0
+},
+"5443": {
+"title": "Florists",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"5449": {
+"title": "Other skilled trades n.e.c.",
+"median_annual_gbp": 29781.7,
+"n_jobs_thousand": 12.0
+},
+"6111": {
+"title": "Early education and childcare assistants",
+"median_annual_gbp": 20328.9,
+"n_jobs_thousand": 86.0
+},
+"6112": {
+"title": "Teaching assistants",
+"median_annual_gbp": 18595.6,
+"n_jobs_thousand": 249.0
+},
+"6113": {
+"title": "Educational support assistants",
+"median_annual_gbp": 18127.5,
+"n_jobs_thousand": 144.0
+},
+"6114": {
+"title": "Childminders",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"6116": {
+"title": "Nannies and au pairs",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"6117": {
+"title": "Playworkers",
+"median_annual_gbp": null,
+"n_jobs_thousand": 31.0
+},
+"6121": {
+"title": "Pest control officers",
+"median_annual_gbp": 29644.3,
+"n_jobs_thousand": null
+},
+"6129": {
+"title": "Animal care services occupations n.e.c.",
+"median_annual_gbp": 22714.8,
+"n_jobs_thousand": 29.0
+},
+"6131": {
+"title": "Nursing auxiliaries and assistants",
+"median_annual_gbp": 25837.9,
+"n_jobs_thousand": 433.0
+},
+"6132": {
+"title": "Ambulance staff (excluding paramedics)",
+"median_annual_gbp": 31749.3,
+"n_jobs_thousand": 28.0
+},
+"6133": {
+"title": "Dental nurses",
+"median_annual_gbp": 23728.8,
+"n_jobs_thousand": 50.0
+},
+"6134": {
+"title": "Houseparents and residential wardens",
+"median_annual_gbp": 28885.3,
+"n_jobs_thousand": 13.0
+},
+"6135": {
+"title": "Care workers and home carers",
+"median_annual_gbp": 23044.8,
+"n_jobs_thousand": 647.0
+},
+"6136": {
+"title": "Senior care workers",
+"median_annual_gbp": 29069.1,
+"n_jobs_thousand": 96.0
+},
+"6137": {
+"title": "Care escorts",
+"median_annual_gbp": 11200.0,
+"n_jobs_thousand": 18.0
+},
+"6138": {
+"title": "Undertakers, mortuary and crematorium assistants",
+"median_annual_gbp": 27854.3,
+"n_jobs_thousand": 16.0
+},
+"6211": {
+"title": "Sports and leisure assistants",
+"median_annual_gbp": 12818.2,
+"n_jobs_thousand": 45.0
+},
+"6212": {
+"title": "Travel agents",
+"median_annual_gbp": 27099.2,
+"n_jobs_thousand": 21.0
+},
+"6213": {
+"title": "Air travel assistants",
+"median_annual_gbp": 21826.6,
+"n_jobs_thousand": 24.0
+},
+"6214": {
+"title": "Rail travel assistants",
+"median_annual_gbp": 48179.7,
+"n_jobs_thousand": 20.0
+},
+"6219": {
+"title": "Leisure and travel service occupations n.e.c.",
+"median_annual_gbp": null,
+"n_jobs_thousand": 8.0
+},
+"6221": {
+"title": "Hairdressers and barbers",
+"median_annual_gbp": 15246.5,
+"n_jobs_thousand": 40.0
+},
+"6222": {
+"title": "Beauticians and related occupations",
+"median_annual_gbp": 15027.6,
+"n_jobs_thousand": 29.0
+},
+"6231": {
+"title": "Housekeepers and related occupations",
+"median_annual_gbp": 17459.4,
+"n_jobs_thousand": 46.0
+},
+"6232": {
+"title": "Caretakers",
+"median_annual_gbp": 25994.8,
+"n_jobs_thousand": 63.0
+},
+"6240": {
+"title": "Cleaning and housekeeping managers and supervisors",
+"median_annual_gbp": 26243.0,
+"n_jobs_thousand": 55.0
+},
+"6250": {
+"title": "Bed and breakfast and guest house owners and proprietors",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"6311": {
+"title": "Police community support officers",
+"median_annual_gbp": 35824.1,
+"n_jobs_thousand": 9.0
+},
+"6312": {
+"title": "Parking and civil enforcement occupations",
+"median_annual_gbp": 27724.7,
+"n_jobs_thousand": 13.0
+},
+"7111": {
+"title": "Sales and retail assistants",
+"median_annual_gbp": 15238.1,
+"n_jobs_thousand": 790.0
+},
+"7112": {
+"title": "Retail cashiers and check-out operators",
+"median_annual_gbp": 15762.0,
+"n_jobs_thousand": 98.0
+},
+"7113": {
+"title": "Telephone salespersons",
+"median_annual_gbp": 28427.8,
+"n_jobs_thousand": 8.0
+},
+"7114": {
+"title": "Pharmacy and optical dispensing assistants",
+"median_annual_gbp": 20142.0,
+"n_jobs_thousand": 53.0
+},
+"7115": {
+"title": "Vehicle and parts salespersons and advisers",
+"median_annual_gbp": 33316.9,
+"n_jobs_thousand": 17.0
+},
+"7121": {
+"title": "Collector salespersons and credit agents",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"7122": {
+"title": "Debt, rent and other cash collectors",
+"median_annual_gbp": 28113.0,
+"n_jobs_thousand": 10.0
+},
+"7123": {
+"title": "Roundspersons and van salespersons",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"7124": {
+"title": "Market and street traders and assistants",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"7125": {
+"title": "Visual merchandisers and related occupations",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"7129": {
+"title": "Sales related occupations n.e.c.",
+"median_annual_gbp": 30140.8,
+"n_jobs_thousand": 21.0
+},
+"7131": {
+"title": "Shopkeepers and owners - retail and wholesale",
+"median_annual_gbp": 31465.3,
+"n_jobs_thousand": 8.0
+},
+"7132": {
+"title": "Sales supervisors - retail and wholesale",
+"median_annual_gbp": 28585.3,
+"n_jobs_thousand": 84.0
+},
+"7211": {
+"title": "Call and contact centre occupations",
+"median_annual_gbp": 27224.8,
+"n_jobs_thousand": 47.0
+},
+"7212": {
+"title": "Telephonists",
+"median_annual_gbp": 23727.0,
+"n_jobs_thousand": 4.0
+},
+"7213": {
+"title": "Communication operators",
+"median_annual_gbp": 35020.1,
+"n_jobs_thousand": 16.0
+},
+"7214": {
+"title": "Market research interviewers",
+"median_annual_gbp": null,
+"n_jobs_thousand": 4.0
+},
+"7219": {
+"title": "Customer service occupations n.e.c.",
+"median_annual_gbp": 25018.8,
+"n_jobs_thousand": 281.0
+},
+"7220": {
+"title": "Customer service supervisors",
+"median_annual_gbp": 33338.3,
+"n_jobs_thousand": 19.0
+},
+"8111": {
+"title": "Food, drink and tobacco process operatives",
+"median_annual_gbp": 29258.2,
+"n_jobs_thousand": 130.0
+},
+"8112": {
+"title": "Textile process operatives",
+"median_annual_gbp": 29219.7,
+"n_jobs_thousand": 10.0
+},
+"8113": {
+"title": "Chemical and related process operatives",
+"median_annual_gbp": 33306.2,
+"n_jobs_thousand": 21.0
+},
+"8114": {
+"title": "Plastics process operatives",
+"median_annual_gbp": 30980.3,
+"n_jobs_thousand": 12.0
+},
+"8115": {
+"title": "Metal making and treating process operatives",
+"median_annual_gbp": 33009.7,
+"n_jobs_thousand": 12.0
+},
+"8119": {
+"title": "Process operatives n.e.c.",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"8120": {
+"title": "Metal working machine operatives",
+"median_annual_gbp": 32867.1,
+"n_jobs_thousand": 16.0
+},
+"8131": {
+"title": "Paper and wood machine operatives",
+"median_annual_gbp": 30700.7,
+"n_jobs_thousand": 13.0
+},
+"8132": {
+"title": "Mining and quarry workers and related operatives",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"8133": {
+"title": "Energy plant operatives",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"8134": {
+"title": "Water and sewerage plant operatives",
+"median_annual_gbp": 37732.9,
+"n_jobs_thousand": 12.0
+},
+"8135": {
+"title": "Printing machine assistants",
+"median_annual_gbp": 29667.2,
+"n_jobs_thousand": 10.0
+},
+"8139": {
+"title": "Plant and machine operatives n.e.c.",
+"median_annual_gbp": null,
+"n_jobs_thousand": 11.0
+},
+"8141": {
+"title": "Assemblers (electrical and electronic products)",
+"median_annual_gbp": 29523.8,
+"n_jobs_thousand": 18.0
+},
+"8142": {
+"title": "Assemblers (vehicles and metal goods)",
+"median_annual_gbp": 32449.9,
+"n_jobs_thousand": 52.0
+},
+"8143": {
+"title": "Routine inspectors and testers",
+"median_annual_gbp": 32916.3,
+"n_jobs_thousand": 36.0
+},
+"8144": {
+"title": "Weighers, graders and sorters",
+"median_annual_gbp": 28160.3,
+"n_jobs_thousand": null
+},
+"8145": {
+"title": "Tyre, exhaust and windscreen fitters",
+"median_annual_gbp": 31509.1,
+"n_jobs_thousand": 12.0
+},
+"8146": {
+"title": "Sewing machinists",
+"median_annual_gbp": 23127.6,
+"n_jobs_thousand": 14.0
+},
+"8149": {
+"title": "Assemblers and routine operatives n.e.c.",
+"median_annual_gbp": 29611.7,
+"n_jobs_thousand": 45.0
+},
+"8151": {
+"title": "Scaffolders, stagers and riggers",
+"median_annual_gbp": 47177.2,
+"n_jobs_thousand": 12.0
+},
+"8152": {
+"title": "Road construction operatives",
+"median_annual_gbp": 40805.5,
+"n_jobs_thousand": 19.0
+},
+"8153": {
+"title": "Rail construction and maintenance operatives",
+"median_annual_gbp": 47924.5,
+"n_jobs_thousand": 10.0
+},
+"8159": {
+"title": "Construction operatives n.e.c.",
+"median_annual_gbp": 32177.3,
+"n_jobs_thousand": 67.0
+},
+"8160": {
+"title": "Production, factory and assembly supervisors",
+"median_annual_gbp": 37879.1,
+"n_jobs_thousand": 22.0
+},
+"8211": {
+"title": "Large goods vehicle drivers",
+"median_annual_gbp": 40936.1,
+"n_jobs_thousand": 200.0
+},
+"8212": {
+"title": "Bus and coach drivers",
+"median_annual_gbp": 33929.5,
+"n_jobs_thousand": 81.0
+},
+"8213": {
+"title": "Taxi and cab drivers and chauffeurs",
+"median_annual_gbp": null,
+"n_jobs_thousand": 7.0
+},
+"8214": {
+"title": "Delivery drivers and couriers",
+"median_annual_gbp": 25695.9,
+"n_jobs_thousand": 134.0
+},
+"8215": {
+"title": "Driving instructors",
+"median_annual_gbp": null,
+"n_jobs_thousand": 5.0
+},
+"8219": {
+"title": "Road transport drivers n.e.c.",
+"median_annual_gbp": 28982.3,
+"n_jobs_thousand": 89.0
+},
+"8221": {
+"title": "Crane drivers",
+"median_annual_gbp": 49274.7,
+"n_jobs_thousand": 6.0
+},
+"8222": {
+"title": "Fork-lift truck drivers",
+"median_annual_gbp": 31602.7,
+"n_jobs_thousand": 17.0
+},
+"8229": {
+"title": "Mobile machine drivers and operatives n.e.c.",
+"median_annual_gbp": 38878.4,
+"n_jobs_thousand": 35.0
+},
+"8231": {
+"title": "Train and tram drivers",
+"median_annual_gbp": 73873.6,
+"n_jobs_thousand": 22.0
+},
+"8232": {
+"title": "Marine and waterways transport operatives",
+"median_annual_gbp": 44385.0,
+"n_jobs_thousand": null
+},
+"8233": {
+"title": "Air transport operatives",
+"median_annual_gbp": 34240.2,
+"n_jobs_thousand": 11.0
+},
+"8234": {
+"title": "Rail transport operatives",
+"median_annual_gbp": 58369.9,
+"n_jobs_thousand": 13.0
+},
+"8239": {
+"title": "Other drivers and transport operatives n.e.c.",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"9111": {
+"title": "Farm workers",
+"median_annual_gbp": 27008.0,
+"n_jobs_thousand": 28.0
+},
+"9112": {
+"title": "Forestry and related workers",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"9119": {
+"title": "Fishing and other elementary agriculture occupations n.e.c.",
+"median_annual_gbp": 26780.8,
+"n_jobs_thousand": 13.0
+},
+"9121": {
+"title": "Groundworkers",
+"median_annual_gbp": 41046.3,
+"n_jobs_thousand": 12.0
+},
+"9129": {
+"title": "Elementary construction occupations n.e.c.",
+"median_annual_gbp": 27675.2,
+"n_jobs_thousand": 39.0
+},
+"9131": {
+"title": "Industrial cleaning process occupations",
+"median_annual_gbp": 26799.9,
+"n_jobs_thousand": 14.0
+},
+"9132": {
+"title": "Packers, bottlers, canners and fillers",
+"median_annual_gbp": 27251.7,
+"n_jobs_thousand": 61.0
+},
+"9139": {
+"title": "Elementary process plant occupations n.e.c.",
+"median_annual_gbp": 29827.2,
+"n_jobs_thousand": 42.0
+},
+"9211": {
+"title": "Postal workers, mail sorters and messengers",
+"median_annual_gbp": 30760.7,
+"n_jobs_thousand": 113.0
+},
+"9219": {
+"title": "Elementary administration occupations n.e.c.",
+"median_annual_gbp": 17540.8,
+"n_jobs_thousand": 24.0
+},
+"9221": {
+"title": "Window cleaners",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"9222": {
+"title": "Street cleaners",
+"median_annual_gbp": 28617.0,
+"n_jobs_thousand": 5.0
+},
+"9223": {
+"title": "Cleaners and domestics",
+"median_annual_gbp": 12132.2,
+"n_jobs_thousand": 404.0
+},
+"9224": {
+"title": "Launderers, dry cleaners and pressers",
+"median_annual_gbp": 22818.2,
+"n_jobs_thousand": 15.0
+},
+"9225": {
+"title": "Refuse and salvage occupations",
+"median_annual_gbp": 29093.7,
+"n_jobs_thousand": 18.0
+},
+"9226": {
+"title": "Vehicle valeters and cleaners",
+"median_annual_gbp": 26065.8,
+"n_jobs_thousand": 12.0
+},
+"9229": {
+"title": "Elementary cleaning occupations n.e.c.",
+"median_annual_gbp": 27243.5,
+"n_jobs_thousand": null
+},
+"9231": {
+"title": "Security guards and related occupations",
+"median_annual_gbp": 31883.0,
+"n_jobs_thousand": 112.0
+},
+"9232": {
+"title": "School midday and crossing patrol occupations",
+"median_annual_gbp": 4654.8,
+"n_jobs_thousand": 63.0
+},
+"9233": {
+"title": "Exam invigilators",
+"median_annual_gbp": 2121.7,
+"n_jobs_thousand": 19.0
+},
+"9241": {
+"title": "Shelf fillers",
+"median_annual_gbp": 15238.6,
+"n_jobs_thousand": 8.0
+},
+"9249": {
+"title": "Elementary sales occupations n.e.c.",
+"median_annual_gbp": null,
+"n_jobs_thousand": null
+},
+"9251": {
+"title": "Elementary storage supervisors",
+"median_annual_gbp": 32479.2,
+"n_jobs_thousand": 26.0
+},
+"9252": {
+"title": "Warehouse operatives",
+"median_annual_gbp": 28073.0,
+"n_jobs_thousand": 426.0
+},
+"9253": {
+"title": "Delivery operatives",
+"median_annual_gbp": 25900.9,
+"n_jobs_thousand": 19.0
+},
+"9259": {
+"title": "Elementary storage occupations n.e.c.",
+"median_annual_gbp": 38973.3,
+"n_jobs_thousand": 6.0
+},
+"9261": {
+"title": "Bar and catering supervisors",
+"median_annual_gbp": 24951.2,
+"n_jobs_thousand": 45.0
+},
+"9262": {
+"title": "Hospital porters",
+"median_annual_gbp": 27891.7,
+"n_jobs_thousand": 5.0
+},
+"9263": {
+"title": "Kitchen and catering assistants",
+"median_annual_gbp": 13397.2,
+"n_jobs_thousand": 314.0
+},
+"9264": {
+"title": "Waiters and waitresses",
+"median_annual_gbp": 11412.1,
+"n_jobs_thousand": 177.0
+},
+"9265": {
+"title": "Bar staff",
+"median_annual_gbp": 9783.2,
+"n_jobs_thousand": 95.0
+},
+"9266": {
+"title": "Coffee shop workers",
+"median_annual_gbp": null,
+"n_jobs_thousand": 21.0
+},
+"9267": {
+"title": "Leisure and theme park attendants",
+"median_annual_gbp": null,
+"n_jobs_thousand": 27.0
+},
+"9269": {
+"title": "Other elementary services occupations n.e.c.",
+"median_annual_gbp": 20455.3,
+"n_jobs_thousand": 11.0
+}
+}

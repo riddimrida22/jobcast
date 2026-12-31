@@ -3,7 +3,7 @@ crosswalk to Government of Canada Job Bank national median wages (NOC 2021).
 
 Inputs (both committed, citable):
   config/crosswalks/noc2021_onet26.csv          Dais/Brookfield NOC2021 <-> O*NET v26
-  data/sources/ca/jobbank_noc_national_2025.json Job Bank national median by NOC (CAD)
+  data/sources/ca/jobbank_noc_2026.json Job Bank national median by NOC (CAD)
 
 Output:
   data/overlays/ca_wages.json                    {source, soc_median: {onet_soc: CAD}}
@@ -32,7 +32,8 @@ def _clean_fr_title(t: str) -> str:
 
 ROOT = Path(__file__).resolve().parents[1]
 CROSSWALK = ROOT / "config" / "crosswalks" / "noc2021_onet26.csv"
-JOBBANK = ROOT / "data" / "sources" / "ca" / "jobbank_noc_national_2025.json"
+JOBBANK = ROOT / "data" / "sources" / "ca" / "jobbank_noc_2026.json"
+COPS = ROOT / "data" / "sources" / "ca" / "cops_2026_2035.json"
 OUT = ROOT / "data" / "overlays" / "ca_wages.json"
 
 
@@ -48,13 +49,18 @@ def build(verbose: bool = True) -> dict:
             if onet:
                 xw.setdefault(onet, []).append(noc)
 
-    soc_median, soc_title_fr, missing = {}, {}, []
+    cops = json.loads(COPS.read_text(encoding="utf-8"))
+    soc_median, soc_title_fr, soc_jobs, missing = {}, {}, {}, []
     for onet, cands in xw.items():
         med = None
         for c in cands:
             rec = nocs.get(c)
             if isinstance(rec, dict) and rec.get("annual_cad"):
                 med = round(float(rec["annual_cad"]))
+                j = cops.get(c) or {}
+                # every Canadian figure for a job comes from the same NOC group; the second digit is its TEER (schooling)
+                soc_jobs[onet] = {"group": j.get("title") or rec["title_en"], "teer": c[1], "jobs": j.get("jobs"), "growth": j.get("growth_pct"),
+                                  "outlook": j.get("outlook"), "ontario": rec.get("ontario"), "toronto": rec.get("toronto")}
                 # French NOC title from the same unit group (Canadian French, for ca+fr).
                 tf = _clean_fr_title(rec.get("title_fr") or "")
                 if tf:
@@ -74,6 +80,9 @@ def build(verbose: bool = True) -> dict:
         "crosswalk": "config/crosswalks/noc2021_onet26.csv (Dais/Brookfield NOC2021<->O*NET v26)",
         "soc_median": soc_median,
         "soc_title_fr": soc_title_fr,
+        "jobs_source": cops["_meta"]["source"],
+        "jobs_source_url": cops["_meta"]["url"],
+        "soc_jobs": soc_jobs,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(overlay, ensure_ascii=False, indent=0), encoding="utf-8")

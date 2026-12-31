@@ -16,11 +16,12 @@
 <p>Levels run from 1 (most exposed to AI and automation) to 10 (safest). A level compares one career with all others. It is not the chance that a person loses a job.</p>
 <p>Four things go into it: how much of the work AI software could speed up, how much is repeated physical work, how repetitive the work is, and how much it involves caring for and dealing with people. The last one counts most. The same fixed formula is used for every career.</p>
 <h2>How far to trust it</h2>
-<p>We compared the scores with what happened to 702 occupations from 2020 to 2025. Given one that shrank and one that grew, the score put the shrinking one as more exposed 69% of the time. A coin toss would give 50%. So the levels are useful for comparing careers and weak for predicting any single one. Treat careers one level apart as equal.</p>
-<p>The timing is an estimate from the score and the government's job outlook, not a date. The task ratings come from a 2023 study, and nearly all of them were made with a language model. Where federal data is missing, we show a range.</p>
+<p>We compared the scores with what happened to 702 US occupations from 2020 to 2025. Given one that shrank and one that grew, the score put the shrinking one as more exposed 69% of the time. A coin toss would give 50%. So the levels are useful for comparing careers and weak for predicting any single one. Treat careers one level apart as equal.</p>
+<p>The timing is an estimate from the score and the {{ 'US ' if c.nat.code != 'us' }}government's job outlook, not a date. The task ratings come from a 2023 study, and nearly all of them were made with a language model. Where {{ 'US' if c.nat.code != 'us' else 'federal' }} data is missing, we show a range.</p>
 <p>Safer careers are found by comparing the government's task lists. Licenses, degrees and local openings still need to be checked.</p>
 <h2>Where the figures come from</h2>
-<p>Tasks: O*NET, U.S. Department of Labor. Task ratings: Eloundou and others, 2023. Schooling, pay and job outlook: U.S. Bureau of Labor Statistics.{% if c.area %} Local pay is for the federal {{ c.area_name }} pay region.{% endif %}</p>
+<p>Tasks: O*NET, U.S. Department of Labor. Task ratings: Eloundou and others, 2023. {% if c.nat.code == 'us' %}Schooling, pay and job outlook: U.S. Bureau of Labor Statistics.{% if c.area %} Local pay is for the federal {{ c.area_name }} pay region.{% endif %}{% else %}{{ c.nat.source }}{% endif %}</p>
+{% if c.nat.code != 'us' %}<p>The levels and task ratings come from US data about the work itself, and the 69% test above used US jobs. The work is much the same in {{ c.nat.in }}, but duties, licences and hiring can differ, so please treat the levels as a guide.</p>{% endif %}
 <h2>Questions</h2>
 <p>Please ask {{ c.office }}, or write to JobBreak at {{ support_email }}. JobBreak is run by Bertrand Byrne, an individual based in New York.</p></div>
 {% endblock %}

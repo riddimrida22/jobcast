@@ -33,7 +33,10 @@ def make(monkeypatch, tmp_path):
     monkeypatch.setenv("JOBCAST_ADMIN_KEY", KEY)
     monkeypatch.setenv("JOBCAST_SECRET", "a-secret-for-tests")
 
-    def _make(listed=None, sample=False):
+    real = colleges.TRIAL
+
+    def _make(listed=None, sample=False, trials=False):
+        monkeypatch.setattr(colleges, "TRIAL", real if trials else {})
         monkeypatch.setenv("JOBCAST_COLLEGES", listed if isinstance(listed, str) else json.dumps(listed or {}))
         monkeypatch.setenv("JOBCAST_COLLEGE_SAMPLE", "1" if sample else "")
         app = create_app()
@@ -281,3 +284,17 @@ def test_page_survives_a_broken_count(make, monkeypatch):
     monkeypatch.setattr(colleges, "_conn", lambda: (_ for _ in ()).throw(sqlite3.OperationalError("locked")))
     r = enter(app).get("/college/north", headers=UA)
     assert r.status_code == 200 and "Type a career" in r.get_data(as_text=True)
+
+
+def test_trial_opens_only_with_its_link(make, monkeypatch):
+    import hashlib
+    monkeypatch.setitem(colleges.TRIAL["trial"], "code_sha", hashlib.sha256(b"testcode2222").hexdigest())
+    c = make(trials=True).test_client()
+    for u in ("/college/trial", "/college/trial?code=wrong", "/college/trial?code=", "/college/trial/13-2011.00"):
+        h = c.get(u, headers=UA).get_data(as_text=True)
+        assert "private link we sent" in h and "Type a career" not in h, u
+    r = c.get("/college/trial?code=testcode2222", headers=UA)
+    assert r.status_code == 303 and r.headers["Location"].endswith("/college/trial") and "testcode" not in r.headers["Set-Cookie"]
+    h = c.get("/college/trial/11-1021.00", headers=UA).get_data(as_text=True)
+    assert "Private trial" in h and "of 10</small>" in h and "?<small> of 10" not in h
+    assert "Private trial" not in c.get("/college/sample", headers=UA).get_data(as_text=True)

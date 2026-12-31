@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import colleges
+from . import colleges, nations
 
 OFFICE = "College and Career Counseling"
 HEADLINE = "Will AI change the career you have in mind?"
@@ -42,6 +42,13 @@ GROUPS = [
 SAMPLE = {"name": "Example High School", "ends": "2027-08-31", "color": "#7a1f2b", "area": "35620", "area_name": "New York area", "sample": True,
           "open": ["29-1141.00", "13-2011.00", "15-1252.00", "49-9021.00", "27-1024.00"],
           "note": "Not sure where to start? Pick two careers you like, print both pages and bring them to your next meeting with us."}
+
+# Trials: the whole portal, for people Bertrand sends the link to. See TRIAL in colleges.py.
+_TRIAL = {"name": "Your High School", "ends": "2027-06-30", "color": "#1f3a5f",
+          "note": "Not sure where to start? Pick two careers you like, print both pages and bring them to your next meeting with us."}
+TRIALS = {"trial-us": {**_TRIAL, "area": "35620", "area_name": "New York area", "code_sha": "fff1e1e52f058ee7c512622066c504ab39d2a548614653e6d7f8c948e9d266e4"},
+          "trial-canada": {**_TRIAL, "office": "Guidance and Career Services", "country": "ca", "area": "toronto", "code_sha": "655c6ecfeacbd8bc884b801969e630e06c9805b31b670759c75710b10ffa472e"},
+          "trial-uk": {**_TRIAL, "name": "Your School", "office": "Careers Advice", "country": "uk", "code_sha": "9c0fe2c7379382e46a879c1d787fbe53c0d06f9521ce3987c0fd995a3e3a3108"}}
 
 # How the government's wording for the schooling usually needed to start is shown: in a table, and inside a sentence.
 SCHOOLING = {
@@ -92,13 +99,14 @@ def _clean(slug: str, s: Any, metros: Dict[str, str]) -> Optional[Dict[str, Any]
     """The school's settings, or None if something needed is missing or wrong (the page then does not exist)."""
     try:
         c = colleges._clean(slug, {**s, "office": s.get("office") or OFFICE, "groups": s.get("groups") or GROUPS})
-        code = plain(s.get("code"))
-        if not c or not (c["sample"] or re.fullmatch(r"[a-z0-9]{6,40}", code)):
+        code, nat, trial = plain(s.get("code")), nations.nation(s.get("country")), s["code_sha"] if TRIALS.get(slug) is s else None
+        if not c or not (c["sample"] or trial or re.fullmatch(r"[a-z0-9]{6,40}", code)):
             return None
         area = str(s.get("area") or "")
+        metros = nat.get("areas") or (metros if nat["code"] == "us" else {})
         area = area if area in metros and area != "US" else None
         links = [(str(n).strip()[:60], _https(u)) for n, u in (s.get("links") or [])]
-        c.update({"kind": "school", "base": f"/school/{slug}", "find": f"/school/{slug}/find", "layout": "school_base.html", "advisor": "counselor",
+        c.update({"kind": "school", "base": f"/school/{slug}", "find": f"/school/{slug}/find", "layout": "school_base.html", "nat": nat, "trial": trial, "advisor": {"ca": "counsellor", "uk": "careers adviser"}.get(nat["code"], "counselor"),
                   "headline": str(s.get("headline") or HEADLINE).strip()[:90], "note": str(s.get("note") or "").strip()[:500], "logo": _logo(s.get("logo")),
                   "links": [x for x in links if all(x)][:6], "area": area, "area_name": str(s.get("area_name") or metros.get(area, "")).strip()[:60] if area else None, "code": code})
         return c
@@ -117,6 +125,7 @@ def load(metros: Dict[str, str]) -> Dict[str, Dict[str, Any]]:
     raw = {k: {**v, "sample": False} if isinstance(v, dict) else v for k, v in raw.items()}      # only the made-up school opens without a code
     if os.environ.get("JOBCAST_SCHOOL_SAMPLE") == "1":
         raw["sample"] = SAMPLE
+    raw.update(TRIALS)
     out = {}
     for slug, s in raw.items():
         ok = _clean(slug, s, metros)
@@ -151,13 +160,19 @@ def register(app, engine, careers) -> None:
     def school(slug):
         return schools.get(slug) or abort(404)
 
+    def facts(c, r):
+        if c["nat"]["code"] != "us":
+            return nations.localize(engine, r, c["nat"]["code"], c["area"])
+        table, said = schooling(r["soc"])
+        return {**r, "school": table, "school_said": said, "local": local_pay(c, r["soc"]), "moves": [{**m, "school": schooling(m["soc"])[0]} for m in r["moves"]]}
+
     def local_pay(c, soc):
         w = engine.snapshot.metro_wage(soc[:7], c["area"]) if c["area"] else None
         return (w or {}).get("median_wage")
 
     def passed(c):
         """The same for everyone at the school, so it says nothing about who the person is."""
-        return hmac.new(str(app.secret_key).encode(), f"school|{c['slug']}|{c['code']}".encode(), hashlib.sha256).hexdigest()[:32]
+        return hmac.new(str(app.secret_key).encode(), f"school|{c['slug']}|{c['code']}{c['trial'] or ''}".encode(), hashlib.sha256).hexdigest()[:32]
 
     def allowed(c):
         return c["sample"] or hmac.compare_digest(request.cookies.get(COOKIE, "").encode(), passed(c).encode())
@@ -180,11 +195,13 @@ def register(app, engine, careers) -> None:
 
     def card(soc):
         k = careers.card(soc)
-        return k and {**k, "school": schooling(soc)[0]}
+        return k
 
     @app.get("/school/<slug>")
     def school_home(slug):
         c = school(slug)
+        if colleges.today() <= c["ends"] and colleges.trial_ok(c, request.args.get("code")):
+            return enter(c)
         if not allowed(c):
             return page(c, "school_code.html")
         q = (request.args.get("q") or "").strip()[:80]
@@ -202,8 +219,12 @@ def register(app, engine, careers) -> None:
         c = school(slug)
         if c["sample"] or colleges.today() > c["ends"]:
             return guard(c, redirect(c["base"], 303))
-        if not hmac.compare_digest(plain(request.form.get("code")).encode(), c["code"].encode()):
+        typed = request.form.get("code")
+        if not (colleges.trial_ok(c, typed) if c["trial"] else hmac.compare_digest(plain(typed).encode(), c["code"].encode())):
             return page(c, "school_code.html", anyone=True, status=403, wrong=True)
+        return enter(c)
+
+    def enter(c):
         resp = guard(c, redirect(c["base"], 303))
         resp.set_cookie(COOKIE, passed(c), max_age=86400 * min(300, (c["ends"] - colleges.today()).days + 1), path=c["base"], httponly=True, samesite="Lax",
                         secure=request.is_secure or request.headers.get("X-Forwarded-Proto") == "https")
@@ -219,7 +240,7 @@ def register(app, engine, careers) -> None:
     @app.get("/school/<slug>/counselors")
     def school_counselors(slug):
         c = school(slug)
-        rows = [(n, [{**r, "school": schooling(r["soc"])[0], "local": local_pay(c, r["soc"]), "moves": [{**m, "school": schooling(m["soc"])[0]} for m in r["moves"]]}
+        rows = [(n, [facts(c, r)
                      for r in (careers.career(s) for s in socs if not c["open"] or s in c["open"]) if r]) for n, socs in c["groups"]]
         return page(c, "school_counselors.html", rows=rows)
 
@@ -237,5 +258,4 @@ def register(app, engine, careers) -> None:
             return page(c, "school_code.html")
         if c["open"] and soc not in c["open"]:
             return page(c, "sample_career.html", r=r, opens=[careers.card(s) for s in c["open"]])
-        table, said = schooling(soc)
-        return page(c, "school_career.html", r={**r, "school": table, "school_said": said, "local": local_pay(c, soc), "moves": [{**m, "school": schooling(m["soc"])[0]} for m in r["moves"]]})
+        return page(c, "school_career.html", r=facts(c, r))

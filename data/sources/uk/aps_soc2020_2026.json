@@ -1,0 +1,1657 @@
+{
+"_meta": {
+"source": "UK ONS Annual Population Survey, employment by occupation (SOC 2020), through Nomis",
+"period": "July 2025 to June 2026",
+"url": "https://www.nomisweb.co.uk/datasets/aps218",
+"licence": "Open Government Licence v3.0",
+"measure": "jobs: people employed, UK"
+},
+"1111": {
+"title": "Chief executives and senior officials",
+"jobs": 219900
+},
+"1112": {
+"title": "Elected officers and representatives",
+"jobs": 11900
+},
+"1121": {
+"title": "Production managers and directors in manufacturing",
+"jobs": 226900
+},
+"1122": {
+"title": "Production managers and directors in construction",
+"jobs": 162400
+},
+"1123": {
+"title": "Production managers and directors in mining and energy",
+"jobs": 16100
+},
+"1131": {
+"title": "Financial managers and directors",
+"jobs": 476300
+},
+"1132": {
+"title": "Marketing, sales and advertising directors",
+"jobs": 252800
+},
+"1133": {
+"title": "Public relations and communications directors",
+"jobs": 31900
+},
+"1134": {
+"title": "Purchasing managers and directors",
+"jobs": 61000
+},
+"1135": {
+"title": "Charitable organisation managers and directors",
+"jobs": 57000
+},
+"1136": {
+"title": "Human resource managers and directors",
+"jobs": 221000
+},
+"1137": {
+"title": "Information technology directors",
+"jobs": 201200
+},
+"1139": {
+"title": "Functional managers and directors n.e.c.",
+"jobs": 217700
+},
+"1140": {
+"title": "Directors in logistics, warehousing and transport",
+"jobs": 31200
+},
+"1150": {
+"title": "Managers and directors in retail and wholesale",
+"jobs": 305800
+},
+"1161": {
+"title": "Officers in armed forces",
+"jobs": 27400
+},
+"1162": {
+"title": "Senior police officers",
+"jobs": 11300
+},
+"1163": {
+"title": "Senior officers in fire, ambulance, prison and related services",
+"jobs": 8900
+},
+"1171": {
+"title": "Health services and public health managers and directors",
+"jobs": 84000
+},
+"1172": {
+"title": "Social services managers and directors",
+"jobs": 34300
+},
+"1211": {
+"title": "Managers and proprietors in agriculture and horticulture",
+"jobs": 39400
+},
+"1212": {
+"title": "Managers and proprietors in forestry, fishing and related services",
+"jobs": 17600
+},
+"1221": {
+"title": "Hotel and accommodation managers and proprietors",
+"jobs": 43300
+},
+"1222": {
+"title": "Restaurant and catering establishment managers and proprietors",
+"jobs": 134100
+},
+"1223": {
+"title": "Publicans and managers of licensed premises",
+"jobs": 30200
+},
+"1224": {
+"title": "Leisure and sports managers",
+"jobs": 59300
+},
+"1225": {
+"title": "Travel agency managers and proprietors",
+"jobs": 9000
+},
+"1231": {
+"title": "Health care practice managers",
+"jobs": 27500
+},
+"1232": {
+"title": "Residential, day and domiciliary care managers and proprietors",
+"jobs": 73100
+},
+"1233": {
+"title": "Early education and childcare services proprietors",
+"jobs": 6000
+},
+"1241": {
+"title": "Managers in transport and distribution",
+"jobs": 81800
+},
+"1242": {
+"title": "Managers in storage and warehousing",
+"jobs": 78700
+},
+"1243": {
+"title": "Managers in logistics",
+"jobs": 40700
+},
+"1251": {
+"title": "Property, housing and estate managers",
+"jobs": 207900
+},
+"1252": {
+"title": "Garage managers and proprietors",
+"jobs": 15900
+},
+"1253": {
+"title": "Hairdressing and beauty salon managers and proprietors",
+"jobs": 22100
+},
+"1254": {
+"title": "Waste disposal and environmental services managers",
+"jobs": 24800
+},
+"1255": {
+"title": "Managers and directors in the creative industries",
+"jobs": 67100
+},
+"1256": {
+"title": "Betting shop and gambling establishment managers",
+"jobs": 8000
+},
+"1257": {
+"title": "Hire services managers and proprietors",
+"jobs": 10600
+},
+"1258": {
+"title": "Directors in consultancy services",
+"jobs": 60600
+},
+"1259": {
+"title": "Managers and proprietors in other services n.e.c.",
+"jobs": 108500
+},
+"2111": {
+"title": "Chemical scientists",
+"jobs": 23800
+},
+"2112": {
+"title": "Biological scientists",
+"jobs": 39800
+},
+"2113": {
+"title": "Biochemists and biomedical scientists",
+"jobs": 79500
+},
+"2114": {
+"title": "Physical scientists",
+"jobs": 28700
+},
+"2115": {
+"title": "Social and humanities scientists",
+"jobs": 33700
+},
+"2119": {
+"title": "Natural and social science professionals n.e.c.",
+"jobs": 44700
+},
+"2121": {
+"title": "Civil engineers",
+"jobs": 96000
+},
+"2122": {
+"title": "Mechanical engineers",
+"jobs": 95100
+},
+"2123": {
+"title": "Electrical engineers",
+"jobs": 60400
+},
+"2124": {
+"title": "Electronics engineers",
+"jobs": 44900
+},
+"2125": {
+"title": "Production and process engineers",
+"jobs": 59400
+},
+"2126": {
+"title": "Aerospace engineers",
+"jobs": 43000
+},
+"2127": {
+"title": "Engineering project managers and project engineers",
+"jobs": 78300
+},
+"2129": {
+"title": "Engineering professionals n.e.c.",
+"jobs": 126800
+},
+"2131": {
+"title": "IT project managers",
+"jobs": 104800
+},
+"2132": {
+"title": "IT managers",
+"jobs": 265900
+},
+"2133": {
+"title": "IT business analysts, architects and systems designers",
+"jobs": 208700
+},
+"2134": {
+"title": "Programmers and software development professionals",
+"jobs": 557900
+},
+"2135": {
+"title": "Cyber security professionals",
+"jobs": 87100
+},
+"2136": {
+"title": "IT quality and testing professionals",
+"jobs": 35000
+},
+"2137": {
+"title": "IT network professionals",
+"jobs": 26800
+},
+"2139": {
+"title": "Information technology professionals n.e.c.",
+"jobs": 140000
+},
+"2141": {
+"title": "Web design professionals",
+"jobs": 30600
+},
+"2142": {
+"title": "Graphic and multimedia designers",
+"jobs": 125700
+},
+"2151": {
+"title": "Conservation professionals",
+"jobs": 26000
+},
+"2152": {
+"title": "Environment professionals",
+"jobs": 75300
+},
+"2161": {
+"title": "Research and development (R&D) managers",
+"jobs": 87800
+},
+"2162": {
+"title": "Other researchers, unspecified discipline",
+"jobs": 66100
+},
+"2211": {
+"title": "Generalist medical practitioners",
+"jobs": 185200
+},
+"2212": {
+"title": "Specialist medical practitioners",
+"jobs": 168800
+},
+"2221": {
+"title": "Physiotherapists",
+"jobs": 67200
+},
+"2222": {
+"title": "Occupational therapists",
+"jobs": 56600
+},
+"2223": {
+"title": "Speech and language therapists",
+"jobs": 17000
+},
+"2224": {
+"title": "Psychotherapists and cognitive behaviour therapists",
+"jobs": 56800
+},
+"2225": {
+"title": "Clinical psychologists",
+"jobs": 24400
+},
+"2226": {
+"title": "Other psychologists",
+"jobs": 35800
+},
+"2229": {
+"title": "Therapy professionals n.e.c.",
+"jobs": 51000
+},
+"2231": {
+"title": "Midwifery nurses",
+"jobs": 39900
+},
+"2232": {
+"title": "Community nurses",
+"jobs": 65200
+},
+"2233": {
+"title": "Specialist nurses",
+"jobs": 81600
+},
+"2234": {
+"title": "Nurse practitioners",
+"jobs": 90000
+},
+"2235": {
+"title": "Mental health nurses",
+"jobs": 62900
+},
+"2236": {
+"title": "Children's nurses",
+"jobs": 42800
+},
+"2237": {
+"title": "Other nursing professionals",
+"jobs": 331600
+},
+"2240": {
+"title": "Veterinarians",
+"jobs": 36000
+},
+"2251": {
+"title": "Pharmacists",
+"jobs": 86500
+},
+"2252": {
+"title": "Optometrists",
+"jobs": 20700
+},
+"2253": {
+"title": "Dental practitioners",
+"jobs": 37600
+},
+"2254": {
+"title": "Medical radiographers",
+"jobs": 43800
+},
+"2255": {
+"title": "Paramedics",
+"jobs": 42100
+},
+"2256": {
+"title": "Podiatrists",
+"jobs": 14700
+},
+"2259": {
+"title": "Other health professionals n.e.c.",
+"jobs": 112900
+},
+"2311": {
+"title": "Higher education teaching professionals",
+"jobs": 258500
+},
+"2312": {
+"title": "Further education teaching professionals",
+"jobs": 60400
+},
+"2313": {
+"title": "Secondary education teaching professionals",
+"jobs": 489600
+},
+"2314": {
+"title": "Primary education teaching professionals",
+"jobs": 389500
+},
+"2315": {
+"title": "Nursery education teaching professionals",
+"jobs": 30000
+},
+"2316": {
+"title": "Special needs education teaching professionals",
+"jobs": 120900
+},
+"2317": {
+"title": "Teachers of English as a foreign language",
+"jobs": 27100
+},
+"2319": {
+"title": "Teaching professionals n.e.c.",
+"jobs": 140700
+},
+"2321": {
+"title": "Head teachers and principals",
+"jobs": 43800
+},
+"2322": {
+"title": "Education managers",
+"jobs": 68800
+},
+"2323": {
+"title": "Education advisers and school inspectors",
+"jobs": 41400
+},
+"2324": {
+"title": "Early education and childcare services managers",
+"jobs": 27800
+},
+"2329": {
+"title": "Other educational professionals n.e.c",
+"jobs": 108500
+},
+"2411": {
+"title": "Barristers and judges",
+"jobs": 33500
+},
+"2412": {
+"title": "Solicitors and lawyers",
+"jobs": 200600
+},
+"2419": {
+"title": "Legal professionals n.e.c.",
+"jobs": 91200
+},
+"2421": {
+"title": "Chartered and certified accountants",
+"jobs": 230900
+},
+"2422": {
+"title": "Finance and investment analysts and advisers",
+"jobs": 269800
+},
+"2423": {
+"title": "Taxation experts",
+"jobs": 45200
+},
+"2431": {
+"title": "Management consultants and business analysts",
+"jobs": 233100
+},
+"2432": {
+"title": "Marketing and commercial managers",
+"jobs": 133800
+},
+"2433": {
+"title": "Actuaries, economists and statisticians",
+"jobs": 99100
+},
+"2434": {
+"title": "Business and related research professionals",
+"jobs": 65600
+},
+"2435": {
+"title": "Professional/Chartered company secretaries",
+"jobs": 3000
+},
+"2439": {
+"title": "Business, research and administrative professionals n.e.c.",
+"jobs": 108100
+},
+"2440": {
+"title": "Business and financial project management professionals",
+"jobs": 246500
+},
+"2451": {
+"title": "Architects",
+"jobs": 55600
+},
+"2452": {
+"title": "Chartered architectural technologists, planning officers and consultants",
+"jobs": 50100
+},
+"2453": {
+"title": "Quantity surveyors",
+"jobs": 44300
+},
+"2454": {
+"title": "Chartered surveyors",
+"jobs": 67700
+},
+"2455": {
+"title": "Construction project managers and related professionals",
+"jobs": 115200
+},
+"2461": {
+"title": "Social workers",
+"jobs": 136900
+},
+"2462": {
+"title": "Probation officers",
+"jobs": 15700
+},
+"2463": {
+"title": "Clergy",
+"jobs": 43200
+},
+"2464": {
+"title": "Youth work professionals",
+"jobs": 10400
+},
+"2469": {
+"title": "Welfare professionals n.e.c.",
+"jobs": 20300
+},
+"2471": {
+"title": "Librarians",
+"jobs": 30600
+},
+"2472": {
+"title": "Archivists and curators",
+"jobs": 16600
+},
+"2481": {
+"title": "Quality control and planning engineers",
+"jobs": 33800
+},
+"2482": {
+"title": "Quality assurance and regulatory professionals",
+"jobs": 192500
+},
+"2483": {
+"title": "Environmental health professionals",
+"jobs": 12500
+},
+"2491": {
+"title": "Newspaper and periodical editors",
+"jobs": 39200
+},
+"2492": {
+"title": "Newspaper and periodical journalists and reporters",
+"jobs": 42900
+},
+"2493": {
+"title": "Public relations professionals",
+"jobs": 84700
+},
+"2494": {
+"title": "Advertising accounts managers and creative directors",
+"jobs": 57900
+},
+"3111": {
+"title": "Laboratory technicians",
+"jobs": 48800
+},
+"3112": {
+"title": "Electrical and electronics technicians",
+"jobs": 18400
+},
+"3113": {
+"title": "Engineering technicians",
+"jobs": 72500
+},
+"3114": {
+"title": "Building and civil engineering technicians",
+"jobs": 23500
+},
+"3115": {
+"title": "Quality assurance technicians",
+"jobs": 36900
+},
+"3116": {
+"title": "Planning, process and production technicians",
+"jobs": 27000
+},
+"3119": {
+"title": "Science, engineering and production technicians n.e.c.",
+"jobs": 41200
+},
+"3120": {
+"title": "CAD, drawing and architectural technicians",
+"jobs": 57900
+},
+"3131": {
+"title": "IT operations technicians",
+"jobs": 87000
+},
+"3132": {
+"title": "IT user support technicians",
+"jobs": 133700
+},
+"3133": {
+"title": "Database administrators and web content technicians",
+"jobs": 52000
+},
+"3211": {
+"title": "Dispensing opticians",
+"jobs": 10200
+},
+"3212": {
+"title": "Pharmaceutical technicians",
+"jobs": 25600
+},
+"3213": {
+"title": "Medical and dental technicians",
+"jobs": 44400
+},
+"3214": {
+"title": "Complementary health associate professionals",
+"jobs": 32500
+},
+"3219": {
+"title": "Health associate professionals n.e.c.",
+"jobs": 38600
+},
+"3221": {
+"title": "Youth and community workers",
+"jobs": 86400
+},
+"3222": {
+"title": "Child and early years officers",
+"jobs": 63700
+},
+"3223": {
+"title": "Housing officers",
+"jobs": 60000
+},
+"3224": {
+"title": "Counsellors",
+"jobs": 64000
+},
+"3229": {
+"title": "Welfare and housing associate professionals n.e.c.",
+"jobs": 186400
+},
+"3231": {
+"title": "Higher level teaching assistants",
+"jobs": 49500
+},
+"3232": {
+"title": "Early education and childcare practitioners",
+"jobs": 107600
+},
+"3240": {
+"title": "Veterinary nurses",
+"jobs": 27600
+},
+"3311": {
+"title": "Non-commissioned officers and other ranks",
+"jobs": 52700
+},
+"3312": {
+"title": "Police officers (sergeant and below)",
+"jobs": 198000
+},
+"3313": {
+"title": "Fire service officers (watch manager and below)",
+"jobs": 43500
+},
+"3314": {
+"title": "Prison service officers (below principal officer)",
+"jobs": 40600
+},
+"3319": {
+"title": "Protective service associate professionals n.e.c.",
+"jobs": 95600
+},
+"3411": {
+"title": "Artists",
+"jobs": 64800
+},
+"3412": {
+"title": "Authors, writers and translators",
+"jobs": 90700
+},
+"3413": {
+"title": "Actors, entertainers and presenters",
+"jobs": 63400
+},
+"3414": {
+"title": "Dancers and choreographers",
+"jobs": 13100
+},
+"3415": {
+"title": "Musicians",
+"jobs": 51800
+},
+"3416": {
+"title": "Arts officers, producers and directors",
+"jobs": 110600
+},
+"3417": {
+"title": "Photographers, audio-visual and broadcasting equipment operators",
+"jobs": 84700
+},
+"3421": {
+"title": "Interior designers",
+"jobs": 44000
+},
+"3422": {
+"title": "Clothing, fashion and accessories designers",
+"jobs": 21600
+},
+"3429": {
+"title": "Design occupations n.e.c.",
+"jobs": 38200
+},
+"3431": {
+"title": "Sports players",
+"jobs": 12600
+},
+"3432": {
+"title": "Sports coaches, instructors and officials",
+"jobs": 122500
+},
+"3433": {
+"title": "Fitness and wellbeing instructors",
+"jobs": 61800
+},
+"3511": {
+"title": "Aircraft pilots and air traffic controllers",
+"jobs": 34200
+},
+"3512": {
+"title": "Ship and hovercraft officers",
+"jobs": 17500
+},
+"3520": {
+"title": "Legal associate professionals",
+"jobs": 58200
+},
+"3531": {
+"title": "Brokers",
+"jobs": 66900
+},
+"3532": {
+"title": "Insurance underwriters",
+"jobs": 36800
+},
+"3533": {
+"title": "Financial and accounting technicians",
+"jobs": 35700
+},
+"3534": {
+"title": "Financial accounts managers",
+"jobs": 146800
+},
+"3541": {
+"title": "Estimators, valuers and assessors",
+"jobs": 59500
+},
+"3542": {
+"title": "Importers and exporters",
+"jobs": 7500
+},
+"3543": {
+"title": "Project support officers",
+"jobs": 63300
+},
+"3544": {
+"title": "Data analysts",
+"jobs": 145400
+},
+"3549": {
+"title": "Business associate professionals n.e.c.",
+"jobs": 105000
+},
+"3551": {
+"title": "Buyers and procurement officers",
+"jobs": 65700
+},
+"3552": {
+"title": "Business sales executives",
+"jobs": 162300
+},
+"3553": {
+"title": "Merchandisers",
+"jobs": 25600
+},
+"3554": {
+"title": "Marketing associate professionals",
+"jobs": 213400
+},
+"3555": {
+"title": "Estate agents and auctioneers",
+"jobs": 53300
+},
+"3556": {
+"title": "Sales accounts and business development managers",
+"jobs": 356000
+},
+"3557": {
+"title": "Events managers and organisers",
+"jobs": 99100
+},
+"3560": {
+"title": "Public services associate professionals",
+"jobs": 129900
+},
+"3571": {
+"title": "Human resources and industrial relations officers",
+"jobs": 197600
+},
+"3572": {
+"title": "Careers advisers and vocational guidance specialists",
+"jobs": 35100
+},
+"3573": {
+"title": "Information technology trainers",
+"jobs": 7600
+},
+"3574": {
+"title": "Other vocational and industrial trainers",
+"jobs": 152200
+},
+"3581": {
+"title": "Inspectors of standards and regulations",
+"jobs": 44600
+},
+"3582": {
+"title": "Health and safety managers and officers",
+"jobs": 90800
+},
+"4111": {
+"title": "National government administrative occupations",
+"jobs": 227600
+},
+"4112": {
+"title": "Local government administrative occupations",
+"jobs": 151600
+},
+"4113": {
+"title": "Officers of non-governmental organisations",
+"jobs": 69500
+},
+"4121": {
+"title": "Credit controllers",
+"jobs": 25900
+},
+"4122": {
+"title": "Book-keepers, payroll managers and wages clerks",
+"jobs": 362000
+},
+"4123": {
+"title": "Bank and post office clerks",
+"jobs": 65700
+},
+"4124": {
+"title": "Finance officers",
+"jobs": 48600
+},
+"4129": {
+"title": "Financial administrative occupations n.e.c.",
+"jobs": 172000
+},
+"4131": {
+"title": "Records clerks and assistants",
+"jobs": 157200
+},
+"4132": {
+"title": "Pensions and insurance clerks and assistants",
+"jobs": 77600
+},
+"4133": {
+"title": "Stock control clerks and assistants",
+"jobs": 82500
+},
+"4134": {
+"title": "Transport and distribution clerks and assistants",
+"jobs": 74800
+},
+"4135": {
+"title": "Library clerks and assistants",
+"jobs": 23600
+},
+"4136": {
+"title": "Human resources administrative occupations",
+"jobs": 58900
+},
+"4141": {
+"title": "Office managers",
+"jobs": 154400
+},
+"4142": {
+"title": "Office supervisors",
+"jobs": 57000
+},
+"4143": {
+"title": "Customer service managers",
+"jobs": 101000
+},
+"4151": {
+"title": "Sales administrators",
+"jobs": 82800
+},
+"4152": {
+"title": "Data entry administrators",
+"jobs": 27100
+},
+"4159": {
+"title": "Other administrative occupations n.e.c.",
+"jobs": 569100
+},
+"4211": {
+"title": "Medical secretaries",
+"jobs": 65000
+},
+"4212": {
+"title": "Legal secretaries",
+"jobs": 36900
+},
+"4213": {
+"title": "School secretaries",
+"jobs": 44400
+},
+"4214": {
+"title": "Company secretaries and administrators",
+"jobs": 24900
+},
+"4215": {
+"title": "Personal assistants and other secretaries",
+"jobs": 125100
+},
+"4216": {
+"title": "Receptionists",
+"jobs": 147700
+},
+"4217": {
+"title": "Typists and related keyboard occupations",
+"jobs": 3900
+},
+"5111": {
+"title": "Farmers",
+"jobs": 105800
+},
+"5112": {
+"title": "Horticultural trades",
+"jobs": 13600
+},
+"5113": {
+"title": "Gardeners and landscape gardeners",
+"jobs": 166600
+},
+"5114": {
+"title": "Groundsmen and greenkeepers",
+"jobs": 30200
+},
+"5119": {
+"title": "Agricultural and fishing trades n.e.c.",
+"jobs": 28600
+},
+"5211": {
+"title": "Sheet metal workers",
+"jobs": 11900
+},
+"5212": {
+"title": "Metal plate workers, smiths, moulders and related occupations",
+"jobs": 10700
+},
+"5213": {
+"title": "Welding trades",
+"jobs": 49700
+},
+"5214": {
+"title": "Pipe fitters",
+"jobs": 4000
+},
+"5221": {
+"title": "Metal machining setters and setter-operators",
+"jobs": 37200
+},
+"5222": {
+"title": "Tool makers, tool fitters and markers-out",
+"jobs": 9600
+},
+"5223": {
+"title": "Metal working production and maintenance fitters",
+"jobs": 139900
+},
+"5224": {
+"title": "Precision instrument makers and repairers",
+"jobs": 18400
+},
+"5225": {
+"title": "Air-conditioning and refrigeration installers and repairers",
+"jobs": 10700
+},
+"5231": {
+"title": "Vehicle technicians, mechanics and electricians",
+"jobs": 178600
+},
+"5232": {
+"title": "Vehicle body builders and repairers",
+"jobs": 19400
+},
+"5233": {
+"title": "Vehicle paint technicians",
+"jobs": 14100
+},
+"5234": {
+"title": "Aircraft maintenance and related trades",
+"jobs": 20700
+},
+"5235": {
+"title": "Boat and ship builders and repairers",
+"jobs": 9600
+},
+"5236": {
+"title": "Rail and rolling stock builders and repairers",
+"jobs": 18700
+},
+"5241": {
+"title": "Electricians and electrical fitters",
+"jobs": 193000
+},
+"5242": {
+"title": "Telecoms and related network installers and repairers",
+"jobs": 35400
+},
+"5243": {
+"title": "TV, video and audio servicers and repairers",
+"jobs": 7800
+},
+"5244": {
+"title": "Computer system and equipment installers and servicers",
+"jobs": 45500
+},
+"5245": {
+"title": "Security system installers and repairers",
+"jobs": 15000
+},
+"5246": {
+"title": "Electrical service and maintenance mechanics and repairers",
+"jobs": 45500
+},
+"5249": {
+"title": "Electrical and electronic trades n.e.c.",
+"jobs": 19700
+},
+"5250": {
+"title": "Skilled metal, electrical and electronic trades supervisors",
+"jobs": 44900
+},
+"5311": {
+"title": "Steel erectors",
+"jobs": 8200
+},
+"5312": {
+"title": "Stonemasons and related trades",
+"jobs": 8600
+},
+"5313": {
+"title": "Bricklayers",
+"jobs": 46500
+},
+"5314": {
+"title": "Roofers, roof tilers and slaters",
+"jobs": 25300
+},
+"5315": {
+"title": "Plumbers & heating and ventilating installers and repairers",
+"jobs": 148600
+},
+"5316": {
+"title": "Carpenters and joiners",
+"jobs": 168400
+},
+"5317": {
+"title": "Glaziers, window fabricators and fitters",
+"jobs": 33800
+},
+"5319": {
+"title": "Construction and building trades n.e.c.",
+"jobs": 205400
+},
+"5321": {
+"title": "Plasterers",
+"jobs": 45100
+},
+"5322": {
+"title": "Floorers and wall tilers",
+"jobs": 37800
+},
+"5323": {
+"title": "Painters and decorators",
+"jobs": 82200
+},
+"5330": {
+"title": "Construction and building trades supervisors",
+"jobs": 51900
+},
+"5411": {
+"title": "Upholsterers",
+"jobs": 15400
+},
+"5412": {
+"title": "Footwear and leather working trades",
+"jobs": 7000
+},
+"5413": {
+"title": "Tailors and dressmakers",
+"jobs": 11900
+},
+"5419": {
+"title": "Textiles, garments and related trades n.e.c.",
+"jobs": 12400
+},
+"5421": {
+"title": "Pre-press technicians",
+"jobs": 3300
+},
+"5422": {
+"title": "Printers",
+"jobs": 18000
+},
+"5423": {
+"title": "Print finishing and binding workers",
+"jobs": 9600
+},
+"5431": {
+"title": "Butchers",
+"jobs": 26000
+},
+"5432": {
+"title": "Bakers and flour confectioners",
+"jobs": 30400
+},
+"5433": {
+"title": "Fishmongers and poultry dressers",
+"jobs": 4600
+},
+"5434": {
+"title": "Chefs",
+"jobs": 230800
+},
+"5435": {
+"title": "Cooks",
+"jobs": 51100
+},
+"5436": {
+"title": "Catering and bar managers",
+"jobs": 78800
+},
+"5441": {
+"title": "Glass and ceramics makers, decorators and finishers",
+"jobs": 22600
+},
+"5442": {
+"title": "Furniture makers and other craft woodworkers",
+"jobs": 33900
+},
+"5443": {
+"title": "Florists",
+"jobs": 10300
+},
+"5449": {
+"title": "Other skilled trades n.e.c.",
+"jobs": 36400
+},
+"6111": {
+"title": "Early education and childcare assistants",
+"jobs": 109900
+},
+"6112": {
+"title": "Teaching assistants",
+"jobs": 149000
+},
+"6113": {
+"title": "Educational support assistants",
+"jobs": 336300
+},
+"6114": {
+"title": "Childminders",
+"jobs": 47900
+},
+"6116": {
+"title": "Nannies and au pairs",
+"jobs": 22200
+},
+"6117": {
+"title": "Playworkers",
+"jobs": 19200
+},
+"6121": {
+"title": "Pest control officers",
+"jobs": 5600
+},
+"6129": {
+"title": "Animal care services occupations n.e.c.",
+"jobs": 104500
+},
+"6131": {
+"title": "Nursing auxiliaries and assistants",
+"jobs": 347500
+},
+"6132": {
+"title": "Ambulance staff (excluding paramedics)",
+"jobs": 33400
+},
+"6133": {
+"title": "Dental nurses",
+"jobs": 46700
+},
+"6134": {
+"title": "Houseparents and residential wardens",
+"jobs": 36500
+},
+"6135": {
+"title": "Care workers and home carers",
+"jobs": 872500
+},
+"6136": {
+"title": "Senior care workers",
+"jobs": 111400
+},
+"6137": {
+"title": "Care escorts",
+"jobs": 18200
+},
+"6138": {
+"title": "Undertakers, mortuary and crematorium assistants",
+"jobs": 18300
+},
+"6211": {
+"title": "Sports and leisure assistants",
+"jobs": 75500
+},
+"6212": {
+"title": "Travel agents",
+"jobs": 28100
+},
+"6213": {
+"title": "Air travel assistants",
+"jobs": 44400
+},
+"6214": {
+"title": "Rail travel assistants",
+"jobs": 25600
+},
+"6219": {
+"title": "Leisure and travel service occupations n.e.c.",
+"jobs": 27100
+},
+"6221": {
+"title": "Hairdressers and barbers",
+"jobs": 125800
+},
+"6222": {
+"title": "Beauticians and related occupations",
+"jobs": 100500
+},
+"6231": {
+"title": "Housekeepers and related occupations",
+"jobs": 33400
+},
+"6232": {
+"title": "Caretakers",
+"jobs": 52400
+},
+"6240": {
+"title": "Cleaning and housekeeping managers and supervisors",
+"jobs": 70400
+},
+"6250": {
+"title": "Bed and breakfast and guest house owners and proprietors",
+"jobs": 9200
+},
+"6311": {
+"title": "Police community support officers",
+"jobs": 12400
+},
+"6312": {
+"title": "Parking and civil enforcement occupations",
+"jobs": 11400
+},
+"7111": {
+"title": "Sales and retail assistants",
+"jobs": 817500
+},
+"7112": {
+"title": "Retail cashiers and check-out operators",
+"jobs": 129800
+},
+"7113": {
+"title": "Telephone salespersons",
+"jobs": 16000
+},
+"7114": {
+"title": "Pharmacy and optical dispensing assistants",
+"jobs": 82700
+},
+"7115": {
+"title": "Vehicle and parts salespersons and advisers",
+"jobs": 39600
+},
+"7121": {
+"title": "Collector salespersons and credit agents",
+"jobs": 2800
+},
+"7122": {
+"title": "Debt, rent and other cash collectors",
+"jobs": 14600
+},
+"7123": {
+"title": "Roundspersons and van salespersons",
+"jobs": 14600
+},
+"7124": {
+"title": "Market and street traders and assistants",
+"jobs": 15200
+},
+"7125": {
+"title": "Visual merchandisers and related occupations",
+"jobs": 8900
+},
+"7129": {
+"title": "Sales related occupations n.e.c.",
+"jobs": 64800
+},
+"7131": {
+"title": "Shopkeepers and owners - retail and wholesale",
+"jobs": 72000
+},
+"7132": {
+"title": "Sales supervisors - retail and wholesale",
+"jobs": 149600
+},
+"7211": {
+"title": "Call and contact centre occupations",
+"jobs": 76400
+},
+"7212": {
+"title": "Telephonists",
+"jobs": 7100
+},
+"7213": {
+"title": "Communication operators",
+"jobs": 31800
+},
+"7214": {
+"title": "Market research interviewers",
+"jobs": 7800
+},
+"7219": {
+"title": "Customer service occupations n.e.c.",
+"jobs": 290200
+},
+"7220": {
+"title": "Customer service supervisors",
+"jobs": 37400
+},
+"8111": {
+"title": "Food, drink and tobacco process operatives",
+"jobs": 135000
+},
+"8112": {
+"title": "Textile process operatives",
+"jobs": 8700
+},
+"8113": {
+"title": "Chemical and related process operatives",
+"jobs": 36200
+},
+"8114": {
+"title": "Plastics process operatives",
+"jobs": 15600
+},
+"8115": {
+"title": "Metal making and treating process operatives",
+"jobs": 10400
+},
+"8119": {
+"title": "Process operatives n.e.c.",
+"jobs": 24900
+},
+"8120": {
+"title": "Metal working machine operatives",
+"jobs": 34100
+},
+"8131": {
+"title": "Paper and wood machine operatives",
+"jobs": 20400
+},
+"8132": {
+"title": "Mining and quarry workers and related operatives",
+"jobs": 9500
+},
+"8133": {
+"title": "Energy plant operatives",
+"jobs": 4000
+},
+"8134": {
+"title": "Water and sewerage plant operatives",
+"jobs": 22100
+},
+"8135": {
+"title": "Printing machine assistants",
+"jobs": 5200
+},
+"8139": {
+"title": "Plant and machine operatives n.e.c.",
+"jobs": 23700
+},
+"8141": {
+"title": "Assemblers (electrical and electronic products)",
+"jobs": 23700
+},
+"8142": {
+"title": "Assemblers (vehicles and metal goods)",
+"jobs": 23500
+},
+"8143": {
+"title": "Routine inspectors and testers",
+"jobs": 54500
+},
+"8144": {
+"title": "Weighers, graders and sorters",
+"jobs": 7600
+},
+"8145": {
+"title": "Tyre, exhaust and windscreen fitters",
+"jobs": 12300
+},
+"8146": {
+"title": "Sewing machinists",
+"jobs": 20300
+},
+"8149": {
+"title": "Assemblers and routine operatives n.e.c.",
+"jobs": 24900
+},
+"8151": {
+"title": "Scaffolders, stagers and riggers",
+"jobs": 21900
+},
+"8152": {
+"title": "Road construction operatives",
+"jobs": 15500
+},
+"8153": {
+"title": "Rail construction and maintenance operatives",
+"jobs": 9800
+},
+"8159": {
+"title": "Construction operatives n.e.c.",
+"jobs": 79400
+},
+"8160": {
+"title": "Production, factory and assembly supervisors",
+"jobs": 36500
+},
+"8211": {
+"title": "Large goods vehicle drivers",
+"jobs": 270600
+},
+"8212": {
+"title": "Bus and coach drivers",
+"jobs": 117900
+},
+"8213": {
+"title": "Taxi and cab drivers and chauffeurs",
+"jobs": 177400
+},
+"8214": {
+"title": "Delivery drivers and couriers",
+"jobs": 295000
+},
+"8215": {
+"title": "Driving instructors",
+"jobs": 46600
+},
+"8219": {
+"title": "Road transport drivers n.e.c.",
+"jobs": 25200
+},
+"8221": {
+"title": "Crane drivers",
+"jobs": 9700
+},
+"8222": {
+"title": "Fork-lift truck drivers",
+"jobs": 68400
+},
+"8229": {
+"title": "Mobile machine drivers and operatives n.e.c.",
+"jobs": 45300
+},
+"8231": {
+"title": "Train and tram drivers",
+"jobs": 43600
+},
+"8232": {
+"title": "Marine and waterways transport operatives",
+"jobs": 7000
+},
+"8233": {
+"title": "Air transport operatives",
+"jobs": 11600
+},
+"8234": {
+"title": "Rail transport operatives",
+"jobs": 13700
+},
+"8239": {
+"title": "Other drivers and transport operatives n.e.c.",
+"jobs": 18300
+},
+"9111": {
+"title": "Farm workers",
+"jobs": 41400
+},
+"9112": {
+"title": "Forestry and related workers",
+"jobs": 7900
+},
+"9119": {
+"title": "Fishing and other elementary agriculture occupations n.e.c.",
+"jobs": 20400
+},
+"9121": {
+"title": "Groundworkers",
+"jobs": 32000
+},
+"9129": {
+"title": "Elementary construction occupations n.e.c.",
+"jobs": 94200
+},
+"9131": {
+"title": "Industrial cleaning process occupations",
+"jobs": 37200
+},
+"9132": {
+"title": "Packers, bottlers, canners and fillers",
+"jobs": 69000
+},
+"9139": {
+"title": "Elementary process plant occupations n.e.c.",
+"jobs": 68300
+},
+"9211": {
+"title": "Postal workers, mail sorters and messengers",
+"jobs": 117700
+},
+"9219": {
+"title": "Elementary administration occupations n.e.c.",
+"jobs": 17300
+},
+"9221": {
+"title": "Window cleaners",
+"jobs": 25100
+},
+"9222": {
+"title": "Street cleaners",
+"jobs": 12600
+},
+"9223": {
+"title": "Cleaners and domestics",
+"jobs": 490200
+},
+"9224": {
+"title": "Launderers, dry cleaners and pressers",
+"jobs": 28500
+},
+"9225": {
+"title": "Refuse and salvage occupations",
+"jobs": 33200
+},
+"9226": {
+"title": "Vehicle valeters and cleaners",
+"jobs": 18400
+},
+"9229": {
+"title": "Elementary cleaning occupations n.e.c.",
+"jobs": 13000
+},
+"9231": {
+"title": "Security guards and related occupations",
+"jobs": 160400
+},
+"9232": {
+"title": "School midday and crossing patrol occupations",
+"jobs": 46700
+},
+"9233": {
+"title": "Exam invigilators",
+"jobs": 36300
+},
+"9241": {
+"title": "Shelf fillers",
+"jobs": 53100
+},
+"9249": {
+"title": "Elementary sales occupations n.e.c.",
+"jobs": 46400
+},
+"9251": {
+"title": "Elementary storage supervisors",
+"jobs": 28200
+},
+"9252": {
+"title": "Warehouse operatives",
+"jobs": 377500
+},
+"9253": {
+"title": "Delivery operatives",
+"jobs": 21500
+},
+"9259": {
+"title": "Elementary storage occupations n.e.c.",
+"jobs": 13900
+},
+"9261": {
+"title": "Bar and catering supervisors",
+"jobs": 60400
+},
+"9262": {
+"title": "Hospital porters",
+"jobs": 23900
+},
+"9263": {
+"title": "Kitchen and catering assistants",
+"jobs": 431900
+},
+"9264": {
+"title": "Waiters and waitresses",
+"jobs": 267200
+},
+"9265": {
+"title": "Bar staff",
+"jobs": 167900
+},
+"9266": {
+"title": "Coffee shop workers",
+"jobs": 77300
+},
+"9267": {
+"title": "Leisure and theme park attendants",
+"jobs": 42700
+},
+"9269": {
+"title": "Other elementary services occupations n.e.c.",
+"jobs": 45100
+}
+}

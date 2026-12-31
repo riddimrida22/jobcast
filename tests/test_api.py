@@ -467,11 +467,13 @@ def test_people_are_visitors_who_touched_the_page(client):
     count = lambda name: sum(r["visitors"] for r in an.daily(1)["people"] if r["name"] == name)    # noqa: E731
     before, people, steps = an.summary(7)["today"], count("human"), count("s3_view")
     now = int(time.time())
-    for v in ("prog-1", "prog-2", "prog-3", "person-1"):
+    import uuid
+    me = uuid.uuid4().hex[:12]                     # the local store keeps earlier runs
+    for v in (me + "1", me + "2", me + "3", me):
         an.record("/jobs/x", "www.google.com", v, ts=now)
         an.record("/_ev/s3_view", "", v, ts=now)
-    an.record("/_ev/human", "", "person-1", ts=now)
-    an.record("/_ev/human", "", "person-1", ts=now)
+    an.record("/_ev/human", "", me, ts=now)
+    an.record("/_ev/human", "", me, ts=now)
     after = an.summary(7)
     assert after["today"]["visitors"] == before["visitors"] + 4
     assert after["today"]["people"] == before["people"] + 1

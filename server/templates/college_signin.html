@@ -11,7 +11,9 @@
 <p class="lead">This page is for {{ c.name }} students and staff.</p>
 {% if wrong %}<p class="bad" role="alert">{{ {'address': 'Please use your ' ~ c.name ~ ' email address.', 'code': 'That code did not work. Please check it, or ask for a new one.',
   'often': 'We have already sent several codes. Please check your inbox and junk folder, or try again in an hour.', 'send': 'We could not send the email just now. Please try again in a few minutes.'}[wrong] }}</p>{% endif %}
-{% if step == 'email' %}
+{% if c.trial %}
+<p>This trial opens with the private link we sent. Please open that link again, or write to {{ support_email }}.</p>
+{% elif step == 'email' %}
 <form class="code" method="post" action="{{ c.base }}">
   <div><label for="email">Your college email</label><input id="email" name="email" type="email" maxlength="180" required autocomplete="email" autofocus aria-describedby="hint"></div>
   <button type="submit">Email me a code</button>
